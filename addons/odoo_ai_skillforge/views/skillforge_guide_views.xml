@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="guide_view_form" model="ir.ui.view">
+        <field name="name">skillforge.guide.form</field>
+        <field name="model">skillforge.guide</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_try" type="object" string="Try it" class="btn-primary" invisible="not id"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Off" bg_color="text-bg-secondary" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. How we prepare a quotation"/></h1>
+                    </div>
+                    <group>
+                        <field name="when" placeholder="e.g. When somebody asks for a quotation or a price"/>
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" placeholder="All the companies"/>
+                    </group>
+                    <notebook>
+                        <page string="What to do" name="text">
+                            <field name="text" class="o_sf_text" placeholder="Write it as you would tell a new colleague. For example:&#10;&#10;Quotations are valid for 15 days.&#10;If the customer has not bought for a year, tell the person who asks.&#10;Never promise a delivery date: say that we will confirm it."/>
+                        </page>
+                        <page string="Versions" name="versions" invisible="not id">
+                            <field name="version" invisible="1"/>
+                            <field name="version_ids" readonly="1">
+                                <list create="false" delete="false" default_order="number desc" decoration-bf="is_current">
+                                    <field name="number"/>
+                                    <field name="create_date" string="Since"/>
+                                    <field name="create_uid" string="Who wrote it" widget="many2one_avatar_user"/>
+                                    <field name="text" class="o_sf_cut"/>
+                                    <field name="is_current" column_invisible="1"/>
+                                    <button name="action_use" type="object" string="Go back to this one" class="btn-link" invisible="is_current"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="name"/>
+                                        <field name="when"/>
+                                        <field name="text" colspan="2"/>
+                                    </group>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="guide_view_kanban" model="ir.ui.view">
+        <field name="name">skillforge.guide.kanban</field>
+        <field name="model">skillforge.guide</field>
+        <field name="arch" type="xml">
+            <kanban class="o_sf_rules">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex gap-2">
+                            <field name="name" class="fw-bold flex-grow-1"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </div>
+                        <field name="when"/>
+                        <footer class="text-muted small">Version <field name="version" class="ms-1"/></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="guide_view_list" model="ir.ui.view">
+        <field name="name">skillforge.guide.list</field>
+        <field name="model">skillforge.guide</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="when"/>
+                <field name="version"/>
+                <field name="write_date" string="Last change"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="guide_action" model="ir.actions.act_window">
+        <field name="name">Guides</field>
+        <field name="res_model">skillforge.guide</field>
+        <field name="path">skillforge-guides</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">How do you want the AI to do things?</p>
+            <p>Write it in plain words, as you would tell a new colleague. Every AI that works in this Odoo reads it when it needs it.</p>
+        </field>
+    </record>
+</odoo>

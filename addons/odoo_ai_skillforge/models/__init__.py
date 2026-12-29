@@ -1,11 +1,17 @@
-from . import skillforge_skill
-from . import skillforge_trace
-from . import skillforge_proposal
-from . import skillforge_governance
-from . import skillforge_online
-from . import skillforge_enterprise_bridge
-from . import res_config_settings
-from . import skillforge_partner_pack
-from . import skillforge_cfo_digest
-from . import skillforge_resource2skill
-from . import skillforge_shadow
+# The conversation adds to the operation, so it goes after it.
+from . import (  # isort: skip
+    base,
+    res_config_settings,
+    res_users,
+    skillforge_ai,
+    skillforge_connection,
+    skillforge_correction,
+    skillforge_event,
+    skillforge_example,
+    skillforge_guard,
+    skillforge_guide,
+    skillforge_operation,
+    skillforge_chat,
+    skillforge_rule,
+    skillforge_tools,
+)

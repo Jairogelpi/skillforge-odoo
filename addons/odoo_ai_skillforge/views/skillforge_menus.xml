@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="home_action" model="ir.actions.client">
+        <field name="name">SkillForge</field>
+        <field name="tag">skillforge.home</field>
+        <field name="path">skillforge</field>
+    </record>
+    <record id="assistant_action" model="ir.actions.client">
+        <field name="name">Assistant</field>
+        <field name="tag">skillforge.assistant</field>
+        <field name="path">skillforge-assistant</field>
+    </record>
+    <record id="connect_action" model="ir.actions.client">
+        <field name="name">Connect Claude or ChatGPT</field>
+        <field name="tag">skillforge.connect</field>
+        <field name="path">skillforge-connect</field>
+    </record>
+    <record id="starters_action" model="ir.actions.client">
+        <field name="name">Ready-made rules</field>
+        <field name="tag">skillforge.starters</field>
+        <field name="path">skillforge-ready</field>
+    </record>
+    <record id="learning_action" model="ir.actions.client">
+        <field name="name">Learn from corrections</field>
+        <field name="tag">skillforge.learning</field>
+        <field name="path">skillforge-learning</field>
+    </record>
+
+    <menuitem id="menu_root" name="SkillForge" web_icon="odoo_ai_skillforge,static/description/icon.png" sequence="75" groups="base.group_user"/>
+    <menuitem id="menu_home" name="Home" parent="menu_root" action="home_action" sequence="10"/>
+    <menuitem id="menu_assistant" name="Assistant" parent="menu_root" action="assistant_action" sequence="20"/>
+    <menuitem id="menu_rules" name="Rules" parent="menu_root" action="rule_action" sequence="30" groups="group_manager"/>
+    <menuitem id="menu_guides" name="Guides" parent="menu_root" sequence="40" groups="group_manager"/>
+    <menuitem id="menu_guides_all" name="Guides" parent="menu_guides" action="guide_action" sequence="10"/>
+    <menuitem id="menu_learning" name="Learn from corrections" parent="menu_guides" action="learning_action" sequence="20"/>
+    <menuitem id="menu_history" name="History" parent="menu_root" action="operation_action" sequence="50"/>
+    <menuitem id="menu_configuration" name="Configuration" parent="menu_root" sequence="90"/>
+    <menuitem id="menu_connect" name="Connect Claude or ChatGPT" parent="menu_configuration" action="connect_action" sequence="10"/>
+    <menuitem id="menu_settings" name="Settings" parent="menu_configuration" action="res_config_settings_action" sequence="20" groups="base.group_system"/>
+</odoo>

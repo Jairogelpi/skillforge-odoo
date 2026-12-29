@@ -1,1 +1,1 @@
-from . import skillforge_api
+from . import connect

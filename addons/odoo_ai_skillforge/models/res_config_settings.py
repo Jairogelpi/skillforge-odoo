@@ -1,68 +1,102 @@
-from odoo import fields, models
+# Copyright 2026 jairogelpi
+
+from urllib.parse import urlsplit
+
+from odoo import api, fields, models
+from odoo.exceptions import UserError, ValidationError
+
+from ..tools import llm_client
+from ..tools.schema import shape
+from .skillforge_ai import (
+    DEFAULT_TIMEOUT,
+    PARAM_KEY,
+    PARAM_MANAGERS,
+    PARAM_MODEL,
+    PARAM_PROVIDER,
+    PARAM_TIMEOUT,
+    PARAM_URL,
+)
+from .skillforge_connection import PARAM_CLOSED
 
 
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
-    skillforge_llm_provider = fields.Selection(
+    skillforge_apps_closed = fields.Boolean(
+        "Do not let people connect their own AI", config_parameter=PARAM_CLOSED
+    )
+    skillforge_ai_provider = fields.Selection(
         [
-            ("vercel_ai_gateway", "Vercel AI Gateway (Token Pass / Multi-Model)"),
-            ("ollama", "Ollama / vLLM Local (On-Premise, 0 fuga de datos)"),
-            ("openai_compatible", "OpenAI / OpenRouter / Azure (BYOK)"),
-            ("anthropic", "Anthropic Claude (BYOK)"),
-            ("offline_mock", "Modo Offline / Demo (0 coste API)"),
+            *((key, name) for key, (name, __) in llm_client.PROVIDERS.items()),
+            ("other", "Another one, or your own"),
         ],
-        string="Proveedor LLM",
-        default="vercel_ai_gateway",
-        config_parameter="skillforge.llm_provider",
+        string="Provider",
+        config_parameter=PARAM_PROVIDER,
     )
-    skillforge_llm_model = fields.Char(
-        string="Modelo LLM",
-        default="zai/glm-5.3-flash",
-        config_parameter="skillforge.llm_model",
-        help="Ej.: zai/glm-5.3-flash ($0.15/1M), deepseek/deepseek-v4.1-flash, amazon/ergo-1.0 o qwen3.5-4b local.",
+    skillforge_ai_url = fields.Char(string="Address of the AI", config_parameter=PARAM_URL)
+    skillforge_ai_model = fields.Char(string="Model of the AI", config_parameter=PARAM_MODEL)
+    skillforge_ai_key = fields.Char(string="Key", config_parameter=PARAM_KEY)
+    skillforge_ai_timeout = fields.Integer(
+        string="Wait for the AI", config_parameter=PARAM_TIMEOUT, default=DEFAULT_TIMEOUT
     )
-    skillforge_llm_base_url = fields.Char(
-        string="Endpoint API",
-        default="https://ai-gateway.vercel.sh/v1/chat/completions",
-        config_parameter="skillforge.llm_base_url",
+    skillforge_ai_managers = fields.Boolean(
+        "Only the managers of SkillForge use it", config_parameter=PARAM_MANAGERS
     )
-    skillforge_llm_api_key = fields.Char(
-        string="API Key (oculta)",
-        config_parameter="skillforge.llm_api_key",
-        help="Se guarda únicamente en ir.config_parameter de PostgreSQL. Nunca se expone en código.",
-    )
-    skillforge_drift_threshold = fields.Float(
-        string="Umbral de deriva para micro-consolidación",
-        default=0.10,
-        config_parameter="skillforge.drift_threshold",
-        help="Porcentaje mínimo de error o correcciones humanas para disparar un ciclo SkillOpt.",
-    )
-    skillforge_auto_sync_enterprise = fields.Boolean(
-        string="Sincronizar automáticamente con Odoo 20 Enterprise (ai.skill)",
-        default=True,
-        config_parameter="skillforge.auto_sync_enterprise",
-    )
+    skillforge_example = fields.Boolean(compute="_compute_skillforge_example")
 
-    def action_test_skillforge_llm(self):
-        """Tests the configured LLM provider directly from Odoo 20 Settings."""
+    def _compute_skillforge_example(self):
+        self.skillforge_example = self.env["skillforge.example"]._is_loaded()
+
+    @api.onchange("skillforge_ai_provider")
+    def _onchange_skillforge_ai_provider(self):
+        known = {url for __, url in llm_client.PROVIDERS.values()}
+        if self.skillforge_ai_provider in llm_client.PROVIDERS:
+            url = llm_client.PROVIDERS[self.skillforge_ai_provider][1]
+        elif self.skillforge_ai_provider:
+            url = False if self.skillforge_ai_url in known else self.skillforge_ai_url
+        else:
+            url = False
+        if url != self.skillforge_ai_url:
+            # The key of one provider never goes to another.
+            self.update(
+                {"skillforge_ai_url": url, "skillforge_ai_key": False, "skillforge_ai_model": False}
+            )
+
+    def action_skillforge_try_ai(self):
+        """Ask the model something short, with what is written in the screen."""
         self.ensure_one()
-        self.execute()
-        res = self.env["ai.skillforge.skill"].run_gateway_completion(
-            system_prompt="Responde en 3 palabras.",
-            user_prompt="Di: SkillForge Odoo20 OK",
-            max_tokens=128,
+        if not self.skillforge_ai_url or not self.skillforge_ai_model:
+            raise UserError(self.env._("Write the address and the model first."))
+        provider = llm_client.Provider(
+            self.skillforge_ai_url, self.skillforge_ai_model, self.skillforge_ai_key or "", 60
         )
+        tool = {"name": "say_hello", "description": "Say hello", "input": shape()}
+        try:
+            llm_client.converse(
+                provider, "Use the tool.", [{"role": "user", "text": "Say hello"}], [tool]
+            )
+        except llm_client.LlmError as err:
+            raise UserError(self.env["skillforge.chat"]._problem_text(err.problem)) from err
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
-            "params": {
-                "title": f"Conexión OK ({res['model']})",
-                "message": (
-                    f"Respuesta: «{res['content'][:80]}» · "
-                    f"{res['total_tokens']} tokens · €{res['estimated_cost_eur']:.6f}"
-                ),
-                "type": "success",
-                "sticky": False,
-            },
+            "params": {"type": "success", "message": self.env._("The AI answers.")},
         }
+
+    def action_skillforge_example(self):
+        """Put the example in, or take it away."""
+        Example = self.env["skillforge.example"]
+        Example.remove() if Example._is_loaded() else Example.load()
+        return self.env["ir.actions.client"]._for_xml_id("odoo_ai_skillforge.home_action")
+
+    @api.constrains("skillforge_ai_url")
+    def _check_skillforge_ai_url(self):
+        for settings in self.filtered("skillforge_ai_url"):
+            url = urlsplit(settings.skillforge_ai_url)
+            if url.scheme not in ("http", "https") or not url.hostname:
+                raise ValidationError(self.env._("The address of the AI has to start with http."))
+
+    @api.constrains("skillforge_ai_timeout")
+    def _check_skillforge_ai_timeout(self):
+        if any(settings.skillforge_ai_timeout < 1 for settings in self):
+            raise ValidationError(self.env._("The seconds have to be more than zero."))

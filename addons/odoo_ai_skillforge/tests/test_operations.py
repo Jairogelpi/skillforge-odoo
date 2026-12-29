@@ -1,0 +1,209 @@
+# Copyright 2026 jairogelpi
+
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import tagged
+
+from ..tools.acting import RuleStop
+from .common import SkillforgeCase
+
+
+@tagged("post_install", "-at_install")
+class TestOperations(SkillforgeCase):
+    def test_nothing_happens_until_the_person_says_yes(self):
+        outcome, operation = self.update(self.ana, color=3)
+        self.assertEqual(outcome["result"]["status"], "waiting")
+        self.assertEqual(self.shop.color, 1)
+        effect = operation.sudo().effects[0]
+        self.assertEqual((effect["kind"], effect["name"]), ("change", "Taller Norte"))
+        self.assertEqual((effect["fields"][0]["from"], effect["fields"][0]["to"]), ("1", "3"))
+        operation.with_user(self.ana).action_accept()
+        self.assertEqual(self.shop.color, 3)
+        self.assertEqual(operation.sudo().state, "done")
+
+    def test_no(self):
+        __, operation = self.update(self.ana, color=3)
+        operation.with_user(self.ana).action_refuse("Not today")
+        self.assertEqual(self.shop.color, 1)
+        self.assertEqual(operation.sudo().state, "refused")
+        operation.with_user(self.ana).action_accept()
+        self.assertEqual(self.shop.color, 1, "what was refused is not made later")
+
+    def test_automatic(self):
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        outcome, operation = self.update(self.ana, color=3)
+        self.assertEqual(self.shop.color, 3)
+        self.assertEqual(operation.sudo().state, "done")
+        self.assertEqual(outcome["result"]["changed"], self.shop.ids)
+
+    def test_a_rule_wins_over_the_automatic_mode(self):
+        self.rule()
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        outcome, operation = self.update(self.ana, color=7)
+        self.assertEqual(operation.sudo().state, "asked")
+        self.assertEqual(outcome["result"]["waits_for"], ["Marta Gil"])
+        self.assertEqual(operation.sudo().activity_ids.user_id, self.marta)
+        self.assertEqual(self.shop.color, 1)
+        operation.with_user(self.ana).action_accept()
+        operation.with_user(self.luis).action_accept()
+        self.assertEqual(self.shop.color, 1, "only whoever the rule says")
+        operation.with_user(self.marta).action_accept()
+        self.assertEqual(self.shop.color, 7)
+        self.assertEqual(self.shop.write_uid, self.ana, "with the permissions of who asked")
+        self.assertFalse(operation.sudo().activity_ids)
+
+    def test_first_the_person_and_then_whoever_decides(self):
+        self.rule()
+        __, operation = self.update(self.ana, color=7)
+        self.assertEqual(operation.sudo().state, "waiting")
+        operation.with_user(self.ana).action_accept()
+        self.assertEqual(operation.sudo().state, "asked")
+        operation.with_user(self.marta).action_refuse()
+        self.assertEqual(operation.sudo().state, "refused")
+        self.assertEqual(self.shop.color, 1)
+
+    def test_a_rule_that_does_not_allow_it(self):
+        self.rule(outcome="block", reason="They are reserved.")
+        outcome, operation = self.update(self.marta, color=7)
+        self.assertFalse(outcome["ok"])
+        self.assertIn("They are reserved.", outcome["error"])
+        self.assertEqual(operation.sudo().state, "blocked")
+        operation.with_user(self.marta).action_accept()
+        self.assertEqual(self.shop.color, 1)
+
+    def test_pointed_out(self):
+        self.rule(outcome="note")
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        __, operation = self.update(self.ana, color=7)
+        self.assertEqual(self.shop.color, 7)
+        self.assertEqual(operation.sudo().rules[0]["name"], "Special colours")
+
+    def test_what_is_approved_is_what_was_shown(self):
+        __, operation = self.update(self.ana, color=3)
+        self.shop.color = 2
+        cards = operation.with_user(self.ana).action_accept()
+        self.assertEqual(self.shop.color, 2, "it had changed, so it is shown again")
+        self.assertEqual(cards[0]["state"], "waiting")
+        self.assertEqual(cards[0]["effects"][0]["fields"][0]["from"], "2")
+        operation.with_user(self.ana).action_accept()
+        self.assertEqual(self.shop.color, 3)
+
+    def test_a_rule_that_is_new_counts_at_the_end(self):
+        __, operation = self.update(self.ana, color=7)
+        self.rule()
+        operation.with_user(self.ana).action_accept()
+        self.assertEqual(self.shop.color, 1)
+        self.assertEqual(operation.sudo().rules[0]["name"], "Special colours")
+
+    def test_delete_is_done_and_always_asked(self):
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        other = self.env["res.partner"].create({"name": "To delete"})
+        __, operation = self.as_ai(self.ana, "delete", {"model": "res.partner", "ids": other.ids})
+        self.assertEqual(operation.sudo().state, "waiting")
+        self.assertTrue(other.exists())
+        self.assertEqual(operation.sudo().effects[0]["kind"], "remove")
+        operation.with_user(self.ana).action_accept()
+        self.assertFalse(other.exists())
+        with self.assertRaises(UserError):
+            operation.with_user(self.ana).action_undo()
+
+    def test_undo(self):
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        tag = self.env["res.partner.category"].create({"name": "Good"})
+        __, change = self.update(self.ana, color=3, category_id=["Good"], email="n@example.com")
+        self.assertEqual(self.shop.category_id, tag)
+        change.with_user(self.ana).action_undo()
+        self.assertEqual((self.shop.color, self.shop.email), (1, False))
+        self.assertFalse(self.shop.category_id)
+        self.assertEqual(change.sudo().state, "undone")
+        outcome, created = self.as_ai(
+            self.ana, "create", {"model": "res.partner", "values": {"name": "New one"}}
+        )
+        partner = self.env["res.partner"].browse(outcome["result"]["id"])
+        self.assertTrue(partner.exists())
+        created.with_user(self.ana).action_undo()
+        self.assertFalse(partner.exists())
+
+    def test_undo_does_not_lose_the_work_of_others(self):
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        __, change = self.update(self.ana, color=3)
+        self.shop.with_user(self.luis).color = 4
+        with self.assertRaises(UserError):
+            change.with_user(self.ana).action_undo()
+        self.assertEqual(self.shop.color, 4)
+
+    def test_each_one_sees_their_own(self):
+        __, operation = self.update(self.ana, color=3)
+        Operation = self.env["skillforge.operation"]
+        self.assertFalse(Operation.with_user(self.luis).search([("id", "=", operation.id)]))
+        self.assertTrue(Operation.with_user(self.marta).search([("id", "=", operation.id)]))
+        self.assertFalse(operation.with_user(self.luis)._cards())
+        operation.with_user(self.luis).action_accept()
+        self.assertEqual(self.shop.color, 1)
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        __, done = self.update(self.ana, color=4)
+        with self.assertRaises(AccessError):
+            done.with_user(self.luis).action_undo()
+
+    def test_nobody_writes_an_operation_by_hand(self):
+        """An employee could make one up so that the administrator ran it."""
+        Operation = self.env["skillforge.operation"]
+        values = {"name": "x", "user_id": self.marta.id, "company_id": self.company.id, "state": "done"}
+        with self.assertRaises(AccessError):
+            Operation.with_user(self.ana).create(values)
+        __, operation = self.update(self.ana, color=3)
+        for user in (self.ana, self.marta):
+            with self.assertRaises(AccessError):
+                operation.with_user(user).write({"user_id": self.marta.id})
+
+    def test_without_permission_the_ai_cannot_either(self):
+        poor = self.ana.copy({"login": "sf_poor", "name": "Poor", "group_ids": [(6, 0, self.env.ref("base.group_user").ids)]})
+        outcome, operation = self.update(poor, color=3)
+        self.assertFalse(outcome["ok"])
+        self.assertFalse(operation)
+
+    def test_a_person_asks_and_then_does_it_once(self):
+        rule = self.rule(who="all")
+        with self.assertRaises(RuleStop) as stop:
+            self.shop.with_user(self.ana).write({"color": 7})
+        Operation = self.env["skillforge.operation"].with_user(self.ana)
+        asked = Operation._write_down(rule.id, stop.exception.hit, "asked")
+        self.assertFalse(Operation._write_down(rule.id, stop.exception.hit, "asked"), "once is enough")
+        asked.with_user(self.marta).action_accept()
+        self.assertEqual(asked.sudo().state, "allowed")
+        with self.assertRaises(RuleStop):
+            self.shop.with_user(self.ana).write({"color": 8})
+        self.shop.with_user(self.ana).write({"color": 7})
+        self.assertEqual(asked.sudo().state, "done")
+
+    def test_the_history_shows_if_somebody_touches_it(self):
+        __, operation = self.update(self.ana, color=3)
+        operation.with_user(self.ana).action_accept()
+        Event = self.env["skillforge.event"]
+        Event._seal_all()
+        count, wrong = Event._check()
+        self.assertFalse(wrong)
+        self.assertGreaterEqual(count, 2)
+        event = operation.sudo().event_ids[:1]
+        with self.assertRaises(UserError):
+            event.write({"kind": "refused"})
+        with self.assertRaises(UserError):
+            event.unlink()
+        self.env.cr.execute("UPDATE skillforge_event SET user_id = %s WHERE id = %s", [self.luis.id, event.id])
+        self.assertEqual(Event._check()[1], event)
+        self.env.cr.execute("UPDATE skillforge_event SET user_id = %s WHERE id = %s", [self.ana.id, event.id])
+        self.assertFalse(Event._check()[1])
+        self.env.cr.execute("DELETE FROM skillforge_event WHERE id = (SELECT max(id) FROM skillforge_event)")
+        self.assertTrue(Event._check()[1])
+
+    def test_example(self):
+        Example = self.env["skillforge.example"].with_user(self.marta)
+        with self.assertRaises(UserError):
+            Example.with_user(self.ana).load()
+        Example.load()
+        home = self.env["skillforge.operation"].with_user(self.marta).home_data()
+        self.assertTrue(home["example"])
+        self.assertEqual(len([c for c in home["waiting"] if c["example"]]), 2)
+        waiting = self.env["skillforge.operation"].browse(home["waiting"][0]["id"])
+        waiting.with_user(self.marta).action_accept()
+        Example.remove()
+        self.assertFalse(Example._is_loaded())

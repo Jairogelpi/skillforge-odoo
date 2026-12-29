@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="connect_page" name="SkillForge: Connect an app">
+        <t t-call="web.login_layout" disable_footer="True">
+            <t t-if="problem">
+                <h1 class="h4">This connection cannot be made</h1>
+                <p t-if="problem == 'closed'">An administrator has decided that apps are not connected to this Odoo.</p>
+                <p t-elif="problem == 'person'">Only employees with their own user can connect an app.</p>
+                <p t-elif="problem == 'client'">The app does not say who it is, or it could not be checked. Try again from the app.</p>
+                <p t-elif="problem == 'redirect'">The app wants the answer in an address that is not its own. Do not go on.</p>
+                <p t-else="">The app did not ask in the right way. Try again from the app.</p>
+                <a class="btn btn-secondary" href="/odoo">Go to Odoo</a>
+            </t>
+            <form t-else="" action="/skillforge/authorize" method="post">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <input t-foreach="asked.items()" t-as="field" type="hidden" t-att-name="field[0]" t-att-value="field[1]"/>
+                <h1 class="h4" t-out="title"/>
+                <p>It will work in your name, <t t-out="user.name"/>, and only with what you can do.</p>
+                <div t-if="len(user.company_ids) > 1" class="mb-3">
+                    <label for="company_id">Company</label>
+                    <select id="company_id" name="company_id" class="form-select">
+                        <option t-foreach="user.company_ids" t-as="company" t-att-value="company.id" t-att-selected="company == user.company_id" t-out="company.name"/>
+                    </select>
+                </div>
+                <fieldset class="mb-3">
+                    <legend class="fs-6 fw-bold">What can it do?</legend>
+                    <div t-if="writes" class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="access" id="access_write" value="write" checked="checked"/>
+                        <label class="form-check-label" for="access_write">Look and change<br/>
+                            <small class="text-muted">You see each change before it is made, unless you choose otherwise. You can undo them.</small>
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="access" id="access_read" value="read" t-att-checked="not writes"/>
+                        <label class="form-check-label" for="access_read">Only look<br/>
+                            <small class="text-muted">It can answer questions, but not change anything.</small>
+                        </label>
+                    </div>
+                </fieldset>
+                <p class="mb-1">The answer goes to <strong class="text-break" t-out="host"/></p>
+                <p class="small text-muted">
+                    <t t-if="local">It is a program on your computer. Go on only if you have just started it yourself.</t>
+                    <t t-elif="client.verified">The site of the app confirms that it is its own.</t>
+                    <t t-else="">Nobody has checked the name of this app. Look at the address, and go on only if you know it.</t>
+                </p>
+                <p class="small text-muted">What it reads here is sent to <t t-out="client.name or host"/> and is treated with the conditions of your account there.</p>
+                <div class="d-flex gap-2">
+                    <button type="submit" name="answer" value="allow" class="btn btn-primary">Connect</button>
+                    <button type="submit" name="answer" value="deny" class="btn btn-secondary">No</button>
+                </div>
+            </form>
+        </t>
+    </template>
+</odoo>

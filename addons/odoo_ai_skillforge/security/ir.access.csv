@@ -1,22 +1,17 @@
 id,name,model_id,group_id/id,operation,domain
-access_skillforge_skill_user,ai.skillforge.skill user read,ai.skillforge.skill,base.group_user,r,
-access_skillforge_skill_system,ai.skillforge.skill admin full,ai.skillforge.skill,base.group_system,crud,
-access_skillforge_skill_company,ai.skillforge.skill multi-company,ai.skillforge.skill,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_skillforge_trace_user,ai.skillforge.trace user create read,ai.skillforge.trace,base.group_user,cr,
-access_skillforge_trace_system,ai.skillforge.trace admin full,ai.skillforge.trace,base.group_system,crud,
-access_skillforge_trace_company,ai.skillforge.trace multi-company,ai.skillforge.trace,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_skillforge_proposal_user,ai.skillforge.proposal user read,ai.skillforge.proposal,base.group_user,r,
-access_skillforge_proposal_system,ai.skillforge.proposal admin full,ai.skillforge.proposal,base.group_system,crud,
-access_skillforge_proposal_company,ai.skillforge.proposal multi-company,ai.skillforge.proposal,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_skillforge_approval_user,ai.skillforge.approval user create read,ai.skillforge.approval,base.group_user,cr,
-access_skillforge_approval_system,ai.skillforge.approval admin full,ai.skillforge.approval,base.group_system,crud,
-access_skillforge_approval_company,ai.skillforge.approval multi-company,ai.skillforge.approval,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_skillforge_audit_user,ai.skillforge.audit user read,ai.skillforge.audit,base.group_user,r,
-access_skillforge_audit_system,ai.skillforge.audit admin read create,ai.skillforge.audit,base.group_system,cr,
-access_skillforge_audit_company,ai.skillforge.audit multi-company,ai.skillforge.audit,,r,"[('company_id', 'in', company_ids)]"
-access_skillforge_bullet_user,ai.skillforge.bullet user read,ai.skillforge.bullet,base.group_user,r,
-access_skillforge_bullet_system,ai.skillforge.bullet admin full,ai.skillforge.bullet,base.group_system,crud,
-access_skillforge_bullet_company,ai.skillforge.bullet multi-company,ai.skillforge.bullet,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_skillforge_shadow_user,ai.skillforge.shadow user read,ai.skillforge.shadow,base.group_user,r,
-access_skillforge_shadow_system,ai.skillforge.shadow admin full,ai.skillforge.shadow,base.group_system,crud,
-access_skillforge_shadow_company,ai.skillforge.shadow multi-company,ai.skillforge.shadow,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rule_manager,skillforge.rule manager,skillforge.rule,odoo_ai_skillforge.group_manager,crud,
+access_guide_manager,skillforge.guide manager,skillforge.guide,odoo_ai_skillforge.group_manager,crud,
+access_guide_version_manager,skillforge.guide.version manager,skillforge.guide.version,odoo_ai_skillforge.group_manager,r,
+access_operation_user,skillforge.operation user,skillforge.operation,base.group_user,r,"['|', ('user_id', '=', user.id), ('approver_ids', 'in', user.id)]"
+access_operation_manager,skillforge.operation manager,skillforge.operation,odoo_ai_skillforge.group_manager,r,
+access_event_manager,skillforge.event manager,skillforge.event,odoo_ai_skillforge.group_manager,r,
+access_correction_manager,skillforge.correction manager,skillforge.correction,odoo_ai_skillforge.group_manager,r,
+access_suggestion_manager,skillforge.suggestion manager,skillforge.suggestion,odoo_ai_skillforge.group_manager,ru,
+access_chat_user,skillforge.chat user,skillforge.chat,base.group_user,r,"[('user_id', '=', user.id)]"
+rule_rule_company,skillforge.rule: multi-company,skillforge.rule,,crud,"[('company_id', 'in', [False, *company_ids])]"
+rule_guide_company,skillforge.guide: multi-company,skillforge.guide,,crud,"[('company_id', 'in', [False, *company_ids])]"
+rule_guide_version_company,skillforge.guide.version: multi-company,skillforge.guide.version,,crud,"[('guide_id.company_id', 'in', [False, *company_ids])]"
+rule_operation_company,skillforge.operation: multi-company,skillforge.operation,,crud,"[('company_id', 'in', company_ids)]"
+rule_event_company,skillforge.event: multi-company,skillforge.event,,crud,"[('company_id', 'in', company_ids)]"
+rule_correction_company,skillforge.correction: multi-company,skillforge.correction,,crud,"[('company_id', 'in', company_ids)]"
+rule_suggestion_company,skillforge.suggestion: multi-company,skillforge.suggestion,,crud,"[('company_id', 'in', company_ids)]"

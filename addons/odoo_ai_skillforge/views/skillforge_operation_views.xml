@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="operation_view_form" model="ir.ui.view">
+        <field name="name">skillforge.operation.form</field>
+        <field name="model">skillforge.operation</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false" duplicate="false">
+                <sheet>
+                    <field name="name" invisible="1"/>
+                    <widget name="skillforge_operation"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="operation_view_list" model="ir.ui.view">
+        <field name="name">skillforge.operation.list</field>
+        <field name="model">skillforge.operation</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" decoration-muted="state in ('refused', 'undone')">
+                <header>
+                    <button name="action_check_history" type="object" string="Check that nobody touched it" display="always" groups="odoo_ai_skillforge.group_manager"/>
+                </header>
+                <field name="create_date" string="When" widget="datetime"/>
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="source" optional="show"/>
+                <field name="rule_ids" widget="many2many_tags" optional="show"/>
+                <field name="decided_by" string="Who said it" widget="many2one_avatar_user" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-success="state == 'done'"
+                    decoration-warning="state in ('waiting', 'asked', 'allowed')"
+                    decoration-danger="state in ('blocked', 'failed')"
+                    decoration-muted="state in ('refused', 'undone')"
+                />
+            </list>
+        </field>
+    </record>
+
+    <record id="operation_view_search" model="ir.ui.view">
+        <field name="name">skillforge.operation.search</field>
+        <field name="model">skillforge.operation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="rule_ids"/>
+                <field name="source"/>
+                <filter name="ai" string="Of the AI" domain="[('kind', '=', 'ai')]"/>
+                <filter name="people" string="Of people" domain="[('kind', '=', 'person')]"/>
+                <separator/>
+                <filter name="waiting" string="Waiting" domain="[('state', 'in', ('waiting', 'asked', 'allowed'))]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="stopped" string="Stopped by a rule" domain="[('state', '=', 'blocked')]"/>
+                <filter name="refused" string="Refused or undone" domain="[('state', 'in', ('refused', 'undone'))]"/>
+                <separator/>
+                <filter name="date" string="When" date="create_date"/>
+                <group>
+                    <filter name="by_state" string="How it ended" context="{'group_by': 'state'}"/>
+                    <filter name="by_user" string="Person" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_date" string="Day" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="operation_action" model="ir.actions.act_window">
+        <field name="name">History</field>
+        <field name="res_model">skillforge.operation</field>
+        <field name="path">skillforge-history</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing has happened yet</p>
+            <p>Everything that an AI does in Odoo is written down here, with who asked for it, who said yes and what it changed.</p>
+        </field>
+    </record>
+</odoo>

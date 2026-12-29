@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo noupdate="1">
+    <record id="mail_activity_ok" model="mail.activity.type">
+        <field name="name">Say yes or no to the AI</field>
+        <field name="icon">check</field>
+        <field name="res_model">skillforge.operation</field>
+        <field name="delay_count">0</field>
+    </record>
+</odoo>
