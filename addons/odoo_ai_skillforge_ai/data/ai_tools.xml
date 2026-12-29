@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="ai_skill_skillforge" model="ai.skill">
+        <field name="name">SkillForge</field>
+        <field name="description">Press the buttons of a document (confirm an order, post an invoice, validate, cancel), archive or delete records, leave notes and reminders, read the rules and the guides of the company, and see or undo what an AI did.</field>
+    </record>
+    <!-- One action for each tool, so that there is only one list of them. -->
+    <function model="skillforge.tools" name="_sync_native"/>
+    <record id="ai.ai_default_agent" model="ai.agent">
+        <field name="skill_ids" eval="[Command.link(ref('ai_skill_skillforge'))]"/>
+    </record>
+</odoo>

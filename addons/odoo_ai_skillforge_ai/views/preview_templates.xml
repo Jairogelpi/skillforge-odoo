@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="preview" name="SkillForge: what the AI is going to do">
+        <div class="o_sf_native">
+            <strong t-out="title"/>
+            <p t-foreach="rules" t-as="rule" class="alert alert-warning my-2 p-2">
+                <t t-if="uid in rule['deciders']">Needs your OK: </t>
+                <t t-else="">Then it waits for the OK of <t t-out="rule['who']"/>: </t>
+                <b t-out="rule['name']"/>. <t t-out="rule['why']"/>
+            </p>
+            <div t-foreach="effects" t-as="effect" class="my-2">
+                <div>
+                    <span class="text-muted" t-out="effect['model']"/> <b t-out="effect['name']"/>
+                    <t t-if="effect['kind'] == 'remove'"> (deleted)</t>
+                    <t t-elif="effect['kind'] == 'archive'"> (archived)</t>
+                </div>
+                <div t-foreach="effect['fields']" t-as="field">
+                    <span class="text-muted"><t t-out="field['label']"/>:</span>
+                    <t t-if="field['from']"><s class="text-muted" t-out="field['from']"/> </t>
+                    <b t-out="field['to'] or '-'"/>
+                </div>
+            </div>
+            <div t-foreach="details" t-as="detail">
+                <span class="text-muted"><t t-out="detail['label']"/>:</span> <t t-out="detail['value']"/>
+            </div>
+        </div>
+    </template>
+</odoo>
