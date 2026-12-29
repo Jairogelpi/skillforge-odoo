@@ -36,3 +36,10 @@ class TestScreens(SkillforgeCase, HttpCase):
         self.env["skillforge.operation"].with_user(self.marta).set_mode("auto")
         self.update(self.marta, color=3)
         self.start_tour("/odoo/skillforge-history", "skillforge_history", login="sf_marta")
+
+    def test_a_person_is_told_what_a_rule_says(self):
+        self.rule(who="all", fields=["phone"], domain="[]")
+        self.start_tour(
+            f"/odoo/res.partner/{self.shop.id}", "skillforge_person_meets_a_rule", login="sf_ana"
+        )
+        self.assertFalse(self.shop.phone)

@@ -14,9 +14,9 @@
                             help="For the assistant inside Odoo. Any model that can use tools. What it needs to answer is sent to that provider"
                         >
                             <div><label for="skillforge_ai_provider" class="me-2"/><field name="skillforge_ai_provider" class="oe_inline"/></div>
-                            <div invisible="skillforge_ai_provider != 'other'"><label for="skillforge_ai_url" string="Address" class="me-2"/><field name="skillforge_ai_url" class="oe_inline" placeholder="e.g. http://llm:11434/v1" required="skillforge_ai_provider == 'other'"/></div>
-                            <div invisible="not skillforge_ai_provider"><label for="skillforge_ai_key" class="me-2"/><field name="skillforge_ai_key" class="oe_inline" password="True"/></div>
-                            <div invisible="not skillforge_ai_provider"><label for="skillforge_ai_model" string="Model" class="me-2"/><field name="skillforge_ai_model" class="oe_inline" required="skillforge_ai_provider"/></div>
+                            <div invisible="skillforge_ai_provider != 'other'"><label for="skillforge_ai_url" string="Address" class="me-2"/><field name="skillforge_ai_url" class="w-50" placeholder="e.g. http://llm:11434/v1" required="skillforge_ai_provider == 'other'"/></div>
+                            <div invisible="not skillforge_ai_provider"><label for="skillforge_ai_key" class="me-2"/><field name="skillforge_ai_key" class="w-50" password="True"/></div>
+                            <div invisible="not skillforge_ai_provider"><label for="skillforge_ai_model" string="Model" class="me-2"/><field name="skillforge_ai_model" class="w-50" required="skillforge_ai_provider"/></div>
                             <div invisible="not skillforge_ai_provider"><label for="skillforge_ai_timeout" string="Wait up to" class="me-2"/><field name="skillforge_ai_timeout" class="oe_inline"/> seconds</div>
                             <div invisible="not skillforge_ai_provider"><field name="skillforge_ai_managers"/><label for="skillforge_ai_managers"/></div>
                             <button name="action_skillforge_try_ai" type="object" string="Try it" class="btn-secondary mt-2" invisible="not skillforge_ai_provider"/>

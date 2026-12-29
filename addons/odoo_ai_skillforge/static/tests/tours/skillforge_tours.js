@@ -31,3 +31,16 @@ registry.category("web_tour.tours").add("skillforge_history", {
         { content: "See the steps", trigger: ".o_sf_operation .o_sf_steps:contains(Marta Gil)" },
     ],
 });
+
+registry.category("web_tour.tours").add("skillforge_person_meets_a_rule", {
+    steps: () => [
+        { content: "Change the phone", trigger: ".o_field_widget[name=phone] input", run: "edit 600 000 000" },
+        { content: "Save it", trigger: ".o_form_button_save", run: "click" },
+        { content: "It says what happens, not that something failed", trigger: ".modal-title:contains(This needs an OK)" },
+        { content: "And who gives it", trigger: ".modal-body:contains(Marta Gil)" },
+        { content: "Go on", trigger: ".modal-footer .btn-primary", run: "click" },
+        { content: "What was written is still there", trigger: ".o_field_widget[name=phone] input:value(600 000 000)" },
+        { content: "Leave it", trigger: ".o_form_button_cancel", run: "click" },
+        { content: "It is as before", trigger: ".o_form_saved" },
+    ],
+});

@@ -51,6 +51,8 @@ class RuleStop(UserError):
         super().__init__(message)
         self.hit = hit
         self.outcome = outcome
+        # What the screen needs to say it well.
+        self.context = {"outcome": outcome}
 
 
 def add_hit(hits, hit):

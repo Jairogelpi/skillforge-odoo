@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e-20261226\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 15:09+0000\n"
-"PO-Revision-Date: 2026-12-29 15:09+0000\n"
+"POT-Creation-Date: 2026-12-29 15:56+0000\n"
+"PO-Revision-Date: 2026-12-29 15:56+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -215,6 +215,12 @@ msgstr "Una compra compromete a la empresa con el proveedor."
 #: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_suggestion__learnt__rule
 msgid "A rule"
 msgstr "Una regla"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/rule_stop.js:0
+msgid "A rule does not allow this"
+msgstr "Una regla no permite esto"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -2881,6 +2887,12 @@ msgstr "Este tipo de documento no tiene recordatorios."
 #: code:addons/odoo_ai_skillforge/tools/starters.py:0
 msgid "This line of the sale loses money."
 msgstr "Esta línea de la venta pierde dinero."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/rule_stop.js:0
+msgid "This needs an OK"
+msgstr "Esto necesita un visto bueno"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
