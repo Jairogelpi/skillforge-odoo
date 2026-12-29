@@ -78,6 +78,7 @@ export class Answers extends Component {
         try {
             this.state.answer = await this.orm.call("skillforge.question", "ask", [id]);
             this.state.open = id;
+            this.state.data.questions.find((question) => question.id === id).uses += 1;
         } finally {
             this.state.busy = false;
         }

@@ -44,7 +44,7 @@
                             help="In dollars, for each company. When it is reached, the assistant stops until next month. Zero for no limit"
                         >
                             <div><label for="skillforge_ai_limit" class="me-2"/>$ <field name="skillforge_ai_limit" class="oe_inline"/></div>
-                            <div invisible="not skillforge_ai_price" class="text-warning-emphasis mt-1"><field name="skillforge_ai_price" readonly="1"/>. Without it, the limit cannot count.</div>
+                            <div invisible="not skillforge_ai_price" class="text-warning-emphasis mt-1"><field name="skillforge_ai_price" readonly="1"/></div>
                             <button name="%(odoo_ai_skillforge.price_action)d" type="action" string="See the prices" class="btn-link px-0" icon="arrow_forward"/>
                         </setting>
                     </block>

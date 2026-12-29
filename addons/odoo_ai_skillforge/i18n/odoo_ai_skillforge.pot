@@ -158,11 +158,6 @@ msgid ", and only with what you can do."
 msgstr ""
 
 #. module: odoo_ai_skillforge
-#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
-msgid ". Without it, the limit cannot count."
-msgstr ""
-
-#. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
 msgid "1 answer"
@@ -1950,6 +1945,11 @@ msgstr ""
 
 #. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+msgid "Sent"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
 msgid "Letters sent"
 msgstr ""
 
@@ -3484,7 +3484,7 @@ msgstr ""
 #. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/res_config_settings.py:0
-msgid "The price is not known: %s"
+msgid "The price of %s is not known. Without it, the limit cannot count."
 msgstr ""
 
 #. module: odoo_ai_skillforge

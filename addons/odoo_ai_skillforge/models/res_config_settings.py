@@ -62,7 +62,7 @@ class ResConfigSettings(models.TransientModel):
             names = {settings.skillforge_ai_model, settings.skillforge_ai_quick_model} - {False}
             missing = [name for name in sorted(names) if not Price._of(name)]
             settings.skillforge_ai_price = (
-                self.env._("The price is not known: %s", ", ".join(missing)) if missing else ""
+                self.env._("The price of %s is not known. Without it, the limit cannot count.", ", ".join(missing)) if missing else ""
             )
 
     @api.model

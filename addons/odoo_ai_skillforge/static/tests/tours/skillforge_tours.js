@@ -70,6 +70,7 @@ registry.category("web_tour.tours").add("skillforge_savings", {
         { content: "See the questions", trigger: "button:contains(See the questions)", run: "click" },
         { content: "Ask one", trigger: ".o_sf_question button.o_sf_title", run: "click" },
         { content: "Odoo answers", trigger: ".o_sf_answer td:contains(Zamora)" },
+        { content: "It counts", trigger: ".o_sf_question small:contains(Asked 2 times)" },
         { content: "Share it", trigger: ".o_sf_question label", run: "click" },
         { content: "It is for everybody", trigger: ".o_sf_question input:checked" },
         { content: "Delete it", trigger: ".o_sf_question button:contains(Delete)", run: "click" },

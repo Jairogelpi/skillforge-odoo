@@ -36,8 +36,8 @@
                 <field name="fresh" sum="Read" invisible="kind != 'answer'"/>
                 <field name="reused" string="Read before" sum="Already read" invisible="kind != 'answer'"/>
                 <field name="output" sum="Written" invisible="kind != 'answer'"/>
-                <field name="full" sum="Letters" optional="hide"/>
-                <field name="sent" sum="Letters sent" optional="hide"/>
+                <field name="full" string="Letters" sum="Letters" invisible="kind != 'data'" optional="show"/>
+                <field name="sent" string="Sent" sum="Letters sent" invisible="kind != 'data'" optional="show"/>
                 <field name="cost" sum="Dollars" invisible="not cost"/>
                 <field name="saved" string="Not paid" sum="Not paid" invisible="not saved"/>
             </list>
