@@ -1,5 +1,7 @@
 # Copyright 2026 jairogelpi
 
+from unittest.mock import patch
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
@@ -123,6 +125,65 @@ class TestOperations(SkillforgeCase):
         self.assertFalse(other.exists())
         with self.assertRaises(UserError):
             operation.with_user(self.ana).action_undo()
+
+    def test_a_rule_speaks_before_what_makes_it_impossible(self):
+        # Odoo refuses to delete it anyway: what the person has to know is the rule.
+        used = self.env["res.company"].create({"name": "Second shop"}).partner_id
+        self.rule(name="Never delete", domain="[]", trigger="delete", outcome="block")
+        told, operation = self.as_ai(self.ana, "delete", {"model": "res.partner", "ids": used.ids})
+        self.assertFalse(told["ok"])
+        self.assertIn("Never delete", told["error"])
+        self.assertEqual(operation.sudo().state, "blocked")
+        self.assertEqual(operation.sudo().effects[0]["name"], "Second shop")
+        self.assertTrue(used.exists())
+
+    def test_what_others_use_is_not_deleted_and_says_why(self):
+        used = self.env["res.company"].create({"name": "Second shop"}).partner_id
+        told, operation = self.as_ai(self.ana, "delete", {"model": "res.partner", "ids": used.ids})
+        self.assertEqual(
+            told["error"], "Other documents use it, so it cannot be deleted. It can be archived."
+        )
+        self.assertFalse(operation)
+
+    def test_looking_does_not_use_up_a_number(self):
+        sequence = self.env["ir.sequence"].create({"name": "Test", "prefix": "T", "padding": 3})
+        create = type(self.env["res.partner"]).create
+
+        def numbered(records, vals_list):
+            made = create(records, vals_list)
+            for record in made:
+                record.ref = sequence.next_by_id()
+            return made
+
+        with patch.object(type(self.env["res.partner"]), "create", numbered):
+            asked = {"model": "res.partner", "values": {"name": "Taller Sur"}}
+            __, operation = self.as_ai(self.ana, "create", asked)
+            told = {f["label"]: f["to"] for f in operation.sudo().effects[0]["fields"]}
+            self.assertEqual(told["Reference"], "T001")
+            operation.with_user(self.ana).action_accept()
+        made = self.env["res.partner"].search([("name", "=", "Taller Sur")])
+        self.assertEqual(made.ref, "T001")
+
+    def test_a_document_goes_before_what_hangs_from_it(self):
+        lines = [{"name": "Reception"}, {"name": "Office"}]
+        values = {"name": "Taller Sur", "child_ids": lines}
+        __, operation = self.as_ai(self.ana, "create", {"model": "res.partner", "values": values})
+        effects = operation.sudo().effects
+        names = [effect["name"] for effect in effects]
+        self.assertEqual(names[0], "Taller Sur")
+        self.assertEqual(operation.sudo().name, "Create: Taller Sur")
+        self.assertEqual([n.split(", ")[-1] for n in names[1:]], ["Reception", "Office"])
+        labels = {field["label"] for effect in effects[1:] for field in effect["fields"]}
+        self.assertNotIn("Related Company", labels)
+
+    def test_the_history_has_the_name_that_it_got(self):
+        self.shop.name = "Before"
+        __, operation = self.as_ai(
+            self.ana, "create", {"model": "res.partner", "values": {"name": "Taller Sur"}}
+        )
+        operation.sudo().name = "Create: another number"
+        operation.with_user(self.ana).action_accept()
+        self.assertEqual(operation.sudo().name, "Create: Taller Sur")
 
     def test_undo(self):
         self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")

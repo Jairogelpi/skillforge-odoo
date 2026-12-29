@@ -1,6 +1,7 @@
 # The conversation adds to the operation, so it goes after it.
 from . import (  # isort: skip
     base,
+    ir_sequence,
     res_config_settings,
     res_users,
     skillforge_ai,

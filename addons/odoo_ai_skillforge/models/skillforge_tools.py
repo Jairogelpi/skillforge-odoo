@@ -310,6 +310,13 @@ class SkillforgeTools(models.AbstractModel):
             return {"ok": False, "error": str(err)}
         except psycopg2.IntegrityError as err:
             _logger.info("The tool %s broke the rule %s", tool.name, err.diag.constraint_name)
+            if tool.name == "delete":
+                return {
+                    "ok": False,
+                    "error": self.env._(
+                        "Other documents use it, so it cannot be deleted. It can be archived."
+                    ),
+                }
             return {"ok": False, "error": self.env._("It is already there, or it does not fit.")}
         except psycopg2.OperationalError:
             # Odoo tries again when two people write at the same time.

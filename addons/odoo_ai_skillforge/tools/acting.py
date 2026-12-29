@@ -21,6 +21,9 @@ class Acting:
     source: str = ""
     # In a rehearsal the rules are written down instead of stopping it, to know all of them.
     rehearsal: bool = False
+    # Nothing of it stays, so the numbers of the documents are looked at and not used up.
+    trial: bool = False
+    numbers: dict = field(default_factory=dict)
     # The rules to which somebody has already said yes.
     granted: frozenset = frozenset()
     # SkillForge puts something back: it is not the AI, and nobody has to say yes again.

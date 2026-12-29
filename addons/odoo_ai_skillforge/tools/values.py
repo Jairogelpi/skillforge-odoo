@@ -102,9 +102,21 @@ def tell(record, name, value):
 
 
 def tell_rows(env, rows):
-    """What was touched, one entry for each record, the most important first."""
+    """What was touched, one entry for each record. What hangs from another new one goes after it."""
+    new = {(row["model"], row["id"]) for row in rows if row["kind"] == "created"}
+
+    def parents(row):
+        fields = env[row["model"]]._fields
+        return {
+            name
+            for name, value in row["after"].items()
+            if row["kind"] == "created"
+            and fields[name].type == "many2one"
+            and (fields[name].comodel_name, value) in new
+        }
+
     told = []
-    for row in rows:
+    for row in sorted(rows, key=lambda row: bool(parents(row))):
         model = env[row["model"]].sudo().with_context(active_test=False)
         record = model.browse(row["id"]).exists()
         entry = {
@@ -117,8 +129,11 @@ def tell_rows(env, rows):
         if row["kind"] == "changed":
             if row["after"].get("active") is False and row["before"].get("active"):
                 entry["kind"] = "archive"
+        hidden = parents(row)
         for name, value in (row["after"] if row["kind"] != "deleted" else {}).items():
             field = model._fields[name]
+            if name in hidden:
+                continue
             before = row["before"].get(name)
             # The lines are told as what they are.
             if name in SILENT or name in POINTERS or field.type == "one2many" or value == before:

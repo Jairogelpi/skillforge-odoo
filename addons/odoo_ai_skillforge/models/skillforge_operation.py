@@ -69,9 +69,9 @@ class SkillforgeOperation(models.Model):
     signature = fields.Json(help="How everything was when it was shown.")
     result = fields.Json()
     problem = fields.Char()
-    rule_ids = fields.Many2many("skillforge.rule", string="Rules")
+    rule_ids = fields.Many2many("skillforge.rule", string="Rules it met")
     # An employee cannot open the rules, but has to know which one it was.
-    rules_text = fields.Char("Names of the rules", compute="_compute_rules_text")
+    rules_text = fields.Char("Rules", compute="_compute_rules_text")
     approver_ids = fields.Many2many(
         "res.users", "skillforge_operation_approver_rel", string="Who gives the OK"
     )
@@ -175,12 +175,16 @@ class SkillforgeOperation(models.Model):
     @api.model
     def _preview(self, tool, arguments, source=""):
         """What an operation would do and which rules it meets."""
-        acting = Acting(source=source, rehearsal=True)
+        acting = Acting(source=source, rehearsal=True, trial=True)
         with self._rehearsal():
             outcome, rows = self._run(tool, arguments, acting)
+            hits = self._tell_hits(acting.hits)
+            if not outcome["ok"] and any(hit["outcome"] == "block" for hit in hits):
+                # Odoo refused it too. What was going to be deleted is still worth telling.
+                gone = {key: row for key, row in acting.rows.items() if row["kind"] == "deleted"}
+                rows = values.seal_rows(self.env, gone)
             effects = values.tell_rows(self.env, rows[:MAX_ROWS])
             signature = self._signature(rows)
-            hits = self._tell_hits(acting.hits)
         return {
             "outcome": outcome,
             "rows": rows,
@@ -222,13 +226,14 @@ class SkillforgeOperation(models.Model):
         details = self.env["skillforge.tools"]._describe(tool, arguments)
         base = {"tool": tool.name, "arguments": arguments, "details": details, **origin}
         shown = self._preview(tool, arguments, source)
-        if not shown["outcome"]["ok"]:
-            return shown["outcome"], self.browse()
-        if shown["outcome"]["result"].get("already"):
-            return shown["outcome"], self.browse()
         hits = shown["hits"]
-        base.update(self._seen_values(tool, shown))
         blocked = [hit for hit in hits if hit["outcome"] == "block"]
+        # What a rule forbids is told as that, even when it could not be done anyway.
+        if not shown["outcome"]["ok"] and not blocked:
+            return shown["outcome"], self.browse()
+        if shown["outcome"].get("result", {}).get("already"):
+            return shown["outcome"], self.browse()
+        base.update(self._seen_values(tool, shown))
         asks = [hit for hit in hits if hit["outcome"] == "ask"]
         others = [hit for hit in asks if self.env.uid not in hit["deciders"]]
         mine = [hit for hit in asks if self.env.uid in hit["deciders"]]
@@ -335,9 +340,15 @@ class SkillforgeOperation(models.Model):
     def _finish(self, tool, rows, result):
         """Keep how everything was before and after, to tell it and to undo it."""
         self._keep_rows(rows, tool)
+        effects = values.tell_rows(self.env, rows[:MAX_ROWS])
+        if any(row["kind"] == "created" for row in rows):
+            # Somebody can have taken the number that was shown.
+            mine = self.with_context(lang=self.user_id.lang or "en_US")
+            seen = {"rows": rows, "effects": effects, "signature": {}, "hits": self.rules or []}
+            self.name = mine._seen_values(tool, seen)["name"]
         self.write(
             {
-                "effects": values.tell_rows(self.env, rows[:MAX_ROWS]),
+                "effects": effects,
                 "result": result,
                 "decided_date": fields.Datetime.now(),
                 "problem": False,
