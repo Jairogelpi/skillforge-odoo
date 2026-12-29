@@ -26,20 +26,21 @@ export class Connect extends Component {
         });
     }
 
-    get address() {
-        return this.state.data.address;
+    /** Odoo Enterprise has a door of its own for the apps that it knows. */
+    addressOf(name) {
+        const { address, native_apps, native_address } = this.state.data;
+        return native_apps?.includes(name) ? native_address : address;
     }
 
     /** Claude and ChatGPT call from the internet: they do not see an address of this network. */
     get isPublic() {
-        const { protocol, hostname } = new URL(this.address);
+        const { protocol, hostname } = new URL(this.state.data.address);
         const inside = /^(localhost|.*\.(local|localhost|lan|internal)|\[.*\]|[\d.]+|[^.]+)$/;
         return protocol === "https:" && !inside.test(hostname);
     }
 
     /** What to do in each app, step by step. */
     get apps() {
-        const address = this.address;
         const accept = { text: _t("Odoo opens. Say yes, and it is connected.") };
         return [
             {
@@ -47,7 +48,7 @@ export class Connect extends Component {
                 far: true,
                 steps: [
                     { text: _t("In Claude, open Settings, Connectors, and press Add custom connector.") },
-                    { text: _t("Paste this address and press Connect."), copy: address },
+                    { text: _t("Paste this address and press Connect."), copy: this.addressOf("Claude") },
                     accept,
                 ],
             },
@@ -56,7 +57,7 @@ export class Connect extends Component {
                 far: true,
                 steps: [
                     { text: _t("In ChatGPT, open Settings, Apps, Advanced settings, and turn on Developer mode.") },
-                    { text: _t("Press Create app and paste this address."), copy: address },
+                    { text: _t("Press Create app and paste this address."), copy: this.addressOf("ChatGPT") },
                     accept,
                 ],
             },
@@ -65,7 +66,7 @@ export class Connect extends Component {
                 steps: [
                     {
                         text: _t("Run this in a terminal."),
-                        copy: `claude mcp add --transport http odoo ${address}`,
+                        copy: `claude mcp add --transport http odoo ${this.addressOf("Claude Code")}`,
                     },
                     { text: _t("Open Claude Code, write /mcp and choose odoo.") },
                     accept,
@@ -76,7 +77,7 @@ export class Connect extends Component {
                 steps: [
                     {
                         text: _t("Run this in a terminal."),
-                        copy: `codex mcp add odoo --url ${address}`,
+                        copy: `codex mcp add odoo --url ${this.addressOf("Codex")}`,
                     },
                     accept,
                 ],
@@ -84,7 +85,7 @@ export class Connect extends Component {
             {
                 name: _t("Another app"),
                 steps: [
-                    { text: _t("In any app that takes MCP servers, add this address."), copy: address },
+                    { text: _t("In any app that takes MCP servers, add this address."), copy: this.addressOf("") },
                     accept,
                 ],
             },

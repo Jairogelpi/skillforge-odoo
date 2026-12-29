@@ -324,7 +324,7 @@ class SkillforgeTools(models.AbstractModel):
         """What an AI asks for. Return what to tell it, and the operation if there is one."""
         nothing = self.env["skillforge.operation"]
         tool = self._find(name)
-        if not tool or (only_look and not tool.reads):
+        if not tool or tool.hidden or (only_look and not tool.reads):
             return {"ok": False, "error": self.env._("There is no such tool.")}, nothing
         try:
             arguments = schema.check(tool.input, arguments or {})

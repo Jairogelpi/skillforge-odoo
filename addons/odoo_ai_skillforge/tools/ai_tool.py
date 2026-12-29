@@ -31,5 +31,7 @@ class Tool:
     lasting: bool = False
     # It is not a change to write down: it takes one back.
     unlogged: bool = False
+    # SkillForge uses it by itself. No AI can ask for it by its name.
+    hidden: bool = False
     # It cannot be tried first, because it calls something outside or it takes long.
     rehearse: bool = True

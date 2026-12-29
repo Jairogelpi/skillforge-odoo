@@ -16,6 +16,7 @@ import { Layout } from "@web/search/layout";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 import { Mode } from "../mode";
+import { openNativeChat } from "../native_chat";
 import { Effects, OperationCard, RulesMet } from "../operation/operation";
 
 /** Talk to an AI that works in Odoo in the name of the person. */
@@ -177,6 +178,18 @@ export class Assistant extends Component {
             },
             cancel: () => {},
         });
+    }
+
+    get writeKey() {
+        return _t("Write a key");
+    }
+
+    get anotherModel() {
+        return _t("Use another model");
+    }
+
+    openNative() {
+        return openNativeChat(this.env);
     }
 
     go(name) {

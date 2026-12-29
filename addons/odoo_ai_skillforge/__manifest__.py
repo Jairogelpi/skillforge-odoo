@@ -17,9 +17,9 @@
         "views/skillforge_operation_views.xml",
         "views/skillforge_rule_views.xml",
         "views/skillforge_guide_views.xml",
+        "views/connect_templates.xml",
         "views/res_config_settings_views.xml",
         "views/res_users_views.xml",
-        "views/connect_templates.xml",
         "views/skillforge_menus.xml",
     ],
     "assets": {

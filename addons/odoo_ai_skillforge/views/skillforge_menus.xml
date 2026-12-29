@@ -10,11 +10,6 @@
         <field name="tag">skillforge.assistant</field>
         <field name="path">skillforge-assistant</field>
     </record>
-    <record id="connect_action" model="ir.actions.client">
-        <field name="name">Connect Claude or ChatGPT</field>
-        <field name="tag">skillforge.connect</field>
-        <field name="path">skillforge-connect</field>
-    </record>
     <record id="starters_action" model="ir.actions.client">
         <field name="name">Ready-made rules</field>
         <field name="tag">skillforge.starters</field>

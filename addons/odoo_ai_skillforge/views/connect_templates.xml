@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="connect_action" model="ir.actions.client">
+        <field name="name">Connect Claude or ChatGPT</field>
+        <field name="tag">skillforge.connect</field>
+        <field name="path">skillforge-connect</field>
+    </record>
+
     <template id="connect_page" name="SkillForge: Connect an app">
         <t t-call="web.login_layout" disable_footer="True">
             <t t-if="problem">

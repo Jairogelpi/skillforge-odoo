@@ -100,21 +100,28 @@ class SkillforgeOperation(models.Model):
 
     @api.model
     @contextmanager
-    def _rehearsal(self):
-        """What happens inside is seen and never stays: no record, email nor notice."""
+    def _trial(self):
+        """If it ends in a RehearsalError nothing of it stays: no record, email nor notice."""
         postcommit = self.env.cr.postcommit
         functions = list(postcommit._funcs)
         data = {key: copy.copy(value) for key, value in postcommit.data.items()}
         try:
             with mute_logger("odoo.sql_db"), self.env.cr.savepoint():
                 yield
-                raise RehearsalError
-        except RehearsalError:
-            pass
-        finally:
+        except BaseException as err:
             postcommit.clear()
             postcommit._funcs.extend(functions)
             postcommit.data.update(data)
+            if not isinstance(err, RehearsalError):
+                raise
+
+    @api.model
+    @contextmanager
+    def _rehearsal(self):
+        """What happens inside is seen and never stays."""
+        with self._trial():
+            yield
+            raise RehearsalError
 
     @api.model
     def _run(self, tool, arguments, acting):
@@ -195,21 +202,22 @@ class SkillforgeOperation(models.Model):
         return sorted(told, key=lambda hit: order.index(hit["outcome"]))
 
     @api.model
-    def _request(self, tool, arguments, confirmed=False, **origin):
+    def _request(self, tool, arguments, confirmed=False, seen=False, **origin):
         """What an AI asks for: it is made, it waits for somebody, or a rule stops it.
 
-        `confirmed` says that the person has already seen it and said yes, in the AI of Odoo.
+        `confirmed` says that the person has already said yes, in the AI of Odoo, and `seen` that
+        the rules were in front of them when they did.
         """
         if tool.unlogged:
             return self.env["skillforge.tools"]._use(tool, arguments), self.browse()
         source = origin.get("source") or ""
         details = self.env["skillforge.tools"]._describe(tool, arguments)
         base = {"tool": tool.name, "arguments": arguments, "details": details, **origin}
-        seen = self._preview(tool, arguments, source)
-        if not seen["outcome"]["ok"]:
-            return seen["outcome"], self.browse()
-        hits = seen["hits"]
-        base.update(self._seen_values(tool, seen))
+        shown = self._preview(tool, arguments, source)
+        if not shown["outcome"]["ok"]:
+            return shown["outcome"], self.browse()
+        hits = shown["hits"]
+        base.update(self._seen_values(tool, shown))
         blocked = [hit for hit in hits if hit["outcome"] == "block"]
         asks = [hit for hit in hits if hit["outcome"] == "ask"]
         others = [hit for hit in asks if self.env.uid not in hit["deciders"]]
@@ -220,7 +228,7 @@ class SkillforgeOperation(models.Model):
             operation.sudo().problem = error
             return {"ok": False, "error": error}, operation
         manual = self._mode() == "manual"
-        if not confirmed and (manual or tool.asks or mine):
+        if not (confirmed or seen) and (manual or tool.asks) or (mine and not seen):
             self._check_waiting()
             return None, self._start("waiting", **base)
         if others:
@@ -311,20 +319,24 @@ class SkillforgeOperation(models.Model):
             return {"ok": False, "changed": True, "error": self._changed_text()}
         if not outcome["ok"]:
             return outcome
-        operation._keep_rows(rows, tool)
-        operation.write(
+        operation._finish(tool, rows, outcome["result"])
+        return outcome
+
+    def _finish(self, tool, rows, result):
+        """Keep how everything was before and after, to tell it and to undo it."""
+        self._keep_rows(rows, tool)
+        self.write(
             {
                 "effects": values.tell_rows(self.env, rows[:MAX_ROWS]),
-                "result": outcome["result"],
+                "result": result,
                 "decided_date": fields.Datetime.now(),
                 "problem": False,
             }
         )
-        if not operation.res_id and rows:
+        if not self.res_id and rows:
             created = next((row for row in rows if row["kind"] == "created"), None)
             if created:
-                operation.write({"res_model": created["model"], "res_id": created["id"]})
-        return outcome
+                self.write({"res_model": created["model"], "res_id": created["id"]})
 
     @api.model
     def _changed_text(self):

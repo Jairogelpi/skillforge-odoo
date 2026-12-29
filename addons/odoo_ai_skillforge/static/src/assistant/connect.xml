@@ -38,9 +38,11 @@
                         <button type="button" class="btn btn-secondary" t-on-click="() => this.disconnect(connection)">Disconnect</button>
                     </div>
                 </section>
-                <section t-if="this.state.data.admin and !this.state.data.native">
+                <p t-if="this.state.data.native_address" class="text-muted">The apps that go in through the door of Odoo are disconnected in your profile, in Security.</p>
+                <section t-if="this.state.data.admin">
                     <h2>Or talk to an AI inside Odoo</h2>
-                    <p>Write the key of OpenAI, Anthropic, Google, OpenRouter or a model of your own, and everybody has an assistant here.</p>
+                    <p t-if="this.state.data.native">The AI of Odoo already works here. If you prefer another model, write its key, and everybody has an assistant with it.</p>
+                    <p t-else="">Write the key of OpenAI, Anthropic, Google, OpenRouter or a model of your own, and everybody has an assistant here.</p>
                     <button type="button" class="btn btn-secondary" t-on-click="() => this.action.doAction('odoo_ai_skillforge.res_config_settings_action')">Write a key</button>
                 </section>
             </div>

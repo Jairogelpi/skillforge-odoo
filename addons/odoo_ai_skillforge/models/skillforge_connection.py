@@ -253,7 +253,7 @@ class SkillforgeConnection(models.Model):
         return {
             "closed": self._is_closed(),
             "address": self._address(),
-            "native": False,
+            "native": self.env["skillforge.ai"]._is_native(),
             "admin": user.has_group("base.group_system"),
             "mode": self.env["skillforge.operation"]._mode(),
             "several": len(user.company_ids) > 1,

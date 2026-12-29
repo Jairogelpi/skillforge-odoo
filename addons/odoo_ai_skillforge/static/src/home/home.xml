@@ -4,7 +4,7 @@
         <div class="o_sf_screen">
         <Layout className="'o_sf_content'" display="this.display">
             <t t-set-slot="control-panel-buttons">
-                <button t-if="this.state.data.assistant" class="btn btn-primary" t-on-click="() => this.go('assistant_action')">Talk to the AI</button>
+                <button t-if="this.canTalk" class="btn btn-primary" t-on-click="() => this.talk()">Talk to the AI</button>
                 <button t-if="this.state.data.manager and !this.isNew" class="btn btn-secondary" t-on-click="() => this.go('starters_action')">Add rules</button>
             </t>
 
@@ -32,7 +32,7 @@
                         </li>
                         <li>
                             <div><h2>Ask it for something</h2><p>"Give the customer of order S00042 a 10 % discount". You see it here before it happens.</p></div>
-                            <button t-if="this.state.data.assistant" class="btn btn-secondary" t-on-click="() => this.go('assistant_action')">Talk to it</button>
+                            <button t-if="this.canTalk" class="btn btn-secondary" t-on-click="() => this.talk()">Talk to it</button>
                         </li>
                     </ol>
                 </div>
@@ -41,7 +41,7 @@
             <div t-else="" class="o_sf_home">
                 <main>
                     <p t-if="this.state.data.example" class="o_sf_example">You are looking at an invented shop. <button type="button" class="btn btn-link p-0" t-on-click="this.toggleExample">Take it away</button></p>
-                    <form t-if="this.state.data.assistant" class="o_sf_ask" t-on-submit.prevent="this.ask">
+                    <form t-if="this.canTalk" class="o_sf_ask" t-on-submit.prevent="this.ask">
                         <label for="o_sf_ask" class="visually-hidden">Ask the AI for something</label>
                         <input id="o_sf_ask" type="text" class="form-control form-control-lg" autocomplete="off" placeholder="Ask the AI for something" t-model.proxy="this.state.question"/>
                         <button type="submit" class="btn btn-primary btn-lg" t-att-disabled="!this.state.question.trim()">Ask</button>

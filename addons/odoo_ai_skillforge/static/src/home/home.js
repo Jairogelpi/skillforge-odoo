@@ -6,6 +6,7 @@ import { Layout } from "@web/search/layout";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
 import { Mode } from "../mode";
+import { openNativeChat } from "../native_chat";
 import { OperationCard, OperationLine } from "../operation/operation";
 
 /** What waits for this person, and what the AI has done lately. */
@@ -112,9 +113,25 @@ export class Home extends Component {
         }
     }
 
+    /** There is an AI to talk to here: ours with a key, or the one of Odoo Enterprise. */
+    get canTalk() {
+        return this.state.data.assistant || this.state.data.native;
+    }
+
+    talk() {
+        return this.state.data.assistant ? this.go("assistant_action") : openNativeChat(this.env);
+    }
+
     ask() {
         const question = this.state.question.trim();
-        return question && this.go("assistant_action", { props: {}, additionalContext: { question } });
+        if (!question) {
+            return;
+        }
+        if (this.state.data.assistant) {
+            return this.go("assistant_action", { props: {}, additionalContext: { question } });
+        }
+        this.state.question = "";
+        return openNativeChat(this.env, question);
     }
 
     openHistory(filter) {

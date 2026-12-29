@@ -9,15 +9,16 @@
             <div t-if="!this.state.data.available" class="o_sf_page">
                 <t t-if="this.state.data.native">
                     <h1>Ask the AI of Odoo</h1>
-                    <p class="o_sf_lead">It already follows your rules and your guides. Open it from any screen and ask it for what you need: you will see here what it does.</p>
+                    <p class="o_sf_lead">It already follows your rules and your guides, on every screen. What it changes stays in the history, and you can undo it.</p>
                 </t>
                 <t t-else="">
                     <h1>There is no AI to talk to here yet</h1>
                     <p class="o_sf_lead">Sign in from the Claude or ChatGPT that you already use, and talk to it there. Or write the key of any provider in the settings, and talk to it here.</p>
                 </t>
                 <div class="d-flex flex-wrap gap-2">
-                    <button class="btn btn-primary" t-on-click="() => this.go('connect_action')">Connect Claude or ChatGPT</button>
-                    <button t-if="this.state.data.admin" class="btn btn-secondary" t-on-click="() => this.go('res_config_settings_action')">Write a key</button>
+                    <button t-if="this.state.data.native" class="btn btn-primary" t-on-click="this.openNative">Open the chat</button>
+                    <button class="btn" t-att-class="this.state.data.native ? 'btn-secondary' : 'btn-primary'" t-on-click="() => this.go('connect_action')">Connect Claude or ChatGPT</button>
+                    <button t-if="this.state.data.admin" class="btn btn-secondary" t-on-click="() => this.go('res_config_settings_action')" t-out="this.state.data.native ? this.anotherModel : this.writeKey"/>
                 </div>
                 <p t-if="!this.state.data.admin and !this.state.data.native" class="text-muted mt-3">The key is written by an administrator of Odoo.</p>
             </div>

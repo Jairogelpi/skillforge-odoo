@@ -21,7 +21,7 @@ SILENT = {
 # Where a record hangs from is told with its name, not with its number.
 POINTERS = {"res_id", "res_model", "res_model_id"}
 # What Odoo writes for itself while it works.
-NOISE = ("mail.", "bus.", "ir.", "discuss.", "digest.", "base.", "res.users", "skillforge.")
+NOISE = ("ai.", "mail.", "bus.", "ir.", "discuss.", "digest.", "base.", "res.users", "skillforge.")
 WORTH = {"mail.activity", "skillforge.rule", "skillforge.guide"}
 
 
