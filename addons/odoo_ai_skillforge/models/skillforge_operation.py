@@ -835,6 +835,7 @@ class SkillforgeOperation(models.Model):
         """The first screen: what waits for this person and what has happened lately."""
         manager = self.env.user.has_group(MANAGER)
         Rule = self.env["skillforge.rule"]
+        Usage = self.env["skillforge.usage"]
         week = fields.Datetime.now() - timedelta(days=7)
         waiting = self.search(self._waiting_domain(), limit=50)
         asked = self.search(
@@ -859,6 +860,8 @@ class SkillforgeOperation(models.Model):
             "assistant": self.env["skillforge.ai"]._can_chat(),
             "native": self.env["skillforge.ai"]._is_native(),
             "connected": self.env["skillforge.connection"]._mine_count(),
+            "questions": self.env["skillforge.question"].screen_data()["questions"][:5],
+            "month": Usage._sum_up(Usage._month_start()) if manager else None,
             "example": manager and bool(self.sudo().search_count([("example", "=", True)], limit=1)),
         }
 

@@ -30,6 +30,24 @@
                             <button name="%(odoo_ai_skillforge.connect_action)d" type="action" string="See how to connect" class="btn-link px-0" icon="arrow_forward" invisible="not skillforge_apps_open"/>
                         </setting>
                     </block>
+                    <block title="Spending" name="skillforge_spending" invisible="not skillforge_ai_provider">
+                        <setting
+                            id="skillforge_ai_quick"
+                            string="A quick model goes first"
+                            help="A cheaper model of the same provider. If it gets stuck, the main one goes on. Without one, the main model thinks just enough first"
+                        >
+                            <div><label for="skillforge_ai_quick_model" class="me-2"/><field name="skillforge_ai_quick_model" class="w-50"/></div>
+                        </setting>
+                        <setting
+                            id="skillforge_ai_limit"
+                            string="A limit for the month"
+                            help="In dollars, for each company. When it is reached, the assistant stops until next month. Zero for no limit"
+                        >
+                            <div><label for="skillforge_ai_limit" class="me-2"/>$ <field name="skillforge_ai_limit" class="oe_inline"/></div>
+                            <div invisible="not skillforge_ai_price" class="text-warning-emphasis mt-1"><field name="skillforge_ai_price" readonly="1"/>. Without it, the limit cannot count.</div>
+                            <button name="%(odoo_ai_skillforge.price_action)d" type="action" string="See the prices" class="btn-link px-0" icon="arrow_forward"/>
+                        </setting>
+                    </block>
                     <block title="Example" name="skillforge_example">
                         <setting
                             id="skillforge_example"

@@ -33,7 +33,15 @@
                                     <button type="button" t-on-click="() => { this.state.text = example; this.input()?.focus(); }" t-out="example"/>
                                 </li>
                             </ul>
-                            <p t-else="" class="text-muted">Ask for something in which the guide should be used.</p>
+                            <t t-if="!this.trying and this.state.data.questions.length">
+                                <h2>Odoo answers these by itself, at no cost</h2>
+                                <ul>
+                                    <li t-foreach="this.state.data.questions" t-as="question" t-key="question.id">
+                                        <button type="button" t-on-click="() => this.askKept(question)" t-out="question.name"/>
+                                    </li>
+                                </ul>
+                            </t>
+                            <p t-if="this.trying" class="text-muted">Ask for something in which the guide should be used.</p>
                         </section>
                         <t t-if="this.state.chat">
                             <t t-foreach="this.state.chat.entries" t-as="entry" t-key="entry_index">
@@ -46,11 +54,23 @@
                                     <RulesMet t-if="entry.rules.length" rules="entry.rules"/>
                                     <Effects effects="entry.effects"/>
                                 </article>
+                                <Answer t-elif="entry.kind == 'kept'" answer="entry" onAskAi="() => this.askAi(entry)"/>
                                 <OperationCard t-elif="entry.kind == 'operation'" operation="entry.operation" busy="this.state.busy"
                                     onDecide="(operation, yes) => this.decide([operation.id], yes)"
                                     onChanged="() => this.reload()"/>
                             </t>
                         </t>
+                        <form t-if="!this.state.busy and this.state.keeping !== null" class="o_sf_keep" t-on-submit.prevent="this.keep">
+                            <label for="o_sf_keep">When somebody asks</label>
+                            <input id="o_sf_keep" type="text" class="form-control" maxlength="200" t-model.proxy="this.state.keeping"/>
+                            <p class="text-muted">Odoo shows the same data as it is then, without asking any AI.</p>
+                            <button type="submit" class="btn btn-primary" t-att-disabled="!this.state.keeping.trim()">Keep it</button>
+                            <button type="button" class="btn btn-secondary" t-on-click="() => this.state.keeping = null">Go back</button>
+                        </form>
+                        <p t-elif="!this.state.busy and this.state.chat and (this.state.chat.keep or this.state.chat.can_look_again)" class="o_sf_after">
+                            <button t-if="this.state.chat.keep" type="button" class="btn btn-secondary" t-on-click="() => this.state.keeping = this.state.chat.keep">Next time, without AI</button>
+                            <button t-if="this.state.chat.can_look_again" type="button" class="btn btn-link" t-on-click="this.lookAgain">Not good? Let it think more</button>
+                        </p>
                         <p t-if="this.state.sent" class="o_sf_me" t-out="this.state.sent"/>
                         <p t-if="this.state.busy" class="o_sf_look">Working on it…</p>
                         <button t-if="this.canRetry" type="button" class="btn btn-secondary" t-on-click="this.retry">Try again</button>
@@ -60,7 +80,7 @@
                         </div>
                         <div t-ref="this.end"/>
                     </div>
-                    <form t-on-submit.prevent="this.send">
+                    <form class="o_sf_write" t-on-submit.prevent="() => this.send()">
                         <label for="o_sf_say" class="visually-hidden">Message</label>
                         <textarea id="o_sf_say" t-ref="this.input" class="form-control" rows="2" placeholder="Ask for something" t-model.proxy="this.state.text" t-on-keydown="this.onKeydown"/>
                         <button t-if="this.state.busy" type="button" class="btn btn-secondary" t-on-click="this.stop">Stop</button>

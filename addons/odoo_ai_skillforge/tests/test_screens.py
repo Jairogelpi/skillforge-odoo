@@ -32,6 +32,21 @@ class TestScreens(SkillforgeCase, HttpCase):
         self.assertEqual(operation.state, "undone")
         self.assertEqual(self.shop.color, 1)
 
+    def test_keep_a_question_and_see_what_is_saved(self):
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_str("skillforge.ai_url", "https://llm.example.com/v1")
+        params.set_str("skillforge.ai_model", "small")
+        params.set_float("skillforge.ai_limit", 10)
+        self.shop.city = "Zamora"
+        look = {"model": "res.partner", "domain": '[["name","=","Taller Norte"]]', "fields": ["city"]}
+        used = {"fresh": 9000, "reused": 0, "stored": 0, "output": 90, "cost": 0.015}
+        answers = iter(
+            {**reply, "usage": used} for reply in (says("", ("search", look)), says("In Zamora."))
+        )
+        with patch.object(llm_client, "converse", side_effect=lambda *args: next(answers)):
+            self.start_tour("/odoo/skillforge-assistant", "skillforge_keep_a_question", login="sf_marta")
+        self.start_tour("/odoo/skillforge-savings", "skillforge_savings", login="sf_marta")
+
     def test_look_at_the_history(self):
         self.env["skillforge.operation"].with_user(self.marta).set_mode("auto")
         self.update(self.marta, color=3)

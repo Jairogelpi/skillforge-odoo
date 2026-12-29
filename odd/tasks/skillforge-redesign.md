@@ -34,12 +34,12 @@ Branch `feat/redesign`. Delivery: work-unit commits, pull request on request. Te
 - [x] T3 (S4, S5, S8) Tools, assistant with own key, sign-in connector. Inline. 7160322.
 - [x] T4 (S2) Screens, starters, settings, translations, icon. Inline. 7160322, 3a4174a, f35e232, f1ac397, 77c77e7 (store page and README).
 - [x] T5 (S1, S4, S6) Enterprise bridges: AI of Odoo and its MCP server. Inline. 57c70ed, 889991c.
-- [ ] T7 (S14, S15, S17, S18) Meter, prices and limit. Inline.
-- [ ] T8 (S16, S20) Reuse, compact data, quick model first, old data out. Inline.
-- [ ] T9 (S16, S19) Answers without AI. Inline.
-- [ ] T10 (S14, S17) Savings screen, home, settings, texts, translations, store page and README. Inline.
-- [ ] T11 (S21) Comparison with real AI and full suites on both editions. Inline.
-- [ ] T6 (S3, S12) Clean the old engine and documents, full suites on both editions, real AI. Inline.
+- [x] T7 (S14, S15, S17, S18) Meter, prices and limit. Inline. 97af4df.
+- [x] T8 (S16, S20) Reuse, compact data, quick model first, old data out. Inline. 97af4df.
+- [x] T9 (S16, S19) Answers without AI. Inline. 97af4df.
+- [x] T10 (S14, S17) Savings screen, home, settings, texts, translations, store page and README. Inline.
+- [x] T11 (S21) Comparison with real AI and full suites on both editions. Inline.
+- [x] T6 (S3, S12) Clean the old engine and documents, full suites on both editions, real AI. Inline.
 
 ## Log
 
@@ -54,3 +54,5 @@ Branch `feat/redesign`. Delivery: work-unit commits, pull request on request. Te
 - L9 (2026-12-29) Found while the demo was recorded with a real model. (a) A rule that forbids said nothing when Odoo would have refused too. (b) Through the connector of Odoo, a quotation was created without lines, because its tool cannot add them: `skillforge_create` is now offered there, and asking for a document without its lines is answered with that. (c) The rehearsal used up the number of the document, so the one made was not the one shown. (d) The card began with the lines and not with the document. Each has a test that failed first, except the order of the card. Full suites: Community 97 of 97, Enterprise 119 of 119.
 - L10 (2026-12-29, the user): "pero no has mencionado nada de la capa de ahorro que tenía el producto. O sea, el producto principal era como una capa de ahorro. ¿Qué ha pasado con esa parte del producto desde que te lo he pasado?" / "Pero ¿y por qué has quitado toda la capa de ahorro? O sea, has enfocado el producto en una cosa totalmente diferente a lo que era. Y lo que era yo creo que estaba bien, ¿no? En plan, tenía bastantes capas de ahorro, técnicas modernas de ahorro para la IA, no sé. O lo has quitado porque consideras que era una puta mierda." / "Sí, reconstruilo", to: "¿Reconstruyo SkillForge en la rama `feat/redesign` con el ahorro como centro y mantengo el control como apoyo?"
 - L11 What the first version had, and where each idea goes. Four counters of the bill: S15. Fixed start of the conversation: S16. Filter of data (RTK): compact data. Effort that goes up: quick model first. Exact cache (X0) and fixed answers (X1): answers without AI, but live and not a copy. Small model before the big one (X2, X3): quick model first. Left out: joining equal requests in flight (a conversation is already locked while it works) and batches (nothing here can wait 24 hours).
+- L12 (2026-12-29) Comparison with Claude Code 2.1.291 signed in, Claude Haiku 5.5, five questions twice with the saving on and off. Letters of data: Community 12,171 to 5,244 (-57 %); connector of Odoo Enterprise 9,398 to 6,315 (-33 %). Money of the five questions, second round: Community $0.00905 to $0.00815 (-10 %); Enterprise $0.01241 to $0.01393, which is noise of one extra look-up and not a saving that can be told. The fixed instructions of the app weigh more than the data. Claude Sonnet 5.6, seven questions at low and medium effort: the same answers, 5,466 tokens written in place of 6,022, one look-up less. So starting at low effort stays. A kept question: about 7.7 seconds with AI, 4 to 43 milliseconds without it.
+- L13 (2026-12-29) Full suites with the saving: Community 124 of 124, Enterprise 147 of 147, tours in a real browser included in both. Two more tests came after that run (24 of 24 in TestSaving). Not measured with real AI: the assistant with an own key, because there is no key in the lab.

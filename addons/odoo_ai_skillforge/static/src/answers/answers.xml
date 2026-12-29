@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="skillforge.Answer">
+        <article class="o_sf_operation o_sf_answer">
+            <section t-foreach="this.props.answer.tables" t-as="table" t-key="table_index">
+                <h3 t-if="this.props.answer.tables.length > 1" t-out="table.title"/>
+                <p t-if="!table.rows.length" class="mb-0">There is nothing now.</p>
+                <div t-else="" class="o_sf_wide">
+                    <table class="o_sf_cases o_sf_found">
+                        <thead><tr><th t-foreach="table.columns" t-as="column" t-key="column_index" t-att-class="{ o_sf_number: column.number }" t-out="column.label"/></tr></thead>
+                        <tbody>
+                            <tr t-foreach="table.rows" t-as="row" t-key="row_index">
+                                <td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-att-class="{ o_sf_number: table.columns[cell_index].number }">
+                                    <button t-if="row.id and !cell_index" type="button" class="btn btn-link p-0 text-start" t-on-click="() => this.openOne(table, row)" t-out="cell"/>
+                                    <t t-else="" t-out="cell"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p t-if="this.more(table)" class="text-muted mt-2 mb-0"><t t-out="table.rows.length"/> of <t t-out="table.total"/></p>
+                <button type="button" class="btn btn-secondary mt-3" t-on-click="() => this.open(table_index)">Open in Odoo</button>
+            </section>
+            <footer>
+                <span class="text-muted">Odoo has looked at it now. No AI, no cost.</span>
+                <button t-if="this.props.onAskAi" type="button" class="btn btn-link ms-auto" t-on-click="() => this.props.onAskAi()">Ask the AI anyway</button>
+            </footer>
+        </article>
+    </t>
+
+    <t t-name="skillforge.Answers">
+        <div class="o_sf_screen">
+        <Layout className="'o_sf_content'" display="this.display">
+            <div class="o_sf_page">
+                <h1 t-if="this.state.data.questions.length">Odoo answers these without AI</h1>
+                <h1 t-else="">Pay for a question only once</h1>
+                <p t-if="this.state.data.questions.length" class="o_sf_lead">You always get the data as it is now, and each person sees only what they can see in Odoo.</p>
+                <t t-else="">
+                    <p class="o_sf_lead">When the AI answers something that you are going to ask again, keep it. From then on Odoo looks at the data by itself: it answers at once, with what there is at that moment, and it costs nothing.</p>
+                    <button type="button" class="btn btn-primary" t-on-click="this.talk" t-out="this.start"/>
+                </t>
+                <div t-foreach="this.state.data.questions" t-as="question" t-key="question.id" class="o_sf_question">
+                    <div class="o_sf_row">
+                        <button type="button" class="o_sf_title" t-att-aria-expanded="this.state.open === question.id" t-att-disabled="this.state.busy" t-on-click="() => this.toggle(question.id)">
+                            <b t-out="question.name"/>
+                            <small><t t-if="!question.mine">Kept by <t t-out="question.who"/>. </t><t t-if="!question.uses">Not asked yet</t><t t-elif="question.uses == 1">Asked once</t><t t-else="">Asked <t t-out="question.uses"/> times</t></small>
+                        </button>
+                        <label t-if="question.mine" class="form-check mb-0"><input type="checkbox" class="form-check-input" t-att-checked="question.shared" t-on-click.prevent="() => this.share(question)"/> For everybody</label>
+                        <button t-if="question.mine" type="button" class="btn btn-link text-danger" t-on-click="() => this.forget(question)">Delete</button>
+                    </div>
+                    <Answer t-if="this.state.open === question.id" answer="this.state.answer"/>
+                </div>
+            </div>
+        </Layout>
+        </div>
+    </t>
+</templates>

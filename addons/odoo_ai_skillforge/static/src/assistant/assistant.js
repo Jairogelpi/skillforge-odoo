@@ -15,6 +15,7 @@ import { useService } from "@web/core/utils/hooks";
 import { Layout } from "@web/search/layout";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
 
+import { Answer } from "../answers/answers";
 import { Mode } from "../mode";
 import { openNativeChat } from "../native_chat";
 import { Effects, OperationCard, RulesMet } from "../operation/operation";
@@ -22,7 +23,7 @@ import { Effects, OperationCard, RulesMet } from "../operation/operation";
 /** Talk to an AI that works in Odoo in the name of the person. */
 export class Assistant extends Component {
     static template = "skillforge.Assistant";
-    static components = { Effects, Layout, Mode, OperationCard, RulesMet };
+    static components = { Answer, Effects, Layout, Mode, OperationCard, RulesMet };
     props = useProps(standardActionServiceProps);
     input = signal.ref();
     end = signal.ref();
@@ -31,8 +32,9 @@ export class Assistant extends Component {
         this.orm = useService("orm");
         this.action = useService("action");
         this.dialog = useService("dialog");
+        this.notification = useService("notification");
         this.display = { controlPanel: {} };
-        this.state = proxy({ data: null, chat: null, text: "", busy: false, sent: "" });
+        this.state = proxy({ data: null, chat: null, text: "", busy: false, sent: "", keeping: null });
         onWillStart(() => this.load(this.props.action?.context?.chat_id));
         onMounted(() => {
             this.input()?.focus();
@@ -85,6 +87,7 @@ export class Assistant extends Component {
             return;
         }
         this.state.busy = true;
+        this.state.keeping = null;
         this.stopped = false;
         this.follow();
         try {
@@ -105,8 +108,8 @@ export class Assistant extends Component {
         }
     }
 
-    async send() {
-        const text = this.state.text.trim();
+    async send(askAi = false, again = "") {
+        const text = again || this.state.text.trim();
         if (!text || this.state.busy) {
             return;
         }
@@ -120,6 +123,7 @@ export class Assistant extends Component {
                     this.state.chat?.id || false,
                     text,
                     this.trying || false,
+                    askAi,
                 ]);
                 this.state.sent = "";
                 if (isNew) {
@@ -147,6 +151,28 @@ export class Assistant extends Component {
         this.stopped = true;
     }
 
+    /** Odoo answered it by itself, and the person prefers the AI this time. */
+    askAi(answer) {
+        return this.send(true, answer.name);
+    }
+
+    /** Something that Odoo already knows how to answer, with one click. */
+    askKept(question) {
+        return this.send(false, question.name);
+    }
+
+    lookAgain() {
+        return this.run(() => this.orm.call("skillforge.chat", "look_again", [this.state.chat.id]));
+    }
+
+    async keep() {
+        this.state.chat = this.read(
+            await this.orm.call("skillforge.chat", "keep", [this.state.chat.id, this.state.keeping])
+        );
+        this.state.keeping = null;
+        this.notification.add(_t("From now on Odoo answers it by itself, at no cost."), { type: "success" });
+    }
+
     retry() {
         return this.run(() => this.orm.call("skillforge.chat", "step", [this.state.chat.id]));
     }
@@ -162,8 +188,9 @@ export class Assistant extends Component {
         return this.load(this.state.chat.id);
     }
 
-    start() {
-        this.state.chat = null;
+    async start() {
+        await this.load();
+        this.state.keeping = null;
         this.input()?.focus();
     }
 

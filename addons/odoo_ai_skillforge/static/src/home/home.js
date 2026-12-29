@@ -8,6 +8,7 @@ import { standardActionServiceProps } from "@web/webclient/actions/action_plugin
 import { Mode } from "../mode";
 import { openNativeChat } from "../native_chat";
 import { OperationCard, OperationLine } from "../operation/operation";
+import { money, notPaid, percent, read, whole } from "../savings/figures";
 
 /** What waits for this person, and what the AI has done lately. */
 export class Home extends Component {
@@ -33,8 +34,9 @@ export class Home extends Component {
 
     /** Nobody has set it up yet: say what it is for and where to start. */
     get isNew() {
-        const { rules, waiting, asked, recent } = this.state.data;
-        return !rules && !waiting.length && !asked.length && !recent.length;
+        const { rules, waiting, asked, recent, questions, month } = this.state.data;
+        const used = questions.length || month?.answers || month?.full;
+        return !rules && !waiting.length && !asked.length && !recent.length && !used;
     }
 
     /** What the person is going to see, before there is anything to show. */
@@ -95,6 +97,30 @@ export class Home extends Component {
                 label: _t("refused or undone"),
             },
         ];
+    }
+
+    /** What the AI has cost this month, as far as it is known. */
+    get spending() {
+        const { month } = this.state.data;
+        const lines = [];
+        if (month.answers > month.unpriced) {
+            lines.push({ key: "cost", what: money(month.cost), label: _t("spent on AI") });
+            if (notPaid(month) > 0) {
+                lines.push({ key: "saved", what: money(notPaid(month)), label: _t("not paid") });
+            }
+        } else if (month.answers) {
+            lines.push({ key: "tokens", what: whole(read(month)), label: _t("tokens read") });
+        }
+        if (month.full) {
+            const less = percent(month.full - month.sent, month.full);
+            lines.push({ key: "data", what: less, label: _t("less data for the AI") });
+        }
+        lines.push({ key: "kept", what: whole(month.kept), label: _t("answered without AI") });
+        return lines;
+    }
+
+    openAnswer(question) {
+        return this.go("answers_action", { additionalContext: { question_id: question.id } });
     }
 
     /** The ones that this person can decide on alone, to say yes to all of them at once. */

@@ -305,3 +305,30 @@ class TestSaving(ChatCase):
         self.assertFalse(self.env["skillforge.price"]._of("mine"))
         found.fresh = 3
         self.assertFalse(found.source)
+
+    def test_the_settings_look_for_the_price_and_tell_when_it_is_missing(self):
+        known = {"vendor/large": {"fresh": 3, "reused": 0.3, "stored": 3.75, "output": 15}}
+        values = {
+            "skillforge_ai_provider": "openrouter",
+            "skillforge_ai_url": llm_client.PROVIDERS["openrouter"][1],
+            "skillforge_ai_model": "vendor/large",
+            "skillforge_ai_limit": 5,
+        }
+        with patch.object(llm_client, "list_prices", return_value=known) as asked:
+            settings = self.env["res.config.settings"].create(values)
+            self.assertIn("vendor/large", settings.skillforge_ai_price)
+            settings.execute()
+            self.assertEqual(asked.call_count, 1)
+            again = self.env["res.config.settings"].create({})
+            self.assertFalse(again.skillforge_ai_price)
+            self.assertEqual(again.skillforge_ai_limit, 5)
+            again.execute()
+            self.assertEqual(asked.call_count, 1)
+        with self.assertRaises(AccessError):
+            self.env["skillforge.price"].with_user(self.ana).look_up()
+
+    def test_the_home_tells_the_month_to_managers_only(self):
+        self.talk("Hello", spends(says("Hello")))
+        Operation = self.env["skillforge.operation"]
+        self.assertEqual(Operation.with_user(self.marta).home_data()["month"]["answers"], 1)
+        self.assertIsNone(Operation.with_user(self.ana).home_data()["month"])

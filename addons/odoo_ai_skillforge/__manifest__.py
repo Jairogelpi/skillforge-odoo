@@ -2,7 +2,7 @@
 
 {
     "name": "SkillForge",
-    "summary": "Let the AI work in Odoo, with your rules and your OK",
+    "summary": "AI in your Odoo, for less money and with your OK",
     "version": "20.0.2.0.0",
     "category": "Productivity",
     "author": "jairogelpi",
@@ -18,6 +18,7 @@
         "views/skillforge_rule_views.xml",
         "views/skillforge_guide_views.xml",
         "views/connect_templates.xml",
+        "views/skillforge_usage_views.xml",
         "views/res_config_settings_views.xml",
         "views/res_users_views.xml",
         "views/skillforge_menus.xml",
@@ -26,6 +27,6 @@
         "web.assets_backend": ["odoo_ai_skillforge/static/src/**/*"],
         "web.assets_tests": ["odoo_ai_skillforge/static/tests/tours/**/*"],
     },
-    "images": ["static/description/assistant.png"],
+    "images": ["static/description/savings.png"],
     "application": True,
 }

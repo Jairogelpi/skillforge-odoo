@@ -11,8 +11,14 @@
             <div t-if="this.isNew" class="o_sf_new">
                 <div class="o_sf_hero">
                     <div>
-                        <h1>Let the AI work in Odoo. You decide what goes through.</h1>
-                        <p class="o_sf_lead">Claude, ChatGPT or any other AI can create and change your documents. You see what it is going to do, your rules stop what they have to stop, and you can undo it.</p>
+                        <h1>AI in your Odoo, for less money and with no surprises.</h1>
+                        <p class="o_sf_lead">Claude, ChatGPT or any other AI works with your documents, and you pay only for what you need.</p>
+                        <ul class="o_sf_promises">
+                            <li><i class="oi" data-icon="check" aria-hidden="true"/> What was already sent is not paid in full again</li>
+                            <li><i class="oi" data-icon="check" aria-hidden="true"/> A quick model goes first, and the big one only when it is needed</li>
+                            <li><i class="oi" data-icon="check" aria-hidden="true"/> What you ask often, Odoo answers by itself, at no cost</li>
+                            <li><i class="oi" data-icon="check" aria-hidden="true"/> Nothing changes until you say yes, and you can undo it</li>
+                        </ul>
                         <button t-if="this.state.data.manager" type="button" class="btn btn-secondary" t-on-click="this.toggleExample">See it with an invented shop</button>
                     </div>
                     <figure>
@@ -22,13 +28,13 @@
                 </div>
                 <div>
                     <ol>
-                        <li t-if="this.state.data.manager">
-                            <div><h2>Choose what needs an OK</h2><p>A big discount, a new bank account, deleting a customer. There are ready-made rules for the apps that you use.</p></div>
-                            <button class="btn btn-primary" t-on-click="() => this.go('starters_action')">Choose rules</button>
-                        </li>
                         <li t-att-class="{ o_sf_ready: this.isConnected }">
                             <div><h2>Connect your AI</h2><p t-if="this.isConnected">There is one ready to work.</p><p t-else="">Sign in from the Claude or ChatGPT that you already use, or write the key of any provider.</p></div>
-                            <button class="btn btn-secondary" t-on-click="() => this.go('connect_action')">Connect</button>
+                            <button class="btn btn-primary" t-on-click="() => this.go('connect_action')">Connect</button>
+                        </li>
+                        <li t-if="this.state.data.manager">
+                            <div><h2>Choose what needs an OK</h2><p>A big discount, a new bank account, deleting a customer. There are ready-made rules for the apps that you use.</p></div>
+                            <button class="btn btn-secondary" t-on-click="() => this.go('starters_action')">Choose rules</button>
                         </li>
                         <li>
                             <div><h2>Ask it for something</h2><p>"Give the customer of order S00042 a 10 % discount". You see it here before it happens.</p></div>
@@ -68,6 +74,14 @@
                 </main>
                 <aside>
                     <section><Mode mode="this.state.data.mode" onChange="(mode) => this.state.data.mode = mode"/></section>
+                    <section t-if="this.state.data.month" class="o_sf_month">
+                        <h2>This month</h2>
+                        <button t-foreach="this.spending" t-as="line" t-key="line.key" type="button" class="o_sf_line" t-on-click="() => this.go('savings_action')"><b t-out="line.what"/> <span t-out="line.label"/></button>
+                    </section>
+                    <section t-if="this.state.data.questions.length">
+                        <h2>Answers without AI</h2>
+                        <button t-foreach="this.state.data.questions" t-as="question" t-key="question.id" type="button" class="o_sf_line" t-on-click="() => this.openAnswer(question)"><span t-out="question.name"/></button>
+                    </section>
                     <section>
                         <h2>The last 7 days</h2>
                         <button t-foreach="this.week" t-as="line" t-key="line.key" type="button" class="o_sf_line" t-on-click="() => this.openHistory(line.key)"><b t-out="line.count"/> <span t-out="line.label"/></button>

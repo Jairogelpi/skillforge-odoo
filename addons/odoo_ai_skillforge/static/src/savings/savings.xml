@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="skillforge.Savings">
+        <div class="o_sf_screen">
+        <Layout className="'o_sf_content'" display="this.display">
+            <div class="o_sf_page">
+                <h1 t-out="this.title"/>
+                <p t-if="this.hasMoney and this.notPaid(this.now) > 0" class="o_sf_lead" t-out="this.without"/>
+                <p t-elif="this.now.answers and !this.hasMoney" class="o_sf_lead">To tell it in money, SkillForge needs to know what <t t-out="this.state.data.model"/> charges.</p>
+                <p t-elif="this.now.full" class="o_sf_lead">Claude, ChatGPT and the others charge for their plan, so here you see how much less they had to read. With your own key you also see the money.</p>
+                <p t-else="" class="o_sf_lead">As soon as an AI works in Odoo, here you see what it costs, what you did not pay and where each figure comes from.</p>
+
+                <div t-if="this.hasMoney and this.notPaid(this.now) > 0" class="o_sf_split" aria-hidden="true">
+                    <div class="o_sf_bar"><span t-attf-style="width: {{this.paidShare}}%"/></div>
+                    <p><b><t t-out="this.money(this.now.cost)"/></b> paid <span class="ms-auto"><b><t t-out="this.money(this.notPaid(this.now))"/></b> not paid</span></p>
+                </div>
+                <p t-if="!this.state.data.saving" class="o_sf_notice">Saving is turned off, to compare. An administrator turned it off with the parameter skillforge.no_saving.</p>
+                <p t-if="this.now.answers and this.now.unpriced" class="o_sf_notice">
+                    <t t-if="this.hasMoney"><t t-out="this.whole(this.now.unpriced)"/> answers are not in this figure, because their price was not known. </t>
+                    <button t-if="!this.state.data.priced" type="button" class="btn btn-link p-0 align-baseline" t-att-disabled="this.state.busy" t-on-click="this.lookUp">Look up the price</button>
+                </p>
+
+                <section>
+                    <h2>Where it is saved</h2>
+                    <ul class="o_sf_ways">
+                        <li t-foreach="this.ways" t-as="way" t-key="way.key">
+                            <div>
+                                <h3 t-out="way.name"/>
+                                <p><t t-out="way.fact"/>. <t t-out="way.how"/></p>
+                                <button t-if="way.action" type="button" class="btn btn-link px-0" t-on-click="() => this.go(way.action.name)" t-out="way.action.label"/>
+                            </div>
+                            <b t-out="way.worth"/>
+                        </li>
+                    </ul>
+                </section>
+
+                <section t-if="this.state.data.limit">
+                    <h2>The limit of the month</h2>
+                    <div t-attf-class="o_sf_split {{this.isNear ? 'o_sf_near' : ''}}">
+                        <div class="o_sf_bar"><span t-attf-style="width: {{this.limitShare}}%"/></div>
+                        <p><b><t t-out="this.money(this.now.cost)"/></b> of <t t-out="this.money(this.state.data.limit)"/></p>
+                    </div>
+                    <p t-if="this.limitShare >= 100" class="o_sf_problem">The assistant has stopped until next month. An administrator can raise the limit in the settings.</p>
+                    <p t-elif="this.isNear" class="text-muted">It is close. When it gets there, the assistant stops.</p>
+                </section>
+                <p t-elif="this.state.data.admin and this.state.data.model" class="mt-4">There is no limit for the month. <button type="button" class="btn btn-link p-0 align-baseline" t-on-click="() => this.go('res_config_settings_action')">Set one</button></p>
+
+                <section t-if="this.state.data.history.length > 1">
+                    <h2>Month by month</h2>
+                    <table class="o_sf_cases o_sf_figures">
+                        <thead><tr><th>Month</th><th>Paid</th><th>Not paid</th><th>Answers of the AI</th><th>Without AI</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="this.state.data.history" t-as="month" t-key="month.month">
+                                <td t-out="this.month(month.month)"/>
+                                <td t-out="month.answers > month.unpriced ? this.money(month.cost) : '-'"/>
+                                <td t-out="this.notPaid(month) ? this.money(this.notPaid(month)) : '-'"/>
+                                <td t-out="this.whole(month.answers)"/>
+                                <td t-out="this.whole(month.kept)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+                <p t-if="!this.state.data.empty" class="mt-3"><button type="button" class="btn btn-link px-0" t-on-click="() => this.go('usage_action')">See every line that these figures come from</button></p>
+            </div>
+        </Layout>
+        </div>
+    </t>
+</templates>

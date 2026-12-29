@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e-20261226\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 16:42+0000\n"
-"PO-Revision-Date: 2026-12-29 16:42+0000\n"
+"POT-Creation-Date: 2026-12-29 19:13+0000\n"
+"PO-Revision-Date: 2026-12-29 19:13+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -65,10 +65,34 @@ msgid "%(names)s and %(more)s more"
 msgstr "%(names)s y %(more)s más"
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "%(quick)s of %(all)s answers did not need more"
+msgstr "%(quick)s de %(all)s respuestas no necesitaron más"
+
+#. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_rule.py:0
 msgid "%(what)s has no %(field)s."
 msgstr "A %(what)s le falta %(field)s."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "%s answers"
+msgstr "%s respuestas"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "%s fewer letters"
+msgstr "%s menos de letras"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "%s of what the AI read had been sent before"
+msgstr "El %s de lo que leyó la IA ya se había enviado antes"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -132,6 +156,17 @@ msgid ", and only with what you can do."
 msgstr ", y solo con lo que tú puedes hacer."
 
 #. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
+msgid ". Without it, the limit cannot count."
+msgstr ". Sin él, el límite no puede contar."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "1 answer"
+msgstr "1 respuesta"
+
+#. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/rules/starters.js:0
 msgid "1 rule is on."
@@ -177,9 +212,19 @@ msgid "A big order commits stock, people and money."
 msgstr "Un pedido grande compromete existencias, personas y dinero."
 
 #. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
+msgid "A cheaper model of the same provider. If it gets stuck, the main one goes on. Without one, the main model thinks just enough first"
+msgstr "Un modelo más barato del mismo proveedor. Si se atasca, sigue el principal. Si no pones ninguno, el principal empieza pensando lo justo"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_suggestion__learnt__guide
 msgid "A guide"
 msgstr "Una guía"
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
+msgid "A limit for the month"
+msgstr "Un límite para el mes"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -207,9 +252,28 @@ msgstr "Una persona dejó"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_usage.py:0
+msgid "A price cannot be below zero."
+msgstr "Un precio no puede ser menor que cero."
+
+#. module: odoo_ai_skillforge
+#. odoo-python
 #: code:addons/odoo_ai_skillforge/tools/starters.py:0
 msgid "A purchase commits the company with the vendor."
 msgstr "Una compra compromete a la empresa con el proveedor."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
+msgid "A quick model goes first"
+msgstr "Primero va un modelo rápido"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
+msgid "A quick model goes first, and the big one only when it is needed"
+msgstr "Primero va un modelo rápido, y el grande solo cuando hace falta"
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_suggestion__learnt__rule
@@ -238,6 +302,17 @@ msgstr "Una factura de proveedor que parece repetida"
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
 msgid "AI"
 msgstr "IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
+msgid "AI in your Odoo, for less money and with no surprises."
+msgstr "La IA en tu Odoo, gastando menos y sin sustos."
+
+#. module: odoo_ai_skillforge
+#: model:ir.module.module,summary:base.module_odoo_ai_skillforge
+msgid "AI in your Odoo, for less money and with your OK"
+msgstr "La IA en tu Odoo, gastando menos y con tu visto bueno"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -361,6 +436,18 @@ msgid "Allowed"
 msgstr "Permitido"
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__reused
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+msgid "Already read"
+msgstr "Ya leído"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "Also for Claude, ChatGPT and the other apps that sign in."
+msgstr "También para Claude, ChatGPT y las demás aplicaciones que se conectan."
+
+#. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/rules/starters.xml:0
 msgid "Amount"
@@ -429,6 +516,26 @@ msgid "Answer"
 msgstr "Respuesta"
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_usage__kind__kept
+msgid "Answered without AI"
+msgstr "Respondida sin IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_search
+msgid "Answers of the AI"
+msgstr "Respuestas de la IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
+#: model:ir.actions.client,name:odoo_ai_skillforge.answers_action
+#: model:ir.ui.menu,name:odoo_ai_skillforge.menu_answers
+msgid "Answers without AI"
+msgstr "Respuestas sin IA"
+
+#. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.rule_view_form
 msgid "Anything"
 msgstr "Cualquier cosa"
@@ -471,6 +578,17 @@ msgstr "Archiva"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__arguments
 msgid "Arguments"
 msgstr "Argumentos"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_price__name
+msgid "As it is written in the settings."
+msgstr "Como está escrito en los ajustes."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "As soon as an AI works in Odoo, here you see what it costs, what you did not pay and where each figure comes from."
+msgstr "En cuanto una IA trabaje en Odoo, aquí verás lo que cuesta, lo que no has pagado y de dónde sale cada cifra."
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -517,6 +635,12 @@ msgstr "Pregúntame antes"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "Ask the AI anyway"
+msgstr "Preguntar a la IA de todos modos"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
 msgid "Ask the AI for something"
 msgstr "Pídele algo a la IA"
@@ -528,9 +652,27 @@ msgid "Ask the AI of Odoo"
 msgstr "Pregunta a la IA de Odoo"
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.js:0
+msgid "Ask the AI something"
+msgstr "Preguntar algo a la IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "Asked"
+msgstr "Preguntada"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_event__kind__asked
 msgid "Asked for"
 msgstr "Pedido"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "Asked once"
+msgstr "Preguntada una vez"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -540,6 +682,11 @@ msgstr "Pedido"
 #: model:ir.ui.menu,name:odoo_ai_skillforge.menu_assistant
 msgid "Assistant"
 msgstr "Asistente"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_res_config_settings__skillforge_ai_limit
+msgid "At most each month"
+msgstr "Como mucho al mes"
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__message_attachment_count
@@ -662,6 +809,7 @@ msgstr "Cambiar la cuenta de un proveedor es el fraude más común. Llámale ant
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__chat_id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__chat_id
 msgid "Chat"
 msgstr "Conversación"
 
@@ -705,9 +853,15 @@ msgstr "Claude, ChatGPT y otras aplicaciones"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "Claude, ChatGPT and the others charge for their plan, so here you see how much less they had to read. With your own key you also see the money."
+msgstr "Claude, ChatGPT y las demás cobran por su plan, así que aquí ves cuánto menos han tenido que leer. Con tu propia clave también ves el dinero."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
-msgid "Claude, ChatGPT or any other AI can create and change your documents. You see what it is going to do, your rules stop what they have to stop, and you can undo it."
-msgstr "Claude, ChatGPT o cualquier otra IA puede crear y cambiar tus documentos. Tú ves lo que va a hacer, tus reglas frenan lo que tienen que frenar y puedes deshacerlo."
+msgid "Claude, ChatGPT or any other AI works with your documents, and you pay only for what you need."
+msgstr "Claude, ChatGPT o cualquier otra IA trabaja con tus documentos, y pagas solo por lo que necesitas."
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_connection__client
@@ -731,8 +885,10 @@ msgstr "Huella del código"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_event__company_id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_guide__company_id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__company_id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__company_id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__company_id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__company_id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__company_id
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.connect_page
 msgid "Company"
 msgstr "Empresa"
@@ -774,6 +930,7 @@ msgstr "¿Conectar %s con SkillForge?"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.js:0
 #: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.xml:0
 #: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
 #: model:ir.actions.client,name:odoo_ai_skillforge.connect_action
@@ -879,8 +1036,11 @@ msgstr "Creado"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_guide_version__create_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__create_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation_row__create_uid
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__create_uid
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__create_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__create_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__create_uid
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__create_uid
 msgid "Created by"
 msgstr "Creado por"
 
@@ -893,8 +1053,11 @@ msgstr "Creado por"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_guide_version__create_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__create_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation_row__create_date
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__create_date
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__create_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__create_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__create_date
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__create_date
 msgid "Created on"
 msgstr "Creado el"
 
@@ -915,7 +1078,13 @@ msgid "Creates or changes it"
 msgstr "Lo crea o lo cambia"
 
 #. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_search
+msgid "Data for an AI"
+msgstr "Datos para una IA"
+
+#. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.operation_view_search
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_search
 msgid "Day"
 msgstr "Día"
 
@@ -933,6 +1102,8 @@ msgstr "Fecha de la decisión"
 #. odoo-javascript
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.js:0
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
 #: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.js:0
 msgid "Delete"
 msgstr "Borrar"
@@ -961,6 +1132,12 @@ msgstr "Borrar esta conversación"
 #: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.js:0
 msgid "Delete this conversation?"
 msgstr "¿Borrar esta conversación?"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.js:0
+msgid "Delete this question?"
+msgstr "¿Borrar esta pregunta?"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -1036,9 +1213,12 @@ msgstr "Descuentos de más del 15 %"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_guide_version__display_name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__display_name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation_row__display_name
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__display_name
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__display_name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__display_name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__display_name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_tools__display_name
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__display_name
 msgid "Display Name"
 msgstr "Nombre mostrado"
 
@@ -1075,6 +1255,22 @@ msgstr "Hacer las"
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.rule_view_search
 msgid "Document"
 msgstr "Documento"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__cost
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+msgid "Dollars"
+msgstr "Dólares"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_price__fresh
+msgid "Dollars for a million tokens."
+msgstr "Dólares por un millón de tokens."
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__saved
+msgid "Dollars not paid"
+msgstr "Dólares no pagados"
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_event__kind__done
@@ -1138,6 +1334,16 @@ msgid "Event"
 msgstr "Suceso"
 
 #. module: odoo_ai_skillforge
+#: model:ir.actions.act_window,name:odoo_ai_skillforge.usage_action
+msgid "Every line"
+msgstr "Todas las líneas"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__shared
+msgid "Everybody can ask it"
+msgstr "Todos pueden preguntarla"
+
+#. module: odoo_ai_skillforge
 #: model_terms:ir.actions.act_window,help:odoo_ai_skillforge.operation_action
 msgid "Everything that an AI does in Odoo is written down here, with who asked for it, who said yes and what it changed."
 msgstr "Aquí queda escrito todo lo que una IA hace en Odoo: quién lo pidió, quién dijo que sí y qué cambió."
@@ -1185,6 +1391,12 @@ msgid "Followers (Partners)"
 msgstr "Seguidores (contactos)"
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "For everybody"
+msgstr "Para todos"
+
+#. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
 msgid "For the assistant inside Odoo. Any model that can use tools. What it needs to answer is sent to that provider"
 msgstr "Para el asistente dentro de Odoo. Cualquier modelo que sepa usar herramientas. Lo que necesita para responder se envía a ese proveedor"
@@ -1194,6 +1406,12 @@ msgstr "Para el asistente dentro de Odoo. Cualquier modelo que sepa usar herrami
 #: code:addons/odoo_ai_skillforge/models/skillforge_example.py:0
 msgid "Friday"
 msgstr "Viernes"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.js:0
+msgid "From now on Odoo answers it by itself, at no cost."
+msgstr "A partir de ahora la responde Odoo por sí solo, sin coste."
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -1208,6 +1426,7 @@ msgstr "Gemini"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.xml:0
 #: code:addons/odoo_ai_skillforge/static/src/learning/learning.xml:0
 #: code:addons/odoo_ai_skillforge/static/src/operation/operation.xml:0
 msgid "Go back"
@@ -1274,9 +1493,26 @@ msgid "How it ended"
 msgstr "Cómo acabó"
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "How it works"
+msgstr "Cómo funciona"
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
+msgid "How many"
+msgstr "Cuántos"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_chat__steps
 msgid "How many times the AI has answered since the person spoke."
 msgstr "Cuántas veces ha respondido la IA desde que habló la persona."
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_chat__turn
+msgid "How many times the person has spoken."
+msgstr "Cuántas veces ha hablado la persona."
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_ir_sequence__id
@@ -1294,9 +1530,12 @@ msgstr "Cuántas veces ha respondido la IA desde que habló la persona."
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_guide_version__id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation_row__id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_tools__id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__id
 msgid "ID"
 msgstr "ID"
 
@@ -1339,9 +1578,25 @@ msgstr "En Claude, abre Configuración, Conectores, y pulsa Añadir conector per
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "In a long conversation, almost everything"
+msgstr "En una conversación larga, casi todo"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/assistant/connect.js:0
 msgid "In any app that takes MCP servers, add this address."
 msgstr "En cualquier aplicación que admita servidores MCP, añade esta dirección."
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.actions.act_window,help:odoo_ai_skillforge.price_action
+msgid "In dollars for a million tokens, as the page of the provider says it. SkillForge uses it to tell what you spend and to stop at your limit."
+msgstr "En dólares por un millón de tokens, como aparece en la página del proveedor. SkillForge lo usa para decirte lo que gastas y para parar en tu límite."
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
+msgid "In dollars, for each company. When it is reached, the assistant stops until next month. Zero for no limit"
+msgstr "En dólares, para cada empresa. Cuando se alcanza, el asistente para hasta el mes siguiente. Cero para no poner límite"
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__user_id
@@ -1420,9 +1675,21 @@ msgstr "Es un programa de tu ordenador. Sigue solo si acabas de abrirlo tú."
 
 #. module: odoo_ai_skillforge
 #. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
+msgid "It is about one person, so it would tell the others the wrong thing."
+msgstr "Trata de una sola persona, así que a los demás les diría algo que no es."
+
+#. module: odoo_ai_skillforge
+#. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
 msgid "It is already there, or it does not fit."
 msgstr "Ya existe, o no encaja."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "It is close. When it gets there, the assistant stops."
+msgstr "Queda poco. Cuando llegue, el asistente parará."
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -1444,9 +1711,33 @@ msgstr "No está permitido, en lugar de preguntar."
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "It is not in the list. Write it yourself."
+msgstr "No está en la lista. Escríbelo tú."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "It is not turned into money: nobody knows what the other one would have written."
+msgstr "No se convierte en dinero: nadie sabe lo que habría escrito el otro."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/learning/learning.xml:0
 msgid "It is nothing"
 msgstr "No es nada"
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
+msgid "It looks at fixed days, so later it would tell something old."
+msgstr "Mira unos días concretos, así que más adelante diría algo antiguo."
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
+msgid "It looks at too many things at once."
+msgstr "Mira demasiadas cosas a la vez."
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -1459,6 +1750,17 @@ msgstr "Necesita el visto bueno de %s."
 #: code:addons/odoo_ai_skillforge/models/skillforge_guard.py:0
 msgid "It needs the OK of %s. They have been asked: when they say yes, do it again."
 msgstr "Necesita el visto bueno de %s. Ya se le ha pedido: cuando diga que sí, hazlo otra vez."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "It only thinks more when it gets stuck"
+msgstr "Solo piensa más cuando se atasca"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_chat__level
+msgid "It starts quick. When it gets stuck, the main model goes on until the end."
+msgstr "Empieza rápido. Cuando se atasca, sigue el modelo principal hasta el final."
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -1496,8 +1798,27 @@ msgid "It would do this"
 msgstr "Haría esto"
 
 #. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
+msgid "Keep a question"
+msgstr "Guardar una pregunta"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.xml:0
+msgid "Keep it"
+msgstr "Guardarla"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "Kept by"
+msgstr "Guardada por"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_res_config_settings__skillforge_ai_key
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__key
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__key
 msgid "Key"
 msgstr "Clave"
 
@@ -1505,6 +1826,7 @@ msgstr "Clave"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_event__kind
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__kind
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation_row__kind
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__kind
 msgid "Kind"
 msgstr "Tipo"
 
@@ -1517,8 +1839,11 @@ msgstr "Tipo"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_guide_version__write_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__write_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation_row__write_uid
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__write_uid
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__write_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__write_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__write_uid
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__write_uid
 msgid "Last Updated by"
 msgstr "Última actualización por"
 
@@ -1531,8 +1856,11 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_guide_version__write_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__write_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation_row__write_date
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__write_date
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__write_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__write_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__write_date
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__write_date
 msgid "Last Updated on"
 msgstr "Última actualización el"
 
@@ -1571,21 +1899,36 @@ msgid "Leave an internal note"
 msgstr "Dejar una nota interna"
 
 #. module: odoo_ai_skillforge
-#: model:ir.module.module,summary:base.module_odoo_ai_skillforge
-msgid "Let the AI work in Odoo, with your rules and your OK"
-msgstr "Deja que la IA trabaje en Odoo, con tus reglas y tu visto bueno"
-
-#. module: odoo_ai_skillforge
-#. odoo-javascript
-#: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
-msgid "Let the AI work in Odoo. You decide what goes through."
-msgstr "Deja que la IA trabaje en Odoo. Tú decides qué pasa."
-
-#. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/learning/learning.xml:0
 msgid "Let the AI write it, and I correct it"
 msgstr "Que lo escriba la IA y yo lo corrijo"
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+msgid "Letters"
+msgstr "Letras"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__full
+msgid "Letters of the data"
+msgstr "Letras de los datos"
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+msgid "Letters sent"
+msgstr "Letras enviadas"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__sent
+msgid "Letters that were sent"
+msgstr "Letras que se enviaron"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_chat__level
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__level
+msgid "Level"
+msgstr "Nivel"
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_connection__scope__write
@@ -1596,6 +1939,12 @@ msgstr "Mirar y cambiar"
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.connect_page
 msgid "Look and change<br/>\n                            <small class=\"text-muted\">You see each change before it is made, unless you choose otherwise. You can undo them.</small>"
 msgstr "Mirar y cambiar<br/>\n                            <small class=\"text-muted\">Ves cada cambio antes de que se haga, salvo que elijas otra cosa. Puedes deshacerlos.</small>"
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_chat.py:0
+msgid "Look at it again, more carefully."
+msgstr "Míralo otra vez, con más cuidado."
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -1620,6 +1969,18 @@ msgstr "Mirar qué documentos hay"
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
 msgid "Look for records"
 msgstr "Buscar registros"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "Look up the price"
+msgstr "Buscar el precio"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_chat__level__main
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_usage__level__main
+msgid "Main"
+msgstr "Principal"
 
 #. module: odoo_ai_skillforge
 #: model:res.groups,name:odoo_ai_skillforge.group_manager
@@ -1656,8 +2017,12 @@ msgid "Mistral"
 msgstr "Mistral"
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__model
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__model
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_search
 msgid "Model"
 msgstr "Modelo"
 
@@ -1673,6 +2038,18 @@ msgid "Money that goes out does not come back on its own."
 msgstr "El dinero que sale no vuelve solo."
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "Month"
+msgstr "Mes"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "Month by month"
+msgstr "Mes a mes"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__my_activity_date_deadline
 msgid "My Activity Deadline"
 msgstr "Fecha límite de mi actividad"
@@ -1680,6 +2057,7 @@ msgstr "Fecha límite de mi actividad"
 #. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_example.py:0
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_chat__name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_connection__name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation_row__name
@@ -1720,6 +2098,12 @@ msgstr "Tipo de la próxima actividad"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.xml:0
+msgid "Next time, without AI"
+msgstr "La próxima vez, sin IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/static/src/operation/operation.xml:0
 #: code:addons/odoo_ai_skillforge/tools/values.py:0
@@ -1746,6 +2130,12 @@ msgid "Nobody has checked the name of this app. Look at the address, and go on o
 msgstr "Nadie ha comprobado el nombre de esta aplicación. Mira la dirección y sigue solo si la conoces."
 
 #. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
+msgid "None"
+msgstr "Ninguno"
+
+#. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
 msgid "None is connected yet."
@@ -1759,9 +2149,40 @@ msgid "Not allowed"
 msgstr "No permitido"
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "Not asked yet"
+msgstr "Aún sin preguntar"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.xml:0
+msgid "Not good? Let it think more"
+msgstr "¿No te convence? Que lo piense más"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+msgid "Not paid"
+msgstr "No pagado"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_suggestion__learnt__no
 msgid "Nothing"
 msgstr "Nada"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.js:0
+msgid "Nothing changes in Odoo. The next time, the AI answers it."
+msgstr "No cambia nada en Odoo. La próxima vez la responderá la IA."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
+msgid "Nothing changes until you say yes, and you can undo it"
+msgstr "Nada cambia hasta que dices que sí, y puedes deshacerlo"
 
 #. module: odoo_ai_skillforge
 #: model_terms:ir.actions.act_window,help:odoo_ai_skillforge.operation_action
@@ -1773,6 +2194,12 @@ msgstr "Todavía no ha pasado nada"
 #: code:addons/odoo_ai_skillforge/models/skillforge_rule.py:0
 msgid "Nothing of this was created in the last %s days."
 msgstr "No se ha creado nada de esto en los últimos %s días."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "Nothing spent this month"
+msgstr "Sin gasto este mes"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -1812,15 +2239,50 @@ msgstr "Número de mensajes con error de entrega"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
+msgid "Odoo"
+msgstr "Odoo"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.xml:0
+msgid "Odoo answers these by itself, at no cost"
+msgstr "Estas las responde Odoo por sí solo, sin coste"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "Odoo answers these without AI"
+msgstr "Estas las responde Odoo sin IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_operation.py:0
 msgid "Odoo does not let it go back to how it was."
 msgstr "Odoo no deja que vuelva a como estaba."
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_usage__kind__data
+msgid "Odoo gave data to an AI"
+msgstr "Odoo dio datos a una IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "Odoo has looked at it now. No AI, no cost."
+msgstr "Odoo lo ha mirado ahora. Sin IA y sin coste."
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/assistant/connect.js:0
 msgid "Odoo opens. Say yes, and it is connected."
 msgstr "Se abre Odoo. Di que sí y ya está conectado."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.xml:0
+msgid "Odoo shows the same data as it is then, without asking any AI."
+msgstr "Odoo enseña los mismos datos, tal como estén en ese momento, sin preguntar a ninguna IA."
 
 #. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.operation_view_search
@@ -1878,6 +2340,12 @@ msgid "Only look<br/>\n                            <small class=\"text-muted\">I
 msgstr "Solo mirar<br/>\n                            <small class=\"text-muted\">Puede responder preguntas, pero no cambiar nada.</small>"
 
 #. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_usage.py:0
+msgid "Only the managers of SkillForge can see this."
+msgstr "Solo pueden verlo los responsables de SkillForge."
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_res_config_settings__skillforge_ai_managers
 msgid "Only the managers of SkillForge use it"
 msgstr "Solo la usan los responsables de SkillForge"
@@ -1893,6 +2361,12 @@ msgstr "Abre Claude Code, escribe /mcp y elige odoo."
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
 msgid "Open a record"
 msgstr "Abrir un registro"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "Open in Odoo"
+msgstr "Abrir en Odoo"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -1942,6 +2416,12 @@ msgid "Other documents use it, so it cannot be deleted. It can be archived."
 msgstr "Hay otros documentos que lo usan, así que no se puede borrar. Se puede archivar."
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "Paid"
+msgstr "Pagado"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__past_count
 msgid "Past Count"
 msgstr "Cuántas veces pasó"
@@ -1956,6 +2436,12 @@ msgstr "Lo que pasó antes"
 #: code:addons/odoo_ai_skillforge/static/src/assistant/connect.js:0
 msgid "Paste this address and press Connect."
 msgstr "Pega esta dirección y pulsa Conectar."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "Pay for a question only once"
+msgstr "Paga cada pregunta una sola vez"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -2015,6 +2501,22 @@ msgid "Previous Refresh Hash"
 msgstr "Huella anterior de renovación"
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__priced
+msgid "Priced"
+msgstr "Con precio"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_res_config_settings__skillforge_ai_price
+msgid "Prices"
+msgstr "Precios"
+
+#. module: odoo_ai_skillforge
+#: model:ir.actions.act_window,name:odoo_ai_skillforge.price_action
+#: model:ir.ui.menu,name:odoo_ai_skillforge.menu_prices
+msgid "Prices of the models"
+msgstr "Precios de los modelos"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__problem
 msgid "Problem"
 msgstr "Problema"
@@ -2032,6 +2534,12 @@ msgstr "Proveedor"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_usage.py:0
+msgid "Public price list of OpenRouter, %s"
+msgstr "Lista pública de precios de OpenRouter, %s"
+
+#. module: odoo_ai_skillforge
+#. odoo-python
 #: code:addons/odoo_ai_skillforge/tools/starters.py:0
 msgid "Purchases"
 msgstr "Compras"
@@ -2042,16 +2550,48 @@ msgid "Put it in"
 msgstr "Ponerla"
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__name
+msgid "Question"
+msgstr "Pregunta"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_chat__level__quick
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_usage__level__quick
+msgid "Quick"
+msgstr "Rápido"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_res_config_settings__skillforge_ai_quick_model
+msgid "Quick model"
+msgstr "Modelo rápido"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__rating_ids
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__rating_ids
 msgid "Ratings"
 msgstr "Valoraciones"
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__fresh
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+msgid "Read"
+msgstr "Leído"
+
+#. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
 msgid "Read a guide of the company"
 msgstr "Leer una guía de la empresa"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__stored
+msgid "Read and remembered"
+msgstr "Leído y recordado"
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+msgid "Read before"
+msgstr "Leído antes"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -2199,6 +2739,18 @@ msgstr "Guardar una guía"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "Saving is turned off, to compare. An administrator turned it off with the parameter skillforge.no_saving."
+msgstr "El ahorro está apagado, para comparar. Lo apagó un administrador con el parámetro skillforge.no_saving."
+
+#. module: odoo_ai_skillforge
+#: model:ir.actions.client,name:odoo_ai_skillforge.savings_action
+#: model:ir.ui.menu,name:odoo_ai_skillforge.menu_savings
+msgid "Savings"
+msgstr "Ahorro"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/operation/operation.xml:0
 msgid "Say no"
 msgstr "Decir que no"
@@ -2237,6 +2789,12 @@ msgid "See all the history"
 msgstr "Ver todo el historial"
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "See every line that these figures come from"
+msgstr "Ver todas las líneas de las que salen estas cifras"
+
+#. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
 msgid "See how to connect"
 msgstr "Ver cómo se conecta"
@@ -2246,6 +2804,17 @@ msgstr "Ver cómo se conecta"
 #: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
 msgid "See it with an invented shop"
 msgstr "Verlo con una tienda inventada"
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
+msgid "See the prices"
+msgstr "Ver los precios"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "See the questions"
+msgstr "Ver las preguntas"
 
 #. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.rule_view_form
@@ -2297,6 +2866,12 @@ msgstr "Orden"
 #: model:ir.model,name:odoo_ai_skillforge.model_ir_sequence_date_range
 msgid "Sequence Date Range"
 msgstr "Rango de fechas de la secuencia"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "Set one"
+msgstr "Poner uno"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -2365,6 +2940,11 @@ msgid "SkillForge: AI"
 msgstr "SkillForge: IA"
 
 #. module: odoo_ai_skillforge
+#: model:ir.actions.server,name:odoo_ai_skillforge.ir_cron_prices_ir_actions_server
+msgid "SkillForge: Bring the prices of the models up to date"
+msgstr "SkillForge: Poner al día los precios de los modelos"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model,name:odoo_ai_skillforge.model_skillforge_connection
 msgid "SkillForge: Connected app"
 msgstr "SkillForge: Aplicación conectada"
@@ -2400,6 +2980,16 @@ msgid "SkillForge: Operation"
 msgstr "SkillForge: Operación"
 
 #. module: odoo_ai_skillforge
+#: model:ir.model,name:odoo_ai_skillforge.model_skillforge_price
+msgid "SkillForge: Price of a model"
+msgstr "SkillForge: Precio de un modelo"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model,name:odoo_ai_skillforge.model_skillforge_question
+msgid "SkillForge: Question answered without AI"
+msgstr "SkillForge: Pregunta respondida sin IA"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model,name:odoo_ai_skillforge.model_skillforge_operation_row
 msgid "SkillForge: Record of an operation"
 msgstr "SkillForge: Registro de una operación"
@@ -2430,6 +3020,11 @@ msgid "SkillForge: Tools of the AI"
 msgstr "SkillForge: Herramientas de la IA"
 
 #. module: odoo_ai_skillforge
+#: model:ir.model,name:odoo_ai_skillforge.model_skillforge_usage
+msgid "SkillForge: Use of the AI"
+msgstr "SkillForge: Uso de la IA"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model,name:odoo_ai_skillforge.model_skillforge_guide_version
 msgid "SkillForge: Version of a guide"
 msgstr "SkillForge: Versión de una guía"
@@ -2438,6 +3033,11 @@ msgstr "SkillForge: Versión de una guía"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_res_config_settings__skillforge_example
 msgid "Skillforge Example"
 msgstr "Ejemplo de SkillForge"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_price__stored
+msgid "Some providers charge a little more the first time that they keep something."
+msgstr "Algunos proveedores cobran un poco más la primera vez que guardan algo."
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -2456,6 +3056,21 @@ msgstr "Alguien ha tocado el historial desde fuera de SkillForge. El primer paso
 #: code:addons/odoo_ai_skillforge/models/skillforge_operation.py:0
 msgid "Something changed since it was shown. This is how it is now: look at it again."
 msgstr "Algo ha cambiado desde que se enseñó. Así está ahora: míralo otra vez."
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__source
+msgid "Source"
+msgstr "Origen"
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
+msgid "Spending"
+msgstr "Gasto"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_chat__spoken_at
+msgid "Spoken At"
+msgstr "Última vez que habló"
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__starter
@@ -2542,6 +3157,11 @@ msgid "The AI and the person read it when the rule stops them."
 msgstr "La IA y la persona lo leen cuando la regla los frena."
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_usage__kind__answer
+msgid "The AI answered"
+msgstr "Respondió la IA"
+
+#. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/res_config_settings.py:0
 msgid "The AI answers."
@@ -2561,6 +3181,12 @@ msgstr "La IA no ha respondido bien. Prueba otra vez."
 
 #. module: odoo_ai_skillforge
 #. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
+msgid "The AI did not look at Odoo to answer it."
+msgstr "La IA no miró nada en Odoo para responderla."
+
+#. module: odoo_ai_skillforge
+#. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_chat.py:0
 msgid "The AI did not want to answer this."
 msgstr "La IA no ha querido responder a esto."
@@ -2570,6 +3196,24 @@ msgstr "La IA no ha querido responder a esto."
 #: code:addons/odoo_ai_skillforge/models/skillforge_correction.py:0
 msgid "The AI does not see anything in common in these cases."
 msgstr "La IA no ve nada en común en estos casos."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "The AI has cost %s this month"
+msgstr "La IA ha costado %s este mes"
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_chat.py:0
+msgid "The AI has reached the limit of the month. A manager can raise it in the settings."
+msgstr "La IA ha llegado al límite del mes. Un responsable puede subirlo en los ajustes."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "The AI has read %s tokens this month"
+msgstr "La IA ha leído %s tokens este mes"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -2658,6 +3302,12 @@ msgid "The apps that go in through the door of Odoo are disconnected in your pro
 msgstr "Las aplicaciones que entran por la puerta de Odoo se desconectan en tu perfil, en Seguridad."
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "The assistant has stopped until next month. An administrator can raise the limit in the settings."
+msgstr "El asistente ha parado hasta el mes que viene. Un administrador puede subir el límite en los ajustes."
+
+#. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_rule.py:0
 msgid "The condition is not right. Choose it again with the buttons."
@@ -2668,6 +3318,18 @@ msgstr "La condición no está bien. Elígela otra vez con los botones."
 #: code:addons/odoo_ai_skillforge/models/skillforge_rule.py:0
 msgid "The condition is not right: %s"
 msgstr "La condición no está bien: %s"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "You always get the data as it is now, and each person sees only what they can see in Odoo."
+msgstr "Siempre ves los datos como están ahora, y cada persona ve solo lo que puede ver en Odoo."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "The data travels without padding"
+msgstr "Los datos viajan sin relleno"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -2718,6 +3380,24 @@ msgstr "Faltan los últimos pasos del historial."
 
 #. module: odoo_ai_skillforge
 #. odoo-python
+#: code:addons/odoo_ai_skillforge/models/res_config_settings.py:0
+msgid "The limit cannot be below zero."
+msgstr "El límite no puede ser menor que cero."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "The limit of the month"
+msgstr "El límite del mes"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "The model thinks just enough"
+msgstr "El modelo piensa lo justo"
+
+#. module: odoo_ai_skillforge
+#. odoo-python
 #: code:addons/odoo_ai_skillforge/tools/starters.py:0
 msgid "The new price reaches every quotation from now on."
 msgstr "El precio nuevo llega a todos los presupuestos desde ese momento."
@@ -2729,9 +3409,32 @@ msgstr "El número que el modelo dio a lo que pidió."
 
 #. module: odoo_ai_skillforge
 #. odoo-python
+#: code:addons/odoo_ai_skillforge/models/res_config_settings.py:0
+msgid "The price is not known: %s"
+msgstr "No se sabe el precio: %s"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "The price is there. It counts from now on."
+msgstr "Ya está el precio. Cuenta desde ahora."
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_usage.py:0
+msgid "The price list could not be reached. Try again in a moment."
+msgstr "No se pudo consultar la lista de precios. Prueba otra vez en un momento."
+
+#. module: odoo_ai_skillforge
+#. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_chat.py:0
 msgid "The provider does not know this model, or it cannot use tools. Choose another one in the settings."
 msgstr "El proveedor no conoce este modelo, o no sabe usar herramientas. Elige otro en los ajustes."
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_usage__source
+msgid "The provider, or the app that is connected."
+msgstr "El proveedor, o la aplicación conectada."
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,help:odoo_ai_skillforge.field_res_users__skillforge_robot
@@ -2742,6 +3445,12 @@ msgstr "Las reglas para la IA se aplican a todo lo que hace."
 #: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_operation__rules
 msgid "The rules that it met, as they were at that moment."
 msgstr "Las reglas que tocó, tal como eran en ese momento."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "The same data with fewer letters"
+msgstr "Los mismos datos con menos letras"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -2774,6 +3483,12 @@ msgstr "Hay demasiadas operaciones esperando. Decide primero sobre ellas."
 
 #. module: odoo_ai_skillforge
 #. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
+msgid "There are too many. Delete one that you do not use."
+msgstr "Hay demasiadas. Borra alguna que no uses."
+
+#. module: odoo_ai_skillforge
+#. odoo-python
 #: code:addons/odoo_ai_skillforge/tools/starters.py:0
 msgid "There is another bill of the same vendor with the same reference, or the same day and amount."
 msgstr "Hay otra factura del mismo proveedor con la misma referencia, o del mismo día e importe."
@@ -2789,6 +3504,12 @@ msgstr "Todavía no hay una IA con la que hablar aquí"
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
 msgid "There is no document %s for the AI. Look with find_documents."
 msgstr "No hay ningún documento %s para la IA. Míralo con find_documents."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "There is no limit for the month."
+msgstr "No hay límite para el mes."
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -2819,6 +3540,12 @@ msgstr "No hay forma de saber cuántas veces pasó antes."
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
 msgid "There is no «%(name)s» in %(model)s."
 msgstr "No hay «%(name)s» en %(model)s."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "There is nothing now."
+msgstr "Ahora no hay nada."
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -2910,6 +3637,17 @@ msgid "This line of the sale loses money."
 msgstr "Esta línea de la venta pierde dinero."
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.constraint,message:odoo_ai_skillforge.constraint_skillforge_price_name_uniq
+msgid "This model already has a price."
+msgstr "Este modelo ya tiene precio."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
+msgid "This month"
+msgstr "Este mes"
+
+#. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/rule_stop.js:0
 msgid "This needs an OK"
@@ -2928,10 +3666,21 @@ msgid "This operation is not yours, or it does not exist."
 msgstr "Esta operación no es tuya, o no existe."
 
 #. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
+msgid "This question belongs to another person."
+msgstr "Esta pregunta es de otra persona."
+
+#. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/rules/starters.xml:0
 msgid "Tick what matters to you. You can change who gives the OK, or apply a rule to people too, whenever you want."
 msgstr "Marca lo que te importe. Cuando quieras puedes cambiar quién da el visto bueno, o aplicar una regla también a las personas."
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__uses
+msgid "Times asked"
+msgstr "Veces preguntada"
 
 #. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.rule_view_form
@@ -2948,6 +3697,12 @@ msgstr "Veces que se ha dado:"
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
 msgid "To see how everything looks. It changes nothing in your documents, and it goes away with one click"
 msgstr "Para ver cómo queda todo. No cambia nada en tus documentos y se quita con un clic"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "To tell it in money, SkillForge needs to know what"
+msgstr "Para decirlo en dinero, SkillForge necesita saber lo que cobra"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -2990,6 +3745,12 @@ msgid "Trying"
 msgstr "Probando"
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_chat__turn
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__turn
+msgid "Turn"
+msgstr "Turno"
+
+#. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/rules/starters.js:0
 msgid "Turn on"
@@ -3025,6 +3786,11 @@ msgstr "Deshacer"
 #: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_operation__state__undone
 msgid "Undone"
 msgstr "Deshecho"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_chat__usage_ids
+msgid "Usage"
+msgstr "Uso"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -3105,6 +3871,7 @@ msgstr "Espera el visto bueno de %s"
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__name
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
 msgid "What"
 msgstr "Qué"
 
@@ -3129,6 +3896,11 @@ msgstr "¿Qué necesitas?"
 #: code:addons/odoo_ai_skillforge/static/src/learning/learning.xml:0
 msgid "What does the AI have to do from now on?"
 msgstr "¿Qué tiene que hacer la IA desde ahora?"
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.actions.act_window,help:odoo_ai_skillforge.price_action
+msgid "What does your model charge?"
+msgstr "¿Cuánto cobra tu modelo?"
 
 #. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.rule_view_search
@@ -3159,15 +3931,46 @@ msgid "What it does to each record, seen in a rehearsal or once made."
 msgstr "Lo que le hace a cada registro, visto en un ensayo o ya hecho."
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__reused
+msgid "What it had already read"
+msgstr "Lo que ya había leído"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__fresh
+msgid "What it reads"
+msgstr "Lo que lee"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__stored
+msgid "What it reads and remembers"
+msgstr "Lo que lee y recuerda"
+
+#. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.connect_page
 msgid "What it reads here is sent to"
 msgstr "Lo que lee aquí se envía a"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__output
+msgid "What it writes"
+msgstr "Lo que escribe"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/rules/starters.xml:0
 msgid "What needs an OK before the AI does it?"
 msgstr "¿Qué necesita un visto bueno antes de que la IA lo haga?"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__cost
+msgid "What the AI charged for it"
+msgstr "Lo que cobró la IA por ella"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "What the AI charged the first time that it answered each one."
+msgstr "Lo que cobró la IA la primera vez que respondió a cada una."
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -3187,6 +3990,12 @@ msgid "What the person who decided says."
 msgstr "Lo que dice la persona que decidió."
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "What those tokens cost new, less what the provider charged for them."
+msgstr "Lo que cuestan esos tokens nuevos, menos lo que cobró el proveedor por ellos."
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_guide__text
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_guide_version__text
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.guide_view_form
@@ -3194,9 +4003,28 @@ msgid "What to do"
 msgstr "Qué hay que hacer"
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "What was already sent is not paid in full again"
+msgstr "Lo que ya se envió no se vuelve a pagar entero"
+
+#. module: odoo_ai_skillforge
 #: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_operation__details
 msgid "What was asked, in words."
 msgstr "Lo que se pidió, con palabras."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.xml:0
+msgid "What you ask often, Odoo answers by itself, at no cost"
+msgstr "Lo que preguntas a menudo lo responde Odoo por sí solo, sin coste"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "What you ask often, Odoo answers without AI"
+msgstr "Lo que preguntas a menudo lo responde Odoo sin IA"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -3204,6 +4032,8 @@ msgstr "Lo que se pidió, con palabras."
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.operation_view_list
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.operation_view_search
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.rule_view_form
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_search
 msgid "When"
 msgstr "Cuándo"
 
@@ -3226,15 +4056,32 @@ msgstr "Cuando alguien"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/assistant/assistant.xml:0
+msgid "When somebody asks"
+msgstr "Cuando alguien pregunte"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/learning/learning.xml:0
 msgid "When somebody corrects the same thing"
 msgstr "Cuando alguien corrige lo mismo"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+msgid "When the AI answers something that you are going to ask again, keep it. From then on Odoo looks at the data by itself: it answers at once, with what there is at that moment, and it costs nothing."
+msgstr "Cuando la IA responda algo que vas a volver a preguntar, guárdalo. Desde entonces Odoo mira los datos por sí solo: responde al momento, con lo que haya en ese instante, y no cuesta nada."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/mode.xml:0
 msgid "When the AI wants to change something"
 msgstr "Cuando la IA quiere cambiar algo"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_chat__spoken_at
+msgid "When the provider last heard this conversation."
+msgstr "Cuándo oyó el proveedor esta conversación por última vez."
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_guide__when
@@ -3248,6 +4095,27 @@ msgstr "Cuándo usarla"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_correction__record_name
 msgid "Where"
 msgstr "Dónde"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_price__source
+msgid "Where it comes from"
+msgstr "De dónde sale"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "Where it is saved"
+msgstr "Dónde se ahorra"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__calls
+msgid "Where it looks"
+msgstr "Dónde mira"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_usage__priced
+msgid "Whether what it cost is known."
+msgstr "Si se sabe lo que costó."
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_operation__source
@@ -3273,6 +4141,11 @@ msgid "Which products have no cost?"
 msgstr "¿Qué productos no tienen coste?"
 
 #. module: odoo_ai_skillforge
+#: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_usage__turn
+msgid "Which question of the conversation it belongs to."
+msgstr "A qué pregunta de la conversación pertenece."
+
+#. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_chat.py:0
 msgid "Which quotations have no answer yet?"
@@ -3281,6 +4154,7 @@ msgstr "¿Qué presupuestos no tienen respuesta?"
 #. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
 msgid "Who"
 msgstr "Quién"
 
@@ -3289,6 +4163,11 @@ msgstr "Quién"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__approver_ids
 msgid "Who gives the OK"
 msgstr "Quién da el visto bueno"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_question__user_id
+msgid "Who keeps it"
+msgstr "Quién la guarda"
 
 #. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.operation_view_list
@@ -3322,6 +4201,19 @@ msgstr "¿Por qué no?"
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__source
 msgid "With"
 msgstr "Con"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_search
+msgid "Without AI"
+msgstr "Sin IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "Without what is saved here it would have been about %s."
+msgstr "Sin lo que se ahorra aquí habrían sido unos %s."
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -3366,6 +4258,12 @@ msgstr "Escribe la clave de OpenAI, Anthropic, Google, OpenRouter o de un modelo
 
 #. module: odoo_ai_skillforge
 #. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_question.py:0
+msgid "Write the question."
+msgstr "Escribe la pregunta."
+
+#. module: odoo_ai_skillforge
+#. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_correction.py:0
 msgid "Write what the AI has to do."
 msgstr "Escribe qué tiene que hacer la IA."
@@ -3375,6 +4273,12 @@ msgstr "Escribe qué tiene que hacer la IA."
 #: code:addons/odoo_ai_skillforge/static/src/rules/starters.xml:0
 msgid "Write your own"
 msgstr "Escribir la tuya"
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__output
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
+msgid "Written"
+msgstr "Escrito"
 
 #. module: odoo_ai_skillforge
 #. odoo-python
@@ -3449,6 +4353,12 @@ msgid "Your AI"
 msgstr "Tu IA"
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.js:0
+msgid "Your apps have read less this month"
+msgstr "Tus aplicaciones han leído menos este mes"
+
+#. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_guard.py:0
 msgid "Your company does not allow it."
@@ -3472,6 +4382,18 @@ msgid "and is treated with the conditions of your account there."
 msgstr "y se trata con las condiciones de tu cuenta allí."
 
 #. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.js:0
+msgid "answered without AI"
+msgstr "respondidas sin IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "answers are not in this figure, because their price was not known."
+msgstr "respuestas no están en esta cifra, porque no se sabía su precio."
+
+#. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_rule.py:0
 msgid "area"
@@ -3488,6 +4410,12 @@ msgstr "no puede llegar a este Odoo: hace falta una dirección que empiece por h
 #: code:addons/odoo_ai_skillforge/static/src/operation/operation.xml:0
 msgid "changes to"
 msgstr "cambia a"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "charges."
+msgstr "."
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -3546,6 +4474,12 @@ msgstr "guías escritas"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.js:0
+msgid "less data for the AI"
+msgstr "menos datos para la IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/operation/operation.xml:0
 msgid "more"
 msgstr "más"
@@ -3555,6 +4489,26 @@ msgstr "más"
 #: code:addons/odoo_ai_skillforge/models/skillforge_rule.py:0
 msgid "name"
 msgstr "nombre"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.js:0
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "not paid"
+msgstr "sin pagar"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "of"
+msgstr "de"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "paid"
+msgstr "pagados"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
@@ -3576,6 +4530,12 @@ msgstr "segundos"
 #. module: odoo_ai_skillforge
 #. odoo-javascript
 #: code:addons/odoo_ai_skillforge/static/src/home/home.js:0
+msgid "spent on AI"
+msgstr "gastados en IA"
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.js:0
 msgid "stopped by a rule"
 msgstr "frenado por una regla"
 
@@ -3593,6 +4553,7 @@ msgstr "cosas que aprender de las correcciones"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/answers/answers.xml:0
 #: code:addons/odoo_ai_skillforge/static/src/learning/learning.xml:0
 msgid "times"
 msgstr "veces"
@@ -3602,6 +4563,12 @@ msgstr "veces"
 #: code:addons/odoo_ai_skillforge/static/src/learning/learning.xml:0
 msgid "times after an AI, it appears here. You decide what to do with it: the AI learns nothing by itself."
 msgstr "veces después de una IA, aparece aquí. Tú decides qué hacer: la IA no aprende nada por su cuenta."
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/home/home.js:0
+msgid "tokens read"
+msgstr "tokens leídos"
 
 #. module: odoo_ai_skillforge
 #. odoo-javascript

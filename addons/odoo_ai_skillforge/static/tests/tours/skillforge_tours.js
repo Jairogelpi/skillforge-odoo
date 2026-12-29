@@ -44,3 +44,36 @@ registry.category("web_tour.tours").add("skillforge_person_meets_a_rule", {
         { content: "It is as before", trigger: ".o_form_saved" },
     ],
 });
+
+registry.category("web_tour.tours").add("skillforge_keep_a_question", {
+    steps: () => [
+        { content: "Ask for something", trigger: "#o_sf_say", run: "edit Where is Taller Norte?" },
+        { content: "Send it", trigger: "button:contains(Send):enabled", run: "click" },
+        { content: "The AI answers", trigger: ".o_sf_ai:contains(In Zamora)" },
+        { content: "Keep it", trigger: "button:contains(Next time, without AI)", run: "click" },
+        { content: "As it is", trigger: ".o_sf_keep button:contains(Keep it)", run: "click" },
+        { content: "It is kept", trigger: ".o_notification:contains(at no cost)" },
+        { content: "Start again", trigger: ".o_control_panel button:contains(New conversation)", run: "click" },
+        { content: "It is there", trigger: ".o_sf_start button:contains(Where is Taller Norte?)", run: "click" },
+        { content: "Odoo answers", trigger: ".o_sf_answer td:contains(Zamora)" },
+        { content: "And it says so", trigger: ".o_sf_answer footer:contains(No AI, no cost)" },
+        { content: "Open the records", trigger: ".o_sf_answer button:contains(Open in Odoo)", run: "click" },
+        { content: "They are the same", trigger: ".o_data_row:contains(Taller Norte)" },
+    ],
+});
+
+registry.category("web_tour.tours").add("skillforge_savings", {
+    steps: () => [
+        { content: "What it has cost", trigger: "h1:contains($0.03)" },
+        { content: "What was not paid", trigger: ".o_sf_ways li:contains(1 answer) b:contains($0.03)" },
+        { content: "The limit", trigger: ".o_sf_split:contains($10.00)" },
+        { content: "See the questions", trigger: "button:contains(See the questions)", run: "click" },
+        { content: "Ask one", trigger: ".o_sf_question button.o_sf_title", run: "click" },
+        { content: "Odoo answers", trigger: ".o_sf_answer td:contains(Zamora)" },
+        { content: "Share it", trigger: ".o_sf_question label", run: "click" },
+        { content: "It is for everybody", trigger: ".o_sf_question input:checked" },
+        { content: "Delete it", trigger: ".o_sf_question button:contains(Delete)", run: "click" },
+        { content: "Yes", trigger: ".modal-footer .btn-primary", run: "click" },
+        { content: "There is none", trigger: "h1:contains(Pay for a question only once)" },
+    ],
+});

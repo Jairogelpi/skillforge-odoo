@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="price_view_list" model="ir.ui.view">
+        <field name="name">skillforge.price.list</field>
+        <field name="model">skillforge.price</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="fresh"/>
+                <field name="reused"/>
+                <field name="stored" optional="hide"/>
+                <field name="output"/>
+                <field name="source"/>
+            </list>
+        </field>
+    </record>
+    <record id="price_action" model="ir.actions.act_window">
+        <field name="name">Prices of the models</field>
+        <field name="res_model">skillforge.price</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">What does your model charge?</p>
+            <p>In dollars for a million tokens, as the page of the provider says it. SkillForge uses it to tell what you spend and to stop at your limit.</p>
+        </field>
+    </record>
+
+    <record id="usage_view_list" model="ir.ui.view">
+        <field name="name">skillforge.usage.list</field>
+        <field name="model">skillforge.usage</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="create_date" string="When"/>
+                <field name="kind" string="What"/>
+                <field name="source" string="Who"/>
+                <field name="model" string="Model"/>
+                <field name="fresh" sum="Read" invisible="kind != 'answer'"/>
+                <field name="reused" string="Read before" sum="Already read" invisible="kind != 'answer'"/>
+                <field name="output" sum="Written" invisible="kind != 'answer'"/>
+                <field name="full" sum="Letters" optional="hide"/>
+                <field name="sent" sum="Letters sent" optional="hide"/>
+                <field name="cost" sum="Dollars" invisible="not cost"/>
+                <field name="saved" string="Not paid" sum="Not paid" invisible="not saved"/>
+            </list>
+        </field>
+    </record>
+    <record id="usage_view_search" model="ir.ui.view">
+        <field name="name">skillforge.usage.search</field>
+        <field name="model">skillforge.usage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="model"/>
+                <filter name="answer" string="Answers of the AI" domain="[('kind', '=', 'answer')]"/>
+                <filter name="data" string="Data for an AI" domain="[('kind', '=', 'data')]"/>
+                <filter name="kept" string="Without AI" domain="[('kind', '=', 'kept')]"/>
+                <separator/>
+                <filter name="when" string="When" date="create_date"/>
+                <group>
+                    <filter name="by_model" string="Model" context="{'group_by': 'model'}"/>
+                    <filter name="by_day" string="Day" context="{'group_by': 'create_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="usage_action" model="ir.actions.act_window">
+        <field name="name">Every line</field>
+        <field name="res_model">skillforge.usage</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

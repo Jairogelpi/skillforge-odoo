@@ -1,5 +1,6 @@
 # Copyright 2026 jairogelpi
 
+import logging
 from urllib.parse import urlsplit
 
 from odoo import api, fields, models
@@ -13,10 +14,14 @@ from .skillforge_ai import (
     PARAM_MANAGERS,
     PARAM_MODEL,
     PARAM_PROVIDER,
+    PARAM_QUICK,
     PARAM_TIMEOUT,
     PARAM_URL,
 )
 from .skillforge_connection import PARAM_CLOSED
+from .skillforge_usage import PARAM_LIMIT
+
+_logger = logging.getLogger(__name__)
 
 
 class ResConfigSettings(models.TransientModel):
@@ -40,10 +45,25 @@ class ResConfigSettings(models.TransientModel):
     skillforge_ai_managers = fields.Boolean(
         "Only the managers of SkillForge use it", config_parameter=PARAM_MANAGERS
     )
+    skillforge_ai_quick_model = fields.Char(string="Quick model", config_parameter=PARAM_QUICK)
+    skillforge_ai_limit = fields.Float(
+        string="At most each month", digits=(12, 2), config_parameter=PARAM_LIMIT
+    )
+    skillforge_ai_price = fields.Char(string="Prices", compute="_compute_skillforge_ai_price")
     skillforge_example = fields.Boolean(compute="_compute_skillforge_example")
 
     def _compute_skillforge_example(self):
         self.skillforge_example = self.env["skillforge.example"]._is_loaded()
+
+    @api.depends("skillforge_ai_model", "skillforge_ai_quick_model")
+    def _compute_skillforge_ai_price(self):
+        Price = self.env["skillforge.price"]
+        for settings in self:
+            names = {settings.skillforge_ai_model, settings.skillforge_ai_quick_model} - {False}
+            missing = [name for name in sorted(names) if not Price._of(name)]
+            settings.skillforge_ai_price = (
+                self.env._("The price is not known: %s", ", ".join(missing)) if missing else ""
+            )
 
     @api.model
     def get_values(self):
@@ -53,6 +73,12 @@ class ResConfigSettings(models.TransientModel):
     def set_values(self):
         super().set_values()
         self.env["ir.config_parameter"].sudo().set_bool(PARAM_CLOSED, not self.skillforge_apps_open)
+        if self.skillforge_ai_provider == "openrouter" and self.skillforge_ai_price:
+            # It is the list of the same provider. If it is not there now, there is a button.
+            try:
+                self.env["skillforge.price"].look_up()
+            except UserError as err:
+                _logger.info("The prices were not looked up: %s", err)
 
     @api.onchange("skillforge_ai_provider")
     def _onchange_skillforge_ai_provider(self):
@@ -66,7 +92,12 @@ class ResConfigSettings(models.TransientModel):
         if url != self.skillforge_ai_url:
             # The key of one provider never goes to another.
             self.update(
-                {"skillforge_ai_url": url, "skillforge_ai_key": False, "skillforge_ai_model": False}
+                {
+                    "skillforge_ai_url": url,
+                    "skillforge_ai_key": False,
+                    "skillforge_ai_model": False,
+                    "skillforge_ai_quick_model": False,
+                }
             )
 
     def action_skillforge_try_ai(self):
@@ -74,16 +105,18 @@ class ResConfigSettings(models.TransientModel):
         self.ensure_one()
         if not self.skillforge_ai_url or not self.skillforge_ai_model:
             raise UserError(self.env._("Write the address and the model first."))
-        provider = llm_client.Provider(
-            self.skillforge_ai_url, self.skillforge_ai_model, self.skillforge_ai_key or "", 60
-        )
         tool = {"name": "say_hello", "description": "Say hello", "input": shape()}
-        try:
-            llm_client.converse(
-                provider, "Use the tool.", [{"role": "user", "text": "Say hello"}], [tool]
+        for model in filter(None, (self.skillforge_ai_model, self.skillforge_ai_quick_model)):
+            provider = llm_client.Provider(
+                self.skillforge_ai_url, model, self.skillforge_ai_key or "", 60
             )
-        except llm_client.LlmError as err:
-            raise UserError(self.env["skillforge.chat"]._problem_text(err.problem)) from err
+            try:
+                llm_client.converse(
+                    provider, "Use the tool.", [{"role": "user", "text": "Say hello"}], [tool]
+                )
+            except llm_client.LlmError as err:
+                problem = self.env["skillforge.chat"]._problem_text(err.problem)
+                raise UserError(f"{model}: {problem}") from err
         return {
             "type": "ir.actions.client",
             "tag": "display_notification",
@@ -102,6 +135,11 @@ class ResConfigSettings(models.TransientModel):
             url = urlsplit(settings.skillforge_ai_url)
             if url.scheme not in ("http", "https") or not url.hostname:
                 raise ValidationError(self.env._("The address of the AI has to start with http."))
+
+    @api.constrains("skillforge_ai_limit")
+    def _check_skillforge_ai_limit(self):
+        if any(settings.skillforge_ai_limit < 0 for settings in self):
+            raise ValidationError(self.env._("The limit cannot be below zero."))
 
     @api.constrains("skillforge_ai_timeout")
     def _check_skillforge_ai_timeout(self):

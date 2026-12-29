@@ -1,14 +1,44 @@
 # SkillForge for Odoo 20
 
-**Let the AI work in Odoo. You decide what goes through.**
+**AI in your Odoo, for less money and with no surprises.**
 
 [Español más abajo](#español)
 
-Claude, ChatGPT or any other AI can create and change your documents. You see what it is going to do, your rules stop what they have to stop, and you can undo it.
+Claude, ChatGPT or any other AI works with your documents, and you pay only for what you need. You see each change before it is made, and you can undo it.
+
+![What the AI has cost, what was not paid and where that comes from](addons/odoo_ai_skillforge/static/description/savings.png)
+
+## How it saves
+
+| | |
+|---|---|
+| **What you ask often costs nothing** | When the AI answers something that you will ask again, keep it. From then on Odoo looks at the data by itself: with what there is at that moment, with the permissions of whoever asks, and without any AI. |
+| **What was already sent is not paid in full again** | The conversation only grows at the end, so the provider recognizes the beginning and charges the reduced price for it. |
+| **A quick model goes first** | You choose a cheap one and the main one. If the cheap one gets stuck, the main one goes on. With only one model, it starts thinking just enough. |
+| **The data travels without padding** | The same data with fewer letters: tables in place of repeated names, and nothing that is empty. Also for Claude, ChatGPT and Codex. |
+| **Old data goes out** | When a conversation has rested and the provider no longer remembers it, what is not needed is not sent again. |
+| **A limit for the month** | In dollars, for each company. When it is reached, the assistant stops. |
+| **You see where each figure comes from** | What the provider charged, what was not paid and why. What cannot be known in money is not turned into money. |
+
+### What was measured
+
+With Claude signed in, the same questions with the saving on and off, twice each (December 2026):
+
+| | Off | On |
+|---|---|---|
+| Data for five questions, connector of SkillForge | 12,171 letters | 5,244 letters (−57 %) |
+| Data for five questions, connector of Odoo Enterprise | 9,398 letters | 6,315 letters (−33 %) |
+| Cost of those five questions in Claude Code, Community | $0.0091 | $0.0082 (−10 %) |
+| A question that was kept | about 8 seconds and its cost | less than 0.05 seconds, without AI |
+| Seven questions thinking just enough, not the usual | 6,022 tokens written | 5,466 (−9 %), with the same answers |
+
+In Claude Code most of the cost is its own instructions, not the data of Odoo, so less data is a small saving there, and in Enterprise it was too small to tell in money. What was already sent and the quick model work in the assistant with your own key: they are tested with automatic tests, and the **Savings** screen shows what they save with your provider.
+
+To compare by yourself, an administrator can turn the saving off with the system parameter `skillforge.no_saving`.
+
+## How you stay in control
 
 ![Two changes that wait for a yes](addons/odoo_ai_skillforge/static/description/assistant.png)
-
-## What it does
 
 | | |
 |---|---|
@@ -47,7 +77,8 @@ Claude, ChatGPT or any other AI can create and change your documents. You see wh
 
 1. Put the folder `addons` in the `addons_path` of an Odoo 20. In Odoo.sh, add this repository as a submodule.
 2. In **Apps**, install **SkillForge**.
-3. Open it: it asks what has to pass through your hands and helps you connect an AI.
+3. Open it: it helps you connect an AI and asks what has to pass through your hands.
+4. With your own key, choose a quick model and a limit for the month in **Configuration → Settings**.
 
 ## Tests
 
@@ -67,9 +98,22 @@ They include clicks in a real browser. In Enterprise add `/odoo_ai_skillforge_ai
 
 ## Español
 
-**Deja que la IA trabaje en Odoo. Tú decides qué pasa.**
+**La IA en tu Odoo, gastando menos y sin sustos.**
 
-Claude, ChatGPT o cualquier otra IA puede crear y cambiar tus documentos. Tú ves lo que va a hacer, tus reglas frenan lo que tienen que frenar y puedes deshacerlo.
+Claude, ChatGPT o cualquier otra IA trabaja con tus documentos, y pagas solo por lo que necesitas. Ves cada cambio antes de que se haga y puedes deshacerlo.
+
+### Cómo ahorra
+
+- **Lo que preguntas a menudo no cuesta nada.** Cuando la IA responda algo que vas a volver a preguntar, guárdalo. Desde entonces lo responde Odoo por sí solo, con los datos de ese momento y los permisos de quien pregunta.
+- **Lo que ya se envió no se vuelve a pagar entero.** La conversación solo crece por el final, así que el proveedor reconoce el principio y lo cobra a precio reducido.
+- **Primero va un modelo rápido.** Si se atasca, sigue el principal. Con un solo modelo, empieza pensando lo justo.
+- **Los datos viajan sin relleno.** Los mismos datos con menos letras, también para Claude, ChatGPT y Codex. Medido con cinco preguntas reales: un 57 % menos con el conector de SkillForge y un 33 % menos con el de Odoo Enterprise.
+- **Un límite para el mes.** Cuando se alcanza, el asistente para.
+- **Ves de dónde sale cada cifra.** Lo que cobró el proveedor, lo que no se pagó y por qué.
+
+En Claude Code la mayor parte del coste son sus propias instrucciones, no los datos de Odoo: allí esas cinco preguntas costaron un 10 % menos en Community, y en Enterprise la diferencia fue demasiado pequeña para medirla en dinero.
+
+### Cómo mantienes el control
 
 - **Lo enseña antes.** Cada cambio espera con el documento, el campo, lo que pone ahora y lo que pondría. Es un ensayo de verdad: Odoo hace el cambio, SkillForge mira todo lo que toca, y no queda nada hasta que dices que sí.
 - **Reglas.** «Los descuentos de más del 15 % necesitan un visto bueno.» Hay 14 preparadas, o escribes la tuya con los mismos botones que cualquier filtro de Odoo. Se aplican a la IA, o también a los empleados.

@@ -5,7 +5,7 @@ import logging
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import AccessError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 from ..tools import llm_client
 from .skillforge_rule import MANAGER
@@ -91,6 +91,18 @@ class SkillforgePrice(models.Model):
         return self.sudo().search([("name", "in", models)])
 
     @api.model
+    def look_up(self):
+        """Look for the price of the models of the settings. Return whether there is one."""
+        self.browse().check_access("write")
+        params = self.env["ir.config_parameter"].sudo()
+        main, quick = params.get_str("skillforge.ai_model"), params.get_str("skillforge.ai_quick_model")
+        try:
+            self._look_up([main, quick])
+        except llm_client.LlmError as err:
+            raise UserError(self.env._("The price list could not be reached. Try again in a moment.")) from err
+        return bool(self._of(main))
+
+    @api.model
     def _refresh(self):
         """Once a week. The prices change, and a wrong one would tell a wrong saving."""
         ours = self.sudo().search([("source", "!=", False)]).mapped("name")
@@ -108,7 +120,7 @@ class SkillforgeUsage(models.Model):
 
     _name = "skillforge.usage"
     _description = "SkillForge: Use of the AI"
-    _order = "id desc"
+    _order = "create_date desc, id desc"
 
     kind = fields.Selection(
         [
