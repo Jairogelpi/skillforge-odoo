@@ -172,3 +172,23 @@ class TestStarters(SkillforgeCase):
         self.assertAsked(
             self.ask("update", model="hr.employee", ids=employee.ids, values={"name": "Eve"}), rule
         )
+
+    def test_what_is_worked_out_is_signed_by_who_asked(self):
+        """The one who says yes to an order total has not written it."""
+        self.on("discount", 15, "sale.order.line")
+        order = self.order(100)
+        self.ana.group_ids += self.env.ref("sales_team.group_sale_manager")
+        self.env.flush_all()
+        self.env.cr.precommit.clear()
+        self.update(self.ana, order.order_line, discount=20)
+        operation = self.env["skillforge.operation"].search([], limit=1, order="id desc")
+        env = self.env(context=dict(self.env.context, tracking_disable=False))
+        operation = operation.with_env(env)
+        operation.with_user(self.ana).action_accept()
+        operation.with_user(self.marta).action_accept()
+        self.assertEqual(operation.state, "done")
+        self.env.cr.precommit.run()
+        note = env["mail.message"].search(
+            [("model", "=", "sale.order"), ("res_id", "=", order.id)], limit=1, order="id desc"
+        )
+        self.assertEqual(note.author_id, self.ana.partner_id)
