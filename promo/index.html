@@ -1,0 +1,874 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, initial-scale=1.0" />
+  <title>SkillForge AI para Odoo 20 — Tráiler Oficial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <style>
+    :root {
+      --bg: #FBFBFD;
+      --surface: #FFFFFF;
+      --surface-subtle: #F5F5F7;
+      --border: #E5E5EA;
+      --fg: #1D1D1F;
+      --muted: #6E6E73;
+      --accent: #714B67;
+      --accent-soft: #F6F1F5;
+      --verified: #017E84;
+      --verified-soft: #EDF7F7;
+      --danger: #C93B2B;
+      --danger-soft: #FDF2F1;
+      --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --radius-card: 14px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    #root {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      padding: 88px 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Top Verification Rail (Signature Move) */
+    .rail {
+      position: absolute;
+      top: 44px;
+      left: 128px;
+      right: 128px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      font-size: 16px;
+      color: var(--muted);
+    }
+    .rail-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      color: var(--fg);
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+    .rail-brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+    .rail-metric {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+    }
+    .rail-metric.verified {
+      color: var(--verified);
+      background: var(--verified-soft);
+      border-color: #C7E6E8;
+    }
+
+    /* Typography */
+    h1 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--fg);
+    }
+    h2 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--fg);
+    }
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .muted { color: var(--muted); }
+
+    /* Structural Card (Defined hairline edge only — zero diffuse shadow) */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 36px 40px;
+    }
+    .card-subtle {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 32px 36px;
+    }
+
+    /* ======================================================
+       SCENE 1: OPENER (0.0s - 8.5s)
+       ====================================================== */
+    #scene-1 {
+      align-items: center;
+      text-align: center;
+    }
+    .s1-logo-wrap {
+      width: 148px;
+      height: 148px;
+      border-radius: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 44px;
+    }
+    .s1-logo-wrap img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+    }
+    .s1-title {
+      font-size: 80px;
+      max-width: 1320px;
+      margin-bottom: 28px;
+    }
+    .s1-sub {
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--muted);
+      max-width: 960px;
+      line-height: 1.4;
+    }
+    .s1-tag {
+      margin-top: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* ======================================================
+       SCENE 2: REAL MARGIN LEAK (8.5s - 18.5s)
+       ====================================================== */
+    .s2-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 56px;
+      align-items: center;
+      margin-top: 40px;
+    }
+    .s2-headline {
+      font-size: 56px;
+      margin-bottom: 18px;
+    }
+    .s2-desc {
+      font-size: 24px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 36px;
+    }
+    .odoo-doc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .odoo-doc-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .odoo-status {
+      font-size: 15px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .odoo-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 20px;
+    }
+    .odoo-table th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--muted);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 16px;
+    }
+    .odoo-table th.num, .odoo-table td.num { text-align: right; }
+    .odoo-table td {
+      padding: 18px 0;
+      border-bottom: 1px solid #F0F0F3;
+    }
+    .cell-alert {
+      color: var(--danger);
+      font-weight: 600;
+      background: var(--danger-soft);
+      padding: 4px 12px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+    .s2-stat-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .big-figure {
+      font-size: 84px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      color: var(--fg);
+      margin-bottom: 10px;
+    }
+    .big-figure.danger { color: var(--danger); }
+    .figure-label {
+      font-size: 21px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* ======================================================
+       SCENE 3: LEARNING LOOP + STATISTICAL GATE (18.5s - 29.5s)
+       ====================================================== */
+    .s3-title {
+      font-size: 54px;
+      margin-bottom: 14px;
+      margin-top: 32px;
+    }
+    .s3-sub {
+      font-size: 24px;
+      color: var(--muted);
+      margin-bottom: 44px;
+    }
+    .s3-flow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+    .step-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 20px;
+    }
+    .step-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .step-body {
+      font-size: 19px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .diff-box {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      line-height: 1.6;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .diff-del { color: var(--danger); }
+    .diff-add { color: var(--verified); font-weight: 600; }
+    .gate-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #F0F0F3;
+      font-size: 18px;
+    }
+    .gate-row:last-child { border-bottom: none; }
+    .gate-ok {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--verified);
+    }
+
+    /* ======================================================
+       SCENE 4: SKILLCOMPILER HYBRID + BENCHMARK (29.5s - 41.0s)
+       ====================================================== */
+    .s4-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+      margin-top: 36px;
+    }
+    .s4-title {
+      font-size: 54px;
+      margin-bottom: 18px;
+    }
+    .s4-lead {
+      font-size: 23px;
+      color: var(--muted);
+      line-height: 1.48;
+      margin-bottom: 34px;
+    }
+    .hybrid-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .hybrid-pill {
+      padding: 22px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .hybrid-pill.x1 {
+      border-color: #C7E6E8;
+      background: var(--verified-soft);
+    }
+    .hybrid-pill h3 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    .hybrid-pill p {
+      font-size: 17px;
+      color: var(--muted);
+      line-height: 1.42;
+    }
+    .bench-card {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .bench-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 18px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transform-origin: left center;
+    }
+    .bar-fill.native { background: #C7C7CC; width: 33%; }
+    .bar-fill.x1 { background: var(--verified); width: 100%; }
+    .shield-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 19px;
+    }
+
+    /* ======================================================
+       SCENE 5: CFO + PARTNER PACKS (41.0s - 52.0s)
+       ====================================================== */
+    .s5-title {
+      font-size: 54px;
+      margin-top: 32px;
+      margin-bottom: 14px;
+    }
+    .s5-sub {
+      font-size: 24px;
+      color: var(--muted);
+      margin-bottom: 40px;
+    }
+    .s5-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+    }
+    .s5-card-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .s5-card-sub {
+      font-size: 19px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      line-height: 1.45;
+    }
+    .cfo-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .mini-kpi {
+      background: var(--surface-subtle);
+      border-radius: 10px;
+      padding: 20px 22px;
+    }
+    .mini-kpi .val {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--fg);
+      margin-bottom: 4px;
+    }
+    .mini-kpi .val.verified { color: var(--verified); }
+    .mini-kpi .lbl { font-size: 15px; color: var(--muted); }
+    .pack-file {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 24px;
+      border: 1px solid #D9C9D5;
+      background: var(--accent-soft);
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .pack-name {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .pack-meta {
+      font-size: 16px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .pack-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 19px;
+      color: var(--fg);
+    }
+    .pack-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .check-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--verified);
+      flex-shrink: 0;
+    }
+
+    /* ======================================================
+       SCENE 6: APPLE END CARD (52.0s - 60.0s)
+       ====================================================== */
+    #scene-6 {
+      align-items: center;
+      text-align: center;
+    }
+    .s6-logo {
+      width: 164px;
+      height: 164px;
+      border-radius: 36px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 40px;
+    }
+    .s6-logo img {
+      width: 124px;
+      height: 124px;
+      object-fit: contain;
+    }
+    .s6-brand {
+      font-size: 76px;
+      margin-bottom: 18px;
+    }
+    .s6-line {
+      font-size: 30px;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+    .s6-quiet {
+      font-family: var(--font-mono);
+      font-size: 19px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 10px 24px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Subtle bottom progress hairline */
+    .progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 4px;
+      width: 1920px;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1920" data-height="1080">
+
+    <!-- SCENE 1: OPENER (0.0s - 8.5s) -->
+    <section id="scene-1" class="clip scene" data-start="0" data-duration="8.5" data-track-index="0">
+      <div class="s1-logo-wrap">
+        <img src="assets/skillforge_logo.jpg" alt="SkillForge AI" />
+      </div>
+      <h1 class="s1-title">Agentes en Odoo 20 que aprenden de tu empresa.</h1>
+      <p class="s1-sub">Validan cada mejora antes de tocar producción.</p>
+      <div class="s1-tag">SkillForge AI · Nativo para Odoo 20</div>
+    </section>
+
+    <!-- SCENE 2: REAL MARGIN LEAK (8.5s - 18.5s) -->
+    <section id="scene-2" class="clip scene" data-start="8.5" data-duration="10" data-track-index="0">
+      <div class="rail">
+        <div class="rail-brand">
+          <img src="assets/skillforge_logo.jpg" alt="SkillForge AI" />
+          <span>SkillForge AI</span>
+        </div>
+        <div class="rail-metric">Auditoría real en solo lectura · 786 pedidos</div>
+      </div>
+
+      <div class="s2-grid">
+        <div>
+          <h2 class="s2-headline">El margen se escapa en decisiones diarias.</h2>
+          <p class="s2-desc">Un presupuesto puede ser técnicamente válido en Odoo y aun así vender por debajo del margen mínimo.</p>
+          <div class="card s2-doc">
+            <div class="odoo-doc-header">
+              <div class="odoo-doc-title">Pedido SO-042</div>
+              <div class="odoo-status">Descuento fuera de política</div>
+            </div>
+            <table class="odoo-table">
+              <thead>
+                <tr>
+                  <th>Línea</th>
+                  <th class="num">Importe</th>
+                  <th class="num">Descuento</th>
+                  <th class="num">Política</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Lote comercial estándar</td>
+                  <td class="num mono">1.000,00 €</td>
+                  <td class="num mono"><span class="cell-alert">22,0 %</span></td>
+                  <td class="num mono muted">Máx. 15,0 %</td>
+                </tr>
+                <tr>
+                  <td>Referencia catálogo B2B</td>
+                  <td class="num mono">2.450,00 €</td>
+                  <td class="num mono"><span class="cell-alert">19,5 %</span></td>
+                  <td class="num mono muted">Máx. 15,0 %</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="s2-stat-stack">
+          <div class="card s2-kpi-1">
+            <div class="big-figure mono danger">34.718 €</div>
+            <div class="figure-label">Exceso de descuento acumulado por encima del 15 % en datos reales de Odoo.</div>
+          </div>
+          <div class="card-subtle s2-kpi-2">
+            <div class="big-figure mono">1.083</div>
+            <div class="figure-label">Líneas de venta detectadas automáticamente en 188 milisegundos, sin enviar datos personales al modelo.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: LEARNING LOOP + GATE (18.5s - 29.5s) -->
+    <section id="scene-3" class="clip scene" data-start="18.5" data-duration="11" data-track-index="0">
+      <div class="rail">
+        <div class="rail-brand">
+          <img src="assets/skillforge_logo.jpg" alt="SkillForge AI" />
+          <span>SkillForge AI</span>
+        </div>
+        <div class="rail-metric verified">Puerta estadística activa · 0 regresiones</div>
+      </div>
+
+      <h2 class="s3-title">Cada corrección humana mejora el agente.</h2>
+      <p class="s3-sub">Nada se despliega sin superar una prueba aislada sobre operaciones reales.</p>
+
+      <div class="s3-flow">
+        <div class="card s3-c1">
+          <span class="step-badge">Día · Odoo 20</span>
+          <div class="step-title">Captura silenciosa</div>
+          <div class="step-body">Cuando un responsable corrige un presupuesto o factura, SkillForge registra el cambio exacto.</div>
+          <div class="diff-box">
+            <div class="diff-del">- discount: 22.0%</div>
+            <div class="diff-add">+ discount: 10.0%</div>
+            <div class="muted" style="margin-top:6px;">Registro SO-042 · Trazabilidad completa</div>
+          </div>
+        </div>
+
+        <div class="card s3-c2">
+          <span class="step-badge">Noche · Entorno aislado</span>
+          <div class="step-title">Propuesta y prueba</div>
+          <div class="step-body">Genera una versión v2 de la habilidad y la ejecuta contra el histórico real sin tocar producción.</div>
+          <div class="diff-box">
+            <div class="muted">v1 -> v2 (best_skill.md)</div>
+            <div class="diff-add">+ Verificar coste y margen >= 20%</div>
+            <div class="diff-add">+ Retener descuento > 15% para firma</div>
+          </div>
+        </div>
+
+        <div class="card s3-c3">
+          <span class="step-badge">Mañana · Aprobación</span>
+          <div class="step-title">Control estadístico</div>
+          <div class="step-body">El botón Aprobar permanece bloqueado hasta verificar cada garantía matemática.</div>
+          <div>
+            <div class="gate-row"><span>Casos reales</span><span class="gate-ok">55 / 55</span></div>
+            <div class="gate-row"><span>Wilson 95 % LB</span><span class="gate-ok">95,31 %</span></div>
+            <div class="gate-row"><span>Regresiones críticas</span><span class="gate-ok">0</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: SKILLCOMPILER HYBRID + BENCHMARK (29.5s - 41.0s) -->
+    <section id="scene-4" class="clip scene" data-start="29.5" data-duration="11.5" data-track-index="0">
+      <div class="rail">
+        <div class="rail-brand">
+          <img src="assets/skillforge_logo.jpg" alt="SkillForge AI" />
+          <span>SkillForge AI</span>
+        </div>
+        <div class="rail-metric verified">SkillCompiler Híbrido · X1: 0,02 ms · 0 € LLM</div>
+      </div>
+
+      <div class="s4-layout">
+        <div>
+          <h2 class="s4-title">Código donde hay certeza. IA donde hace falta criterio.</h2>
+          <p class="s4-lead">SkillCompiler compila las reglas validadas en programas deterministas y conserva el modelo de lenguaje solo para el razonamiento complejo.</p>
+          <div class="hybrid-split">
+            <div class="hybrid-pill x1">
+              <h3>Operaciones compiladas (X1)</h3>
+              <p>Cálculo de margen, facturas duplicadas y bloqueos contables en microsegundos y cero tokens.</p>
+            </div>
+            <div class="hybrid-pill">
+              <h3>Razonamiento selectivo</h3>
+              <p>Excepciones comerciales y casos inéditos escalan automáticamente al modelo configurado.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card bench-card s4-bench">
+          <div>
+            <div class="bench-row-head">
+              <span class="muted">Modelo LLM estándar (en vivo)</span>
+              <span class="mono muted">33 % acierto · 1.809 ms</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill native"></div></div>
+          </div>
+
+          <div>
+            <div class="bench-row-head">
+              <strong>SkillForge X1 + PDP determinista</strong>
+              <span class="mono" style="color: var(--verified); font-weight: 600;">100 % (55/55) · 0,02 ms · 0 €</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill x1"></div></div>
+          </div>
+
+          <div class="shield-strip">
+            <span>Bloqueos de borrado en asientos contabilizados</span>
+            <strong class="mono" style="color: var(--verified);">10 / 10 protegidos</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: CFO + PARTNER PACKS (41.0s - 52.0s) -->
+    <section id="scene-5" class="clip scene" data-start="41" data-duration="11" data-track-index="0">
+      <div class="rail">
+        <div class="rail-brand">
+          <img src="assets/skillforge_logo.jpg" alt="SkillForge AI" />
+          <span>SkillForge AI</span>
+        </div>
+        <div class="rail-metric">Control ejecutivo y despliegue multi-cliente</div>
+      </div>
+
+      <h2 class="s5-title">Diseñado para dirección y partners de Odoo.</h2>
+      <p class="s5-sub">Visibilidad financiera semanal y conocimiento reutilizable sin compartir datos de clientes.</p>
+
+      <div class="s5-grid">
+        <div class="card s5-left">
+          <div class="s5-card-title">Informe semanal para Dirección</div>
+          <div class="s5-card-sub">Resumen automático cada viernes con el retorno medido y aprobación en un clic desde la barra superior de Odoo.</div>
+          <div class="cfo-metrics">
+            <div class="mini-kpi">
+              <div class="val verified">0 €</div>
+              <div class="lbl">Coste LLM en tier X1</div>
+            </div>
+            <div class="mini-kpi">
+              <div class="val">1 clic</div>
+              <div class="lbl">Aprobar o revertir versión</div>
+            </div>
+            <div class="mini-kpi">
+              <div class="val">SHA-256</div>
+              <div class="lbl">Cadena de auditoría íntegra</div>
+            </div>
+            <div class="mini-kpi">
+              <div class="val verified">0</div>
+              <div class="lbl">Mutaciones sin permiso</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card s5-right">
+          <div class="s5-card-title">Partner Packs reutilizables</div>
+          <div class="s5-card-sub">Valida una habilidad en un cliente, expórtala anonimizada y despliégala en toda tu cartera en segundos.</div>
+          <div class="pack-file">
+            <div>
+              <div class="pack-name">retail-margin-guard.skillforge.json</div>
+              <div class="pack-meta">Firmado SHA-256 · 0 datos personales del cliente</div>
+            </div>
+          </div>
+          <ul class="pack-list">
+            <li><span class="check-dot"></span><span>Control de margen y descuento máximo</span></li>
+            <li><span class="check-dot"></span><span>Detección de facturas de proveedor duplicadas</span></li>
+            <li><span class="check-dot"></span><span>Protección contable de asientos publicados</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: APPLE END CARD (52.0s - 60.0s) -->
+    <section id="scene-6" class="clip scene" data-start="52" data-duration="8" data-track-index="0">
+      <div class="s6-logo">
+        <img src="assets/skillforge_logo.jpg" alt="SkillForge AI" />
+      </div>
+      <h1 class="s6-brand">SkillForge AI</h1>
+      <p class="s6-line">Inteligencia operativa para Odoo 20 Community y Enterprise.</p>
+      <div class="s6-quiet">Piloto verificable en 14 días · Sin modificar producción</div>
+    </section>
+
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Subtle global progress bar
+    tl.to("#progress-bar", { scaleX: 1, duration: 60, ease: "none" }, 0);
+
+    // HyperFrames manages .clip visibility automatically via data-start / data-duration.
+    // SCENE 1 (0.0s - 8.5s)
+    tl.fromTo(".s1-logo-wrap", { opacity: 0, scale: 0.92, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.75, ease: "power3.out" }, 0.15);
+    tl.fromTo(".s1-title", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" }, 0.45);
+    tl.fromTo(".s1-sub", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 0.85);
+    tl.fromTo(".s1-tag", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 1.25);
+
+    // SCENE 2 (8.5s - 18.5s)
+    tl.fromTo("#scene-2 .rail", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 8.55);
+    tl.fromTo(".s2-headline, .s2-desc", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.12, ease: "power3.out" }, 8.7);
+    tl.fromTo(".s2-doc", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 9.2);
+    tl.fromTo(".s2-kpi-1", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.65, ease: "power3.out" }, 9.7);
+    tl.fromTo(".s2-kpi-2", { opacity: 0, x: 28 }, { opacity: 1, x: 0, duration: 0.65, ease: "power3.out" }, 10.2);
+
+    // SCENE 3 (18.5s - 29.5s)
+    tl.fromTo("#scene-3 .rail", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 18.55);
+    tl.fromTo(".s3-title, .s3-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.1, ease: "power3.out" }, 18.7);
+    tl.fromTo(".s3-c1", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 19.3);
+    tl.fromTo(".s3-c2", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 20.1);
+    tl.fromTo(".s3-c3", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 20.9);
+
+    // SCENE 4 (29.5s - 41.0s)
+    tl.fromTo("#scene-4 .rail", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 29.55);
+    tl.fromTo(".s4-title, .s4-lead", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.12, ease: "power3.out" }, 29.7);
+    tl.fromTo(".hybrid-pill", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.18, ease: "power3.out" }, 30.3);
+    tl.fromTo(".s4-bench", { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.65, ease: "power3.out" }, 30.6);
+    tl.fromTo(".bar-fill.native", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.out" }, 31.1);
+    tl.fromTo(".bar-fill.x1", { scaleX: 0 }, { scaleX: 1, duration: 0.95, ease: "power3.out" }, 31.6);
+
+    // SCENE 5 (41.0s - 52.0s)
+    tl.fromTo("#scene-5 .rail", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 41.05);
+    tl.fromTo(".s5-title, .s5-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.1, ease: "power3.out" }, 41.2);
+    tl.fromTo(".s5-left", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 41.7);
+    tl.fromTo(".s5-right", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 42.3);
+
+    // SCENE 6 (52.0s - 60.0s)
+    tl.fromTo(".s6-logo", { opacity: 0, scale: 0.94, y: 16 }, { opacity: 1, scale: 1, y: 0, duration: 0.75, ease: "power3.out" }, 52.2);
+    tl.fromTo(".s6-brand", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }, 52.55);
+    tl.fromTo(".s6-line", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 52.9);
+    tl.fromTo(".s6-quiet", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 53.3);
+
+    // Register for HyperFrames deterministic frame stepping
+    window.__timelines = window.__timelines || {};
+    window.__timelines["main"] = tl;
+
+    // Optional ?t=seconds query param for instant browser inspection
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("t")) {
+      const sec = parseFloat(params.get("t")) || 0;
+      tl.time(sec);
+    }
+  </script>
+</body>
+</html>

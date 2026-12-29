@@ -1,0 +1,12 @@
+{
+  "name": "odoo-ai-skillforge-promo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Apple-style HyperFrames motion graphics launch trailer for SkillForge AI (Odoo 20)",
+  "scripts": {
+    "preview": "hyperframes preview",
+    "check": "hyperframes check",
+    "snapshot": "hyperframes snapshot",
+    "render": "hyperframes render -o dist/skillforge_odoo20_trailer.mp4"
+  }
+}

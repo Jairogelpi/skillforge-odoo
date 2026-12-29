@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ==================== SKILLS ==================== -->
+    <record id="view_skillforge_skill_list" model="ir.ui.view">
+        <field name="name">ai.skillforge.skill.list</field>
+        <field name="model">ai.skillforge.skill</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'active'" decoration-muted="state == 'archived'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="version"/>
+                <field name="state" widget="badge"/>
+                <field name="risk_class" widget="badge"/>
+                <field name="execution_tier" widget="badge"/>
+                <field name="wilson_lower_bound"/>
+                <field name="avg_tokens"/>
+                <field name="content_sha256" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_skillforge_skill_form" model="ir.ui.view">
+        <field name="name">ai.skillforge.skill.form</field>
+        <field name="model">ai.skillforge.skill</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" string="Activate Version" type="object"
+                            class="btn-primary" invisible="state == 'active'"/>
+                    <button name="action_rollback" string="1-Click Rollback" type="object"
+                            class="btn-warning" invisible="state != 'active' or not parent_version_id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_traces" type="object" class="oe_stat_button" icon="fa-history">
+                            <field name="trace_count" widget="statinfo" string="Traces"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g. Commercial FEE Quote Guard"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="version"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="parent_version_id"/>
+                        </group>
+                        <group>
+                            <field name="risk_class"/>
+                            <field name="execution_tier"/>
+                            <field name="wilson_lower_bound"/>
+                            <field name="avg_tokens"/>
+                            <field name="content_sha256"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="best_skill.md">
+                            <field name="skill_markdown" widget="text"/>
+                        </page>
+                        <page string="Protected Slow-Update Block">
+                            <field name="slow_update_block" widget="text"/>
+                        </page>
+                        <page string="ERP Agent OS Contract (JSON)">
+                            <field name="contract_json" widget="text"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==================== TRACES ==================== -->
+    <record id="view_skillforge_trace_list" model="ir.ui.view">
+        <field name="name">ai.skillforge.trace.list</field>
+        <field name="model">ai.skillforge.trace</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="human_corrected" decoration-danger="not postcondition_passed">
+                <field name="create_date"/>
+                <field name="skill_id"/>
+                <field name="user_id"/>
+                <field name="target_model"/>
+                <field name="target_res_id"/>
+                <field name="policy_decision" widget="badge"/>
+                <field name="postcondition_passed"/>
+                <field name="human_corrected"/>
+                <field name="tokens_used"/>
+                <field name="tool_calls_count"/>
+                <field name="deterministic_score"/>
+                <field name="harvested_for_sleep" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_skillforge_trace_form" model="ir.ui.view">
+        <field name="name">ai.skillforge.trace.form</field>
+        <field name="model">ai.skillforge.trace</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_harvest_human_corrections" string="Scan Human Corrections"
+                            type="object" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="skill_id"/>
+                            <field name="user_id"/>
+                            <field name="target_model"/>
+                            <field name="target_res_id"/>
+                        </group>
+                        <group>
+                            <field name="policy_decision"/>
+                            <field name="postcondition_passed"/>
+                            <field name="tokens_used"/>
+                            <field name="tool_calls_count"/>
+                            <field name="deterministic_score"/>
+                            <field name="harvested_for_sleep"/>
+                        </group>
+                    </group>
+                    <group string="Human Override Capture (mail.tracking.value)" invisible="not human_corrected">
+                        <field name="human_corrected"/>
+                        <field name="human_corrected_by_id"/>
+                        <field name="human_corrected_date"/>
+                        <field name="human_diff_json"/>
+                    </group>
+                    <notebook>
+                        <page string="User Request">
+                            <field name="request_text"/>
+                        </page>
+                        <page string="Execution Trajectory (JSON)">
+                            <field name="trajectory_json"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==================== PROPOSALS ==================== -->
+    <record id="view_skillforge_proposal_list" model="ir.ui.view">
+        <field name="name">ai.skillforge.proposal.list</field>
+        <field name="model">ai.skillforge.proposal</field>
+        <field name="arch" type="xml">
+            <list decoration-success="gate_passed and state == 'pending'"
+                  decoration-danger="not gate_passed or critical_regressions > 0 or unauthorized_mutations > 0">
+                <field name="name"/>
+                <field name="base_skill_id"/>
+                <field name="state" widget="badge"/>
+                <field name="baseline_score"/>
+                <field name="candidate_score"/>
+                <field name="score_delta"/>
+                <field name="wilson_lower_bound"/>
+                <field name="critical_regressions"/>
+                <field name="unauthorized_mutations"/>
+                <field name="token_delta_pct"/>
+                <field name="gate_passed"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_skillforge_proposal_form" model="ir.ui.view">
+        <field name="name">ai.skillforge.proposal.form</field>
+        <field name="model">ai.skillforge.proposal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve_and_deploy" string="Approve &amp; Deploy" type="object"
+                            class="btn-primary"
+                            invisible="state != 'pending' or not gate_passed or critical_regressions > 0 or unauthorized_mutations > 0"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state != 'pending'"/>
+                    <button name="action_rollback_deployed" string="Rollback Deployed Version" type="object"
+                            class="btn-warning" invisible="state != 'approved' or not deployed_skill_id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="gate_passed and critical_regressions == 0 and unauthorized_mutations == 0">
+                        <strong>Validation Gate Blocked Deployment:</strong>
+                        <field name="gate_reason" readonly="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="base_skill_id"/>
+                            <field name="proposed_execution_tier"/>
+                            <field name="deployed_skill_id"/>
+                        </group>
+                        <group>
+                            <field name="gate_passed"/>
+                            <field name="baseline_score"/>
+                            <field name="candidate_score"/>
+                            <field name="score_delta"/>
+                            <field name="wilson_lower_bound"/>
+                            <field name="critical_regressions"/>
+                            <field name="unauthorized_mutations"/>
+                            <field name="mcnemar_improved"/>
+                            <field name="mcnemar_regressed"/>
+                            <field name="token_delta_pct"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Proposed best_skill.md">
+                            <field name="proposed_markdown"/>
+                        </page>
+                        <page string="Proposed Slow-Update Block">
+                            <field name="proposed_slow_update"/>
+                        </page>
+                        <page string="Bounded Edits Summary">
+                            <field name="edit_diff_summary"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==================== ACTIONS & MENUS ==================== -->
+    <record id="action_skillforge_dashboard" model="ir.actions.client">
+        <field name="name">Morning Supervisor Dashboard</field>
+        <field name="tag">odoo_ai_skillforge.dashboard</field>
+    </record>
+
+    <record id="action_skillforge_skills" model="ir.actions.act_window">
+        <field name="name">Versioned Skills</field>
+        <field name="res_model">ai.skillforge.skill</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_skillforge_traces" model="ir.actions.act_window">
+        <field name="name">Execution Traces</field>
+        <field name="res_model">ai.skillforge.trace</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_skillforge_proposals" model="ir.actions.act_window">
+        <field name="name">Nightly Proposals</field>
+        <field name="res_model">ai.skillforge.proposal</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_skillforge_root" name="SkillForge AI" sequence="85"/>
+    <menuitem id="menu_skillforge_dashboard" name="Morning Review" parent="menu_skillforge_root"
+              action="action_skillforge_dashboard" sequence="5"/>
+    <menuitem id="menu_skillforge_proposals" name="Nightly Proposals" parent="menu_skillforge_root"
+              action="action_skillforge_proposals" sequence="10"/>
+    <menuitem id="menu_skillforge_skills" name="Versioned Skills" parent="menu_skillforge_root"
+              action="action_skillforge_skills" sequence="20"/>
+    <menuitem id="menu_skillforge_traces" name="Execution Traces" parent="menu_skillforge_root"
+              action="action_skillforge_traces" sequence="30"/>
+
+    <!-- ==================== APPROVAL QUEUE & AUDIT LEDGER (PIEZA 2) ==================== -->
+    <record id="view_skillforge_approval_list" model="ir.ui.view">
+        <field name="name">ai.skillforge.approval.list</field>
+        <field name="model">ai.skillforge.approval</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'pending'" decoration-success="state == 'executed'">
+                <field name="create_date"/>
+                <field name="name"/>
+                <field name="verdict" widget="badge"/>
+                <field name="operation"/>
+                <field name="target_model"/>
+                <field name="risk_score"/>
+                <field name="catts_entropy"/>
+                <field name="catts_margin"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_skillforge_approval_form" model="ir.ui.view">
+        <field name="name">ai.skillforge.approval.form</field>
+        <field name="model">ai.skillforge.approval</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" string="Approve Operation" type="object"
+                            class="btn-primary" invisible="state != 'pending'"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state != 'pending'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="skill_id"/>
+                            <field name="verdict"/>
+                            <field name="operation"/>
+                            <field name="target_model"/>
+                            <field name="idempotency_key"/>
+                        </group>
+                        <group>
+                            <field name="risk_score"/>
+                            <field name="catts_entropy"/>
+                            <field name="catts_margin"/>
+                            <field name="requested_by_id"/>
+                            <field name="approved_by_id"/>
+                        </group>
+                    </group>
+                    <group string="PDP Blocking / Escalation Reasons">
+                        <field name="reasons_text" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Staged Arguments (JSON)">
+                            <field name="arguments_json"/>
+                        </page>
+                        <page string="Original Request">
+                            <field name="request_text"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_skillforge_audit_list" model="ir.ui.view">
+        <field name="name">ai.skillforge.audit.list</field>
+        <field name="model">ai.skillforge.audit</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="verdict == 'DENY'">
+                <field name="create_date"/>
+                <field name="skill_id"/>
+                <field name="operation"/>
+                <field name="target_model"/>
+                <field name="verdict" widget="badge"/>
+                <field name="risk_score"/>
+                <field name="catts_entropy"/>
+                <field name="postcondition_passed"/>
+                <field name="entry_hash"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_skillforge_approvals" model="ir.actions.act_window">
+        <field name="name">Approval Queue</field>
+        <field name="res_model">ai.skillforge.approval</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_skillforge_audit" model="ir.actions.act_window">
+        <field name="name">Hash-Chained Audit Ledger</field>
+        <field name="res_model">ai.skillforge.audit</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_skillforge_approvals" name="Approval Queue" parent="menu_skillforge_root"
+              action="action_skillforge_approvals" sequence="15"/>
+    <menuitem id="menu_skillforge_audit" name="Audit Ledger (SHA-256)" parent="menu_skillforge_root"
+              action="action_skillforge_audit" sequence="40"/>
+</odoo>
