@@ -21,11 +21,11 @@ Branch `feat/redesign`. Delivery: work-unit commits, pull request on request. Te
 
 ## Tasks
 
-- [ ] T1 (S6, S7, S8, S11, S13) Rules, guard and operations. Inline.
-- [ ] T2 (S9, S10) Corrections, suggestions and guides. Inline.
-- [ ] T3 (S4, S5, S8) Tools, assistant with own key, sign-in connector. Inline.
-- [ ] T4 (S2) Screens, starters, settings, translations, icon. Inline.
-- [ ] T5 (S1, S4, S6) Enterprise bridges: AI of Odoo and its MCP server. Inline.
+- [x] T1 (S6, S7, S8, S11, S13) Rules, guard and operations. Inline. 7160322, d350745 (managers who are not administrators; nothing to confirm when nothing changes).
+- [x] T2 (S9, S10) Corrections, suggestions and guides. Inline. 7160322.
+- [x] T3 (S4, S5, S8) Tools, assistant with own key, sign-in connector. Inline. 7160322.
+- [x] T4 (S2) Screens, starters, settings, translations, icon. Inline. 7160322, 3a4174a, f35e232, f1ac397, 77c77e7 (store page and README).
+- [x] T5 (S1, S4, S6) Enterprise bridges: AI of Odoo and its MCP server. Inline. 57c70ed, 889991c.
 - [ ] T6 (S3, S12) Clean the old engine and documents, full suites on both editions, real AI. Inline.
 
 ## Log
@@ -35,3 +35,6 @@ Branch `feat/redesign`. Delivery: work-unit commits, pull request on request. Te
 - L3 Audit of the first version, on Odoo 20: a 40 % discount in `sale.order.line` was allowed (it looked for `discount_pct`); approving a delete said "executed, verified" and deleted nothing; an employee could forge a request that ran with the permissions of the administrator; the search of rules crossed companies; the nightly learning was six hand-written cases that approved themselves; savings in euros were invented; icons of the screens did not exist in Odoo 20.
 - L4 Decision: the guard lives in the ORM (`base`), not in the names that the AI sends. Everything the AI asks for is rehearsed first in a savepoint, so the person sees the real effect and every rule that applies.
 - L5 The connector, the provider client and the assistant come from Company Brain, by the same author.
+- L6 (2026-12-29) Full suites: Community 90 of 90, Enterprise 109 of 109, with three tours in a real browser each. Four more bugs came out of using the screens as each role: a manager without administrator rights could not turn on rules; the button that checks the history failed; the history was not ordered by date; the assistant asked for a yes to a change that changed nothing.
+- L7 (2026-12-29) Real sign-in with the subscriptions of the user, from Claude Code 2.1.291 and Codex 0.151.0, against Community (our connector) and Enterprise (Claude Code through the one of Odoo, Codex through ours). The four of them proposed a real change that waited for a yes, and the 15 % rule stopped the discount. An employee without access to sales, and later without access to the quotation of somebody else, got nothing through the AI either.
+- L8 (2026-12-29, the user): "cuando temriens haz un video estilo apple odoo limpio como los anteriores que hemos hecho, enseñamdo el problema la solucion todo lo que tiene el rpoducto como dusrlo y beneficios [...] di tmabien como configurarlo de la mejor forma, como conectar las diferente sia y evrisones apra enterprise y cominity y como isntalarlo, necesito todo pruebas relaes de la ia en la demo". The film lives in the video studio, outside this repository.
