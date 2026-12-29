@@ -31,3 +31,8 @@ class TestScreens(SkillforgeCase, HttpCase):
         operation = self.env["skillforge.operation"].search([("user_id", "=", self.marta.id)])
         self.assertEqual(operation.state, "undone")
         self.assertEqual(self.shop.color, 1)
+
+    def test_look_at_the_history(self):
+        self.env["skillforge.operation"].with_user(self.marta).set_mode("auto")
+        self.update(self.marta, color=3)
+        self.start_tour("/odoo/skillforge-history", "skillforge_history", login="sf_marta")

@@ -21,3 +21,13 @@ registry.category("web_tour.tours").add("skillforge_assistant", {
         { content: "It is as it was", trigger: ".o_sf_operation .o_sf_state:contains(Undone)" },
     ],
 });
+
+registry.category("web_tour.tours").add("skillforge_history", {
+    steps: () => [
+        { content: "What the AI did is there", trigger: ".o_data_row:contains(Taller Norte)" },
+        { content: "Check it", trigger: "button[name=action_check_history]", run: "click" },
+        { content: "Nobody touched it", trigger: ".o_notification:contains(All right)" },
+        { content: "Open it", trigger: ".o_data_row:contains(Taller Norte) td[name=name]", run: "click" },
+        { content: "See the steps", trigger: ".o_sf_operation .o_sf_steps:contains(Marta Gil)" },
+    ],
+});

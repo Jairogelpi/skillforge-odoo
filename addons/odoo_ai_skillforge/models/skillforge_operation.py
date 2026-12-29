@@ -843,7 +843,6 @@ class SkillforgeOperation(models.Model):
             "example": manager and bool(self.sudo().search_count([("example", "=", True)], limit=1)),
         }
 
-    @api.model
     def action_check_history(self):
         return self.env["skillforge.event"].action_check()
 
