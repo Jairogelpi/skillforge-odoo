@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="skillforge.RulesButtons" t-inherit="web.KanbanView.Buttons" t-inherit-mode="primary">
+        <xpath expr="." position="inside">
+            <button type="button" class="btn btn-secondary" t-on-click="() => this.openStarters()">Ready-made rules</button>
+        </xpath>
+    </t>
+
+    <t t-name="skillforge.Starters">
+        <div class="o_sf_screen">
+        <Layout className="'o_sf_content'" display="this.display">
+            <t t-set-slot="control-panel-buttons">
+                <button class="btn btn-primary" t-att-disabled="!this.count or this.state.busy" t-on-click="this.save" t-out="this.button"/>
+                <button class="btn btn-secondary" t-on-click="this.writeOne">Write your own</button>
+            </t>
+            <div class="o_sf_page">
+                <h1>What needs an OK before the AI does it?</h1>
+                <p class="o_sf_lead">Tick what matters to you. You can change who gives the OK, or apply a rule to people too, whenever you want.</p>
+                <section t-foreach="this.state.areas" t-as="area" t-key="area.name" class="o_sf_area">
+                    <h2 t-out="area.name"/>
+                    <div t-foreach="area.starters" t-as="starter" t-key="starter.key" t-attf-class="o_sf_starter {{starter.used ? 'o_sf_used' : ''}}">
+                        <input type="checkbox" class="form-check-input" t-attf-id="o_sf_{{starter.key}}" t-att-disabled="starter.used" t-att-checked="starter.used or this.state.chosen[starter.key]" t-on-change="(ev) => this.state.chosen[starter.key] = ev.target.checked"/>
+                        <img t-att-src="starter.icon" class="o_sf_app" alt=""/>
+                        <div>
+                            <label t-attf-for="o_sf_{{starter.key}}">
+                                <t t-if="starter.amount and !starter.used"><t t-out="this.parts(starter).before"/><input type="number" min="0" class="form-control form-control-sm o_sf_amount" aria-label="Amount" t-att-value="this.state.amounts[starter.key]" t-on-click.prevent="() => {}" t-on-input="(ev) => { this.state.amounts[starter.key] = ev.target.value; this.state.chosen[starter.key] = true; }"/> <t t-out="starter.unit"/><t t-out="this.parts(starter).after"/></t>
+                                <t t-else="" t-out="starter.name"/>
+                            </label>
+                            <p><t t-out="starter.why"/> <em t-if="starter.blocks">It is not allowed, instead of asking.</em></p>
+                        </div>
+                        <span t-if="starter.used" class="text-muted">Added</span>
+                    </div>
+                </section>
+            </div>
+        </Layout>
+        </div>
+    </t>
+</templates>

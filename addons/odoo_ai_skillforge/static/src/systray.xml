@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="skillforge.Waiting">
+        <button t-if="this.state.count" type="button" class="o_nav_entry o_sf_waiting" title="The AI waits for your OK" t-on-click="this.open">
+            <img src="/odoo_ai_skillforge/static/description/icon.png" alt="The AI waits for your OK"/>
+            <span class="badge rounded-pill" t-out="this.state.count"/>
+        </button>
+    </t>
+</templates>

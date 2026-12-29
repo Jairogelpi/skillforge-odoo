@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="skillforge.Home">
+        <div class="o_sf_screen">
+        <Layout className="'o_sf_content'" display="this.display">
+            <t t-set-slot="control-panel-buttons">
+                <button t-if="this.state.data.assistant" class="btn btn-primary" t-on-click="() => this.go('assistant_action')">Talk to the AI</button>
+                <button t-if="this.state.data.manager and !this.isNew" class="btn btn-secondary" t-on-click="() => this.go('starters_action')">Add rules</button>
+            </t>
+
+            <div t-if="this.isNew" class="o_sf_new">
+                <div class="o_sf_hero">
+                    <div>
+                        <h1>Let the AI work in Odoo. You decide what goes through.</h1>
+                        <p class="o_sf_lead">Claude, ChatGPT or any other AI can create and change your documents. You see what it is going to do, your rules stop what they have to stop, and you can undo it.</p>
+                        <button t-if="this.state.data.manager" type="button" class="btn btn-secondary" t-on-click="this.toggleExample">See it with an invented shop</button>
+                    </div>
+                    <figure>
+                        <div inert=""><OperationCard operation="this.sample"/></div>
+                        <figcaption>This is how you see each change, before it happens</figcaption>
+                    </figure>
+                </div>
+                <div>
+                    <ol>
+                        <li t-if="this.state.data.manager">
+                            <div><h2>Choose what needs an OK</h2><p>A big discount, a new bank account, deleting a customer. There are ready-made rules for the apps that you use.</p></div>
+                            <button class="btn btn-primary" t-on-click="() => this.go('starters_action')">Choose rules</button>
+                        </li>
+                        <li t-att-class="{ o_sf_ready: this.isConnected }">
+                            <div><h2>Connect your AI</h2><p t-if="this.isConnected">There is one ready to work.</p><p t-else="">Sign in from the Claude or ChatGPT that you already use, or write the key of any provider.</p></div>
+                            <button class="btn btn-secondary" t-on-click="() => this.go('connect_action')">Connect</button>
+                        </li>
+                        <li>
+                            <div><h2>Ask it for something</h2><p>"Give the customer of order S00042 a 10 % discount". You see it here before it happens.</p></div>
+                            <button t-if="this.state.data.assistant" class="btn btn-secondary" t-on-click="() => this.go('assistant_action')">Talk to it</button>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <div t-else="" class="o_sf_home">
+                <main>
+                    <p t-if="this.state.data.example" class="o_sf_example">You are looking at an invented shop. <button type="button" class="btn btn-link p-0" t-on-click="this.toggleExample">Take it away</button></p>
+                    <form t-if="this.state.data.assistant" class="o_sf_ask" t-on-submit.prevent="this.ask">
+                        <label for="o_sf_ask" class="visually-hidden">Ask the AI for something</label>
+                        <input id="o_sf_ask" type="text" class="form-control form-control-lg" autocomplete="off" placeholder="Ask the AI for something" t-model.proxy="this.state.question"/>
+                        <button type="submit" class="btn btn-primary btn-lg" t-att-disabled="!this.state.question.trim()">Ask</button>
+                    </form>
+                    <section>
+                        <header>
+                            <h1 t-out="this.title"/>
+                            <button t-if="this.plain.length > 1" class="btn btn-secondary" t-att-disabled="this.state.busy" t-on-click="this.acceptPlain">Do the <t t-out="this.plain.length"/> that meet no rule</button>
+                        </header>
+                        <p t-if="!this.state.data.waiting.length" class="text-muted">When an AI wants to change something, or a colleague needs your OK, you see it here.</p>
+                        <OperationCard t-foreach="this.state.data.waiting" t-as="operation" t-key="operation.id" operation="operation" busy="this.state.busy" onChanged="() => this.load()"/>
+                    </section>
+                    <section t-if="this.state.data.asked.length">
+                        <h2>You are waiting for others</h2>
+                        <OperationCard t-foreach="this.state.data.asked" t-as="operation" t-key="operation.id" operation="operation" onChanged="() => this.load()"/>
+                    </section>
+                    <section t-if="this.state.data.recent.length">
+                        <header>
+                            <h2>Lately</h2>
+                            <button class="btn btn-link px-0" t-on-click="() => this.go('operation_action')">See all the history</button>
+                        </header>
+                        <div class="o_sf_rows"><OperationLine t-foreach="this.state.data.recent" t-as="operation" t-key="operation.id" operation="operation"/></div>
+                    </section>
+                </main>
+                <aside>
+                    <section><Mode mode="this.state.data.mode" onChange="(mode) => this.state.data.mode = mode"/></section>
+                    <section>
+                        <h2>The last 7 days</h2>
+                        <button t-foreach="this.week" t-as="line" t-key="line.key" type="button" class="o_sf_line" t-on-click="() => this.openHistory(line.key)"><b t-out="line.count"/> <span t-out="line.label"/></button>
+                    </section>
+                    <section t-if="this.state.data.manager">
+                        <h2>What the AI has to follow</h2>
+                        <button type="button" class="o_sf_line" t-on-click="() => this.go('rule_action')"><b t-out="this.state.data.rules"/> <span>rules turned on</span></button>
+                        <button type="button" class="o_sf_line" t-on-click="() => this.go('guide_action')"><b t-out="this.state.data.guides"/> <span>guides written</span></button>
+                        <button t-if="this.state.data.suggestions" type="button" class="o_sf_line o_sf_new_line" t-on-click="() => this.go('learning_action')"><b t-out="this.state.data.suggestions"/> <span>things to learn from corrections</span></button>
+                    </section>
+                    <section>
+                        <h2>Your AI</h2>
+                        <p t-if="this.state.data.connected" class="mb-1">Connected: <t t-out="this.state.data.connected"/></p>
+                        <p t-elif="!this.isConnected" class="text-muted mb-1">None is connected yet.</p>
+                        <button type="button" class="btn btn-link px-0" t-on-click="() => this.go('connect_action')">Connect Claude or ChatGPT</button>
+                    </section>
+                </aside>
+            </div>
+        </Layout>
+        </div>
+    </t>
+</templates>

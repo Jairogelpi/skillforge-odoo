@@ -7,7 +7,7 @@
             <form>
                 <sheet>
                     <div name="button_box" class="oe_button_box">
-                        <button name="action_see_operations" type="object" class="oe_stat_button" icon="oi-history" invisible="not id">
+                        <button name="action_see_operations" type="object" class="oe_stat_button" icon="history" invisible="not id">
                             <field name="operation_count" string="Times met" widget="statinfo"/>
                         </button>
                     </div>

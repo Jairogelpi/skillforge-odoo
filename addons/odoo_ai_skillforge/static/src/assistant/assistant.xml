@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="skillforge.Assistant">
+        <div class="o_sf_screen">
+        <Layout className="'o_sf_content o_sf_full'" display="this.display">
+            <t t-set-slot="control-panel-buttons">
+                <button t-if="this.state.chat" class="btn btn-primary" t-att-disabled="this.state.busy" t-on-click="this.start">New conversation</button>
+            </t>
+            <div t-if="!this.state.data.available" class="o_sf_page">
+                <t t-if="this.state.data.native">
+                    <h1>Ask the AI of Odoo</h1>
+                    <p class="o_sf_lead">It already follows your rules and your guides. Open it from any screen and ask it for what you need: you will see here what it does.</p>
+                </t>
+                <t t-else="">
+                    <h1>There is no AI to talk to here yet</h1>
+                    <p class="o_sf_lead">Sign in from the Claude or ChatGPT that you already use, and talk to it there. Or write the key of any provider in the settings, and talk to it here.</p>
+                </t>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" t-on-click="() => this.go('connect_action')">Connect Claude or ChatGPT</button>
+                    <button t-if="this.state.data.admin" class="btn btn-secondary" t-on-click="() => this.go('res_config_settings_action')">Write a key</button>
+                </div>
+                <p t-if="!this.state.data.admin and !this.state.data.native" class="text-muted mt-3">The key is written by an administrator of Odoo.</p>
+            </div>
+            <div t-else="" class="o_sf_talk">
+                <main>
+                    <p t-if="this.trying" class="o_sf_example">You are trying the guide "<t t-out="this.trying"/>". You see what the AI would do, and nothing changes.</p>
+                    <div class="o_sf_said" aria-live="polite">
+                        <section t-if="!this.state.chat and !this.state.sent" class="o_sf_start">
+                            <h1>What do you need?</h1>
+                            <ul t-if="!this.trying">
+                                <li t-foreach="this.state.data.examples" t-as="example" t-key="example">
+                                    <button type="button" t-on-click="() => { this.state.text = example; this.input()?.focus(); }" t-out="example"/>
+                                </li>
+                            </ul>
+                            <p t-else="" class="text-muted">Ask for something in which the guide should be used.</p>
+                        </section>
+                        <t t-if="this.state.chat">
+                            <t t-foreach="this.state.chat.entries" t-as="entry" t-key="entry_index">
+                                <p t-if="entry.kind == 'me'" class="o_sf_me" t-out="entry.text"/>
+                                <div t-elif="entry.kind == 'say'" class="o_sf_ai" t-out="entry.html"/>
+                                <p t-elif="entry.kind == 'look' or entry.kind == 'did'" class="o_sf_look"><i class="oi" t-att-data-icon="entry.kind == 'look' ? 'search' : 'check'" aria-hidden="true"/> <t t-out="entry.text"/></p>
+                                <p t-elif="entry.kind == 'failed'" class="o_sf_problem" t-out="entry.text"/>
+                                <article t-elif="entry.kind == 'tried'" class="o_sf_operation">
+                                    <header><div class="o_sf_title"><h3>It would do this</h3></div></header>
+                                    <RulesMet t-if="entry.rules.length" rules="entry.rules"/>
+                                    <Effects effects="entry.effects"/>
+                                </article>
+                                <OperationCard t-elif="entry.kind == 'operation'" operation="entry.operation" busy="this.state.busy"
+                                    onDecide="(operation, yes) => this.decide([operation.id], yes)"
+                                    onChanged="() => this.reload()"/>
+                            </t>
+                        </t>
+                        <p t-if="this.state.sent" class="o_sf_me" t-out="this.state.sent"/>
+                        <p t-if="this.state.busy" class="o_sf_look">Working on it…</p>
+                        <button t-if="this.canRetry" type="button" class="btn btn-secondary" t-on-click="this.retry">Try again</button>
+                        <div t-if="this.waiting.length > 1" class="o_sf_all">
+                            <button type="button" class="btn btn-primary" t-att-disabled="this.state.busy" t-on-click="() => this.decide(this.waiting, true)">Yes to all <t t-out="this.waiting.length"/></button>
+                            <button type="button" class="btn btn-secondary" t-att-disabled="this.state.busy" t-on-click="() => this.decide(this.waiting, false)">No to all</button>
+                        </div>
+                        <div t-ref="this.end"/>
+                    </div>
+                    <form t-on-submit.prevent="this.send">
+                        <label for="o_sf_say" class="visually-hidden">Message</label>
+                        <textarea id="o_sf_say" t-ref="this.input" class="form-control" rows="2" placeholder="Ask for something" t-model.proxy="this.state.text" t-on-keydown="this.onKeydown"/>
+                        <button t-if="this.state.busy" type="button" class="btn btn-secondary" t-on-click="this.stop">Stop</button>
+                        <button t-else="" type="submit" class="btn btn-primary" t-att-disabled="!this.state.text.trim()">Send</button>
+                    </form>
+                </main>
+                <aside>
+                    <section><Mode mode="this.state.data.mode" onChange="(mode) => this.state.data.mode = mode"/></section>
+                    <section t-if="this.state.data.chats.length">
+                        <h2>Conversations</h2>
+                        <button t-foreach="this.state.data.chats" t-as="chat" t-key="chat.id" type="button" t-attf-class="o_sf_line {{this.state.chat and this.state.chat.id == chat.id ? 'o_sf_current' : ''}}" t-att-disabled="this.state.busy" t-on-click="() => this.load(chat.id)">
+                            <span t-out="chat.name"/>
+                        </button>
+                        <button t-if="this.state.chat" type="button" class="btn btn-link btn-sm text-danger px-0 mt-2" t-att-disabled="this.state.busy" t-on-click="this.forget">Delete this conversation</button>
+                    </section>
+                </aside>
+            </div>
+        </Layout>
+        </div>
+    </t>
+</templates>

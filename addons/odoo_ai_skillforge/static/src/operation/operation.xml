@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="skillforge.Effects">
+        <div class="o_sf_effects">
+            <section t-foreach="this.shown" t-as="effect" t-key="effect_index" t-attf-class="o_sf_effect o_sf_{{effect.kind}}">
+                <p t-if="!this.props.titled" class="o_sf_what">
+                    <span class="o_sf_verb" t-out="this.verb(effect.kind)"/>
+                    <span class="text-muted" t-out="effect.model"/>
+                    <b t-out="effect.name"/>
+                </p>
+                <table t-if="effect.fields.length">
+                    <tbody>
+                        <tr t-foreach="effect.fields" t-as="field" t-key="field_index">
+                            <th scope="row" t-out="field.label"/>
+                            <td>
+                                <div>
+                                    <t t-if="effect.kind != 'add'">
+                                        <span class="o_sf_was"><t t-if="field.from" t-out="field.from"/><i t-else="">empty</i></span>
+                                        <i class="oi o_sf_arrow" data-icon="arrow_forward" role="img" aria-label="changes to"/>
+                                    </t>
+                                    <span class="o_sf_to"><t t-if="field.to" t-out="field.to"/><i t-else="">empty</i></span>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+            <button t-if="this.hidden" type="button" class="btn btn-link btn-sm px-0" t-on-click="() => this.state.all = true">Show <t t-out="this.hidden"/> more</button>
+        </div>
+    </t>
+
+    <t t-name="skillforge.RulesMet">
+        <ul t-attf-class="o_sf_met {{this.props.passed ? 'o_sf_passed' : ''}}">
+            <li t-foreach="this.props.rules" t-as="rule" t-key="rule_index" t-attf-class="o_sf_met_{{rule.outcome}}">
+                <i class="oi" t-att-data-icon="this.props.passed and rule.outcome == 'ask' ? 'check' : this.icons[rule.outcome]" aria-hidden="true"/>
+                <div>
+                    <b><t t-out="this.label(rule.outcome)"/>: <t t-out="rule.name"/></b>
+                    <span t-if="rule.why" t-out="rule.why"/>
+                    <t t-if="this.props.facts">
+                        <span t-foreach="rule.facts" t-as="fact" t-key="fact_index"><t t-if="fact.what"><t t-out="fact.what"/>. </t><t t-out="fact.label"/>: <strong t-out="fact.value"/></span>
+                    </t>
+                </div>
+            </li>
+        </ul>
+    </t>
+
+    <t t-name="skillforge.OperationCard">
+        <article t-attf-class="o_sf_operation {{this.op.can_decide ? 'o_sf_open' : ''}}">
+            <header>
+                <img t-if="this.op.icon" t-att-src="this.op.icon" class="o_sf_app" alt=""/>
+                <div class="o_sf_title">
+                    <h3 t-out="this.op.name"/>
+                    <p t-att-title="this.exactDate"><t t-if="this.isSingle"><t t-out="this.op.effects[0].model"/>. </t><t t-out="this.origin"/></p>
+                </div>
+                <span t-if="!this.op.can_decide" t-attf-class="o_sf_state o_sf_{{this.tone}}" t-out="this.op.state_label"/>
+            </header>
+            <RulesMet t-if="this.op.rules.length" passed="['done', 'undone', 'allowed'].includes(this.op.state)" rules="this.op.rules" facts="!this.op.effects.length"/>
+            <Effects t-if="this.op.effects.length" effects="this.op.effects" titled="this.isSingle" done="this.op.state == 'done' or this.op.state == 'undone'"/>
+            <dl t-elif="this.op.details.length">
+                <div t-foreach="this.op.details" t-as="detail" t-key="detail_index">
+                    <dt t-out="detail.label"/>
+                    <dd t-out="detail.value"/>
+                </div>
+            </dl>
+            <p t-if="this.op.problem and !(this.op.state == 'blocked' and this.op.rules.length)" class="o_sf_problem" t-out="this.op.problem"/>
+            <p t-if="this.ending" class="o_sf_ending"><t t-out="this.ending"/> <q t-if="this.op.answer" t-out="this.op.answer"/></p>
+            <form t-if="this.state.refusing" class="o_sf_refuse" t-on-submit.prevent="this.sendRefusal">
+                <label t-attf-for="o_sf_reason_{{this.op.id}}">Why not? <t t-out="this.op.user"/> will read it</label>
+                <input t-attf-id="o_sf_reason_{{this.op.id}}" t-ref="this.reason" type="text" class="form-control" placeholder="You can leave it empty" t-model.proxy="this.state.reason"/>
+                <button type="submit" class="btn btn-primary" t-att-disabled="this.busy">Say no</button>
+                <button type="button" class="btn btn-secondary" t-on-click="() => this.state.refusing = false">Go back</button>
+            </form>
+            <footer t-elif="this.op.can_decide">
+                <button type="button" class="btn btn-primary" t-att-disabled="this.busy" t-on-click="this.accept" t-out="this.yes"/>
+                <button type="button" class="btn btn-secondary" t-att-disabled="this.busy" t-on-click="this.refuse">No</button>
+                <button t-if="this.op.record" type="button" class="btn btn-link ms-auto" t-on-click="this.open">Open it</button>
+            </footer>
+            <footer t-elif="this.op.can_undo or this.op.record or (this.op.mine and this.op.state == 'asked')">
+                <button t-if="this.op.can_undo" type="button" class="btn btn-secondary" t-att-disabled="this.busy" t-on-click="() => this.run('action_undo')">Undo</button>
+                <button t-if="this.op.mine and this.op.state == 'asked'" type="button" class="btn btn-secondary" t-att-disabled="this.busy" t-on-click="() => this.run('action_withdraw')">Do not ask any more</button>
+                <button t-if="this.op.record" type="button" t-attf-class="btn btn-link {{this.op.can_undo or this.op.state == 'asked' ? 'ms-auto' : 'px-0'}}" t-on-click="this.open">Open it</button>
+            </footer>
+            <ol t-if="this.props.steps and this.op.steps.length" class="o_sf_steps">
+                <li t-foreach="this.op.steps" t-as="step" t-key="step_index">
+                    <time t-out="this.stepDate(step)"/>
+                    <span><b t-out="step.who"/>: <t t-out="step.text"/></span>
+                </li>
+            </ol>
+        </article>
+    </t>
+
+    <t t-name="skillforge.OperationLine">
+        <button type="button" class="o_sf_row" t-on-click="this.show">
+            <img t-if="this.op.icon" t-att-src="this.op.icon" class="o_sf_app" alt=""/>
+            <span class="o_sf_title">
+                <b t-out="this.op.name"/>
+                <small t-att-title="this.exactDate" t-out="this.origin"/>
+            </span>
+            <span t-attf-class="o_sf_state o_sf_{{this.tone}}" t-out="this.op.state_label"/>
+        </button>
+    </t>
+
+    <t t-name="skillforge.OperationWidget">
+        <OperationCard t-if="this.state.operation" operation="this.state.operation" steps="true" onChanged="(card) => this.state.operation = card"/>
+    </t>
+</templates>

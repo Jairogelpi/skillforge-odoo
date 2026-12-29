@@ -24,9 +24,10 @@
                         <setting
                             id="skillforge_apps"
                             string="Claude, ChatGPT and other apps"
-                            help="Each person can connect the AI that they already use, signing in with their Odoo user. It can only do what they can do"
+                            help="Each person connects the AI that they already use, signing in with their Odoo user. It can only do what they can do"
                         >
-                            <field name="skillforge_apps_closed"/><label for="skillforge_apps_closed"/>
+                            <field name="skillforge_apps_open"/>
+                            <button name="%(odoo_ai_skillforge.connect_action)d" type="action" string="See how to connect" class="btn-link px-0" icon="arrow_forward" invisible="not skillforge_apps_open"/>
                         </setting>
                     </block>
                     <block title="Example" name="skillforge_example">

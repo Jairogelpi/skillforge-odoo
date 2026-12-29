@@ -280,6 +280,7 @@ class SkillforgeOperation(models.Model):
             }
         )
         operation._log({"waiting": "asked", "asked": "asked"}.get(state, state))
+        operation._tell_screens()
         return self.browse(operation.id)
 
     def _make(self):
@@ -378,11 +379,18 @@ class SkillforgeOperation(models.Model):
                 summary=self.name[:120],
                 user_id=person.id,
             )
-        self._tell_screens(others)
 
-    def _tell_screens(self, people):
-        for person in people:
-            person._bus_send("skillforge/changed", {})
+    def write(self, vals):
+        before = self.approver_ids if "state" in vals else self.env["res.users"]
+        done = super().write(vals)
+        if "state" in vals:
+            self._tell_screens(before)
+        return done
+
+    def _tell_screens(self, more=()):
+        """The counter of the ones who wait, or who are waited for, moves on its own."""
+        for person in self.user_id | self.approver_ids | self.env["res.users"].union(more or []):
+            person.sudo()._bus_send("skillforge/changed", {})
 
     def _to_decide(self):
         """What this person can decide, locked: who comes second finds nothing."""
@@ -458,11 +466,9 @@ class SkillforgeOperation(models.Model):
             lambda o: o.user_id == self.env.user and o.state in ("asked", "waiting", "allowed")
         )
         for operation in mine:
-            people = operation.approver_ids
             operation.write({"state": "refused", "decided_by": self.env.uid})
             operation._close_activities()
             operation._log("refused")
-            operation._tell_screens(people)
         return self._cards()
 
     def _close_activities(self):
@@ -490,7 +496,6 @@ class SkillforgeOperation(models.Model):
             body=body,
             author_id=self.decided_by.partner_id.id,
         )
-        self._tell_screens(self.user_id)
 
     # What stops a person
 
@@ -808,6 +813,8 @@ class SkillforgeOperation(models.Model):
         counted = self._read_group([("create_date", ">=", week)], ["state"], ["__count"])
         return {
             "manager": manager,
+            "now": fields.Datetime.to_string(fields.Datetime.now()),
+            "sample_icon": Rule._icon_of("sale.order" if "sale.order" in self.env else "res.partner"),
             "mode": self._mode(),
             "waiting": waiting._cards(),
             "asked": asked._cards(),

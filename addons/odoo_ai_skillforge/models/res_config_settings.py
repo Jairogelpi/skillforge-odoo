@@ -22,9 +22,7 @@ from .skillforge_connection import PARAM_CLOSED
 class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
-    skillforge_apps_closed = fields.Boolean(
-        "Do not let people connect their own AI", config_parameter=PARAM_CLOSED
-    )
+    skillforge_apps_open = fields.Boolean("People can connect their own AI")
     skillforge_ai_provider = fields.Selection(
         [
             *((key, name) for key, (name, __) in llm_client.PROVIDERS.items()),
@@ -46,6 +44,15 @@ class ResConfigSettings(models.TransientModel):
 
     def _compute_skillforge_example(self):
         self.skillforge_example = self.env["skillforge.example"]._is_loaded()
+
+    @api.model
+    def get_values(self):
+        closed = self.env["ir.config_parameter"].sudo().get_bool(PARAM_CLOSED)
+        return {**super().get_values(), "skillforge_apps_open": not closed}
+
+    def set_values(self):
+        super().set_values()
+        self.env["ir.config_parameter"].sudo().set_bool(PARAM_CLOSED, not self.skillforge_apps_open)
 
     @api.onchange("skillforge_ai_provider")
     def _onchange_skillforge_ai_provider(self):

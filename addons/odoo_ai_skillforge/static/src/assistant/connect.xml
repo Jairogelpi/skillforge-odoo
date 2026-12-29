@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="skillforge.Connect">
+        <div class="o_sf_screen">
+        <Layout className="'o_sf_content'" display="this.display">
+            <div class="o_sf_page">
+                <h1>Use the AI that you already have</h1>
+                <p class="o_sf_lead">You sign in with your Odoo user, with no keys to copy. The AI sees and does only what you can, and follows the rules of the company.</p>
+                <p t-if="this.state.data.closed" class="alert alert-warning">An administrator has decided that apps are not connected to this Odoo.</p>
+                <t t-else="">
+                    <div class="o_sf_tabs" role="tablist">
+                        <button t-foreach="this.apps" t-as="app" t-key="app.name" type="button" role="tab" t-att-aria-selected="this.app.name == app.name ? 'true' : 'false'" t-on-click="() => this.state.app = app.name" t-out="app.name"/>
+                    </div>
+                    <div class="o_sf_sheet" role="tabpanel">
+                        <p t-if="this.app.far and !this.isPublic" class="alert alert-warning"><t t-out="this.app.name"/> cannot reach this Odoo: it needs an address that starts with https and is open to the internet. Claude Code and Codex work from this computer.</p>
+                        <ol class="o_sf_how">
+                            <li t-foreach="this.app.steps" t-as="step" t-key="step_index">
+                                <span t-out="step.text"/>
+                                <div t-if="step.copy" class="o_sf_copy">
+                                    <code t-out="step.copy"/>
+                                    <button type="button" class="btn btn-secondary" t-on-click="() => this.copy(step.copy)">Copy</button>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+                </t>
+                <section t-if="this.state.data.connections.length">
+                    <h2>Connected in your name</h2>
+                    <div t-foreach="this.state.data.connections" t-as="connection" t-key="connection.id" class="o_sf_linked">
+                        <div>
+                            <b t-out="connection.name"/>
+                            <span class="text-muted">
+                                <t t-out="connection.scope"/><t t-if="this.state.data.several">, <t t-out="connection.company"/></t>,
+                                <t t-if="connection.used">used on <t t-out="this.day(connection.used)"/></t>
+                                <t t-else="">connected on <t t-out="this.day(connection.since)"/></t>
+                            </span>
+                        </div>
+                        <button type="button" class="btn btn-secondary" t-on-click="() => this.disconnect(connection)">Disconnect</button>
+                    </div>
+                </section>
+                <section t-if="this.state.data.admin and !this.state.data.native">
+                    <h2>Or talk to an AI inside Odoo</h2>
+                    <p>Write the key of OpenAI, Anthropic, Google, OpenRouter or a model of your own, and everybody has an assistant here.</p>
+                    <button type="button" class="btn btn-secondary" t-on-click="() => this.action.doAction('odoo_ai_skillforge.res_config_settings_action')">Write a key</button>
+                </section>
+            </div>
+        </Layout>
+        </div>
+    </t>
+</templates>

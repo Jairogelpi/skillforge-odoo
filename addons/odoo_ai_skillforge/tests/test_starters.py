@@ -1,0 +1,174 @@
+# Copyright 2026 jairogelpi
+
+from odoo.tests import tagged
+
+from .common import SkillforgeCase
+
+
+@tagged("post_install", "-at_install")
+class TestStarters(SkillforgeCase):
+    """The ready-made rules against real documents. Each one needs its app."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.boss = cls.env.ref("base.user_admin")
+        cls.boss.skillforge_mode = "auto"
+        cls.boss.lang = "en_US"
+        cls.vendor = cls.env["res.partner"].create({"name": "Maderas Sur"})
+
+    def on(self, key, amount=None, model=None):
+        if model and model not in self.env:
+            self.skipTest(f"{model} is not installed")
+        ids = self.env["skillforge.rule"].with_user(self.boss).add_starters({key: amount})
+        self.assertEqual(len(ids), 1, key)
+        # Somebody else decides, so that the administrator has to ask as well.
+        rule = self.env["skillforge.rule"].browse(ids)
+        rule.approver_ids = self.marta
+        return rule
+
+    def ask(self, name, **arguments):
+        outcome, operation = self.as_ai(self.boss, name, arguments)
+        return outcome, operation.sudo()
+
+    def assertAsked(self, answer, rule):
+        outcome, operation = answer
+        self.assertTrue(outcome["ok"], outcome)
+        self.assertEqual(operation.state, "asked", operation.effects)
+        self.assertIn(rule, operation.rule_ids)
+
+    def assertDone(self, answer):
+        outcome, operation = answer
+        self.assertTrue(outcome["ok"], outcome)
+        self.assertEqual(operation.state, "done", operation.rules)
+
+    def order(self, price=100, cost=50):
+        product = self.env["product.product"].create(
+            {"name": "Oak table", "list_price": price, "standard_price": cost, "taxes_id": False}
+        )
+        return self.env["sale.order"].create(
+            {
+                "partner_id": self.shop.id,
+                "order_line": [(0, 0, {"product_id": product.id, "product_uom_qty": 1})],
+            }
+        )
+
+    def test_discount(self):
+        rule = self.on("discount", 15, "sale.order.line")
+        line = self.order().order_line
+        self.assertDone(self.ask("update", model=line._name, ids=line.ids, values={"discount": 10}))
+        self.assertAsked(
+            self.ask("update", model=line._name, ids=line.ids, values={"discount": 40}), rule
+        )
+        self.assertEqual(line.discount, 10)
+        # The same through the order, and in a new one.
+        product = line.product_id
+        lines = [{"product_id": product.id, "product_uom_qty": 1, "discount": 40}]
+        self.assertAsked(
+            self.ask(
+                "create",
+                model="sale.order",
+                values={"partner_id": self.shop.id, "order_line": lines},
+            ),
+            rule,
+        )
+
+    def test_big_order_and_loss(self):
+        rule = self.on("big_order", 5000, "sale.order")
+        order = self.order(price=9000, cost=1)
+        self.assertAsked(
+            self.ask("press_button", model="sale.order", ids=order.ids, button="action_confirm"), rule
+        )
+        self.assertEqual(order.state, "draft")
+        if "margin" not in self.env["sale.order.line"]._fields:
+            return
+        rule = self.on("loss")
+        line = self.order(price=100, cost=50).order_line
+        self.assertAsked(
+            self.ask("update", model=line._name, ids=line.ids, values={"price_unit": 20}), rule
+        )
+
+    def test_invoices(self):
+        if "account.move" not in self.env or not self.env["account.journal"].search_count(
+            [("type", "=", "purchase"), ("company_id", "=", self.company.id)]
+        ):
+            self.skipTest("There are no accounts")
+        bill = {
+            "move_type": "in_invoice",
+            "partner_id": self.vendor.id,
+            "ref": "F-2026/77",
+            "invoice_date": "2026-03-02",
+            "invoice_line_ids": [(0, 0, {"name": "Wood", "quantity": 1, "price_unit": 80})],
+        }
+        first = self.env["account.move"].create(bill)
+        first.action_post()
+        twice = self.on("twice")
+        again = {**bill, "invoice_line_ids": [{"name": "Wood", "quantity": 1, "price_unit": 80}]}
+        self.assertAsked(self.ask("create", model="account.move", values=again), twice)
+        again.update(ref="F-2026/78", invoice_date="2026-03-05")
+        self.assertDone(self.ask("create", model="account.move", values=again))
+        post = self.on("post_invoice")
+        draft = self.env["account.move"].search([("ref", "=", "F-2026/78")])
+        self.assertAsked(
+            self.ask("press_button", model="account.move", ids=draft.ids, button="action_post"), post
+        )
+        self.assertEqual(draft.state, "draft")
+
+    def test_payment(self):
+        rule = self.on("payment", 1000, "account.payment")
+        values = {"partner_id": self.vendor.id, "amount": 2000, "payment_type": "outbound"}
+        self.assertAsked(self.ask("create", model="account.payment", values=values), rule)
+        values["payment_type"] = "inbound"
+        self.assertDone(self.ask("create", model="account.payment", values=values))
+
+    def test_bank(self):
+        rule = self.on("bank")
+        values = {"partner_id": self.vendor.id, "account_number": "ES7921000813610123456789"}
+        self.assertAsked(self.ask("create", model="res.partner.bank", values=values), rule)
+
+    def test_purchase(self):
+        rule = self.on("big_purchase", 1000, "purchase.order")
+        product = self.env["product.product"].create({"name": "Wood", "standard_price": 1})
+        line = {"product_id": product.id, "product_qty": 10, "price_unit": 500}
+        order = self.env["purchase.order"].create(
+            {"partner_id": self.vendor.id, "order_line": [(0, 0, line)]}
+        )
+        self.assertAsked(
+            self.ask("press_button", model="purchase.order", ids=order.ids, button="button_confirm"),
+            rule,
+        )
+
+    def test_price_and_stock(self):
+        rule = self.on("price", None, "product.template")
+        product = self.env["product.product"].create({"name": "Lamp", "list_price": 10})
+        for record in (product.product_tmpl_id, product):
+            self.assertAsked(
+                self.ask("update", model=record._name, ids=record.ids, values={"list_price": 9}), rule
+            )
+        self.assertDone(
+            self.ask("update", model=product._name, ids=product.ids, values={"name": "Big lamp"})
+        )
+        if "stock.quant" not in self.env:
+            return
+        rule = self.on("stock_count")
+        product.is_storable = True
+        place = self.env["stock.warehouse"].search([("company_id", "=", self.company.id)], limit=1)
+        values = {
+            "product_id": product.id,
+            "location_id": place.lot_stock_id.id,
+            "inventory_quantity": 50,
+        }
+        self.assertAsked(self.ask("create", model="stock.quant", values=values), rule)
+
+    def test_delete_and_employees(self):
+        self.on("delete_contact")
+        outcome, __ = self.ask("delete", model="res.partner", ids=self.vendor.ids)
+        self.assertFalse(outcome["ok"])
+        self.assertTrue(self.vendor.exists())
+        if "hr.employee" not in self.env:
+            return
+        rule = self.on("employee")
+        employee = self.env["hr.employee"].create({"name": "Eva"})
+        self.assertAsked(
+            self.ask("update", model="hr.employee", ids=employee.ids, values={"name": "Eve"}), rule
+        )

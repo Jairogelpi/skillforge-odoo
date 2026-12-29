@@ -66,11 +66,11 @@ STARTERS = (
         "key": "payment",
         "area": MONEY,
         "model": "account.payment",
-        "needs": ["amount"],
+        "needs": ["amount", "payment_type"],
         "name": _lt("Payments above %(amount)s"),
         "why": _lt("Money that goes out does not come back on its own."),
         "amount": 1000,
-        "domain": lambda amount: [("amount", ">", amount)],
+        "domain": lambda amount: [("payment_type", "=", "outbound"), ("amount", ">", amount)],
     },
     {
         "key": "bank",

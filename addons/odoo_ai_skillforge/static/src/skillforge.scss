@@ -1,0 +1,950 @@
+// SkillForge. What an AI does is shown like any other document of Odoo: a sheet of paper on the
+// grey of the desk. The only strong thing in it is the column with what is going to change.
+
+.o_sf_screen {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.o_content.o_sf_content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: $o-webclient-background-color;
+
+    h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        text-wrap: balance;
+    }
+
+    h2 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    &.o_sf_full {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+}
+
+.o_sf_lead {
+    max-width: 62ch;
+    margin: 0.5rem 0 1.5rem;
+    color: $text-muted;
+    font-size: 1.05rem;
+    text-wrap: pretty;
+}
+
+.o_sf_page {
+    width: 100%;
+    max-width: 54rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+
+    > section {
+        margin-top: 2.5rem;
+    }
+}
+
+.o_sf_app {
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    object-fit: contain;
+}
+
+.o_sf_sheet,
+.o_sf_operation {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid $border-color;
+    border-radius: $border-radius;
+    background: $o-view-background-color;
+}
+
+.o_sf_example {
+    margin: 0 0 1rem;
+    padding: 0.6rem 1rem;
+    border-radius: $border-radius;
+    background: rgba($o-info, 0.12);
+
+    .btn {
+        vertical-align: baseline;
+    }
+}
+
+// An operation
+
+.o_sf_operation {
+    margin-top: 0.75rem;
+
+    header {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+    }
+
+    .o_sf_title {
+        flex: 1;
+        min-width: 0;
+
+        h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        p {
+            margin: 0;
+            color: $text-muted;
+        }
+    }
+
+    dl {
+        margin: 1rem 0 0;
+
+        > div {
+            display: grid;
+            grid-template-columns: 11rem minmax(0, 1fr);
+            gap: 1rem;
+            padding: 0.3rem 0;
+        }
+
+        dt {
+            color: $text-muted;
+            font-weight: 400;
+        }
+
+        dd {
+            margin: 0;
+            white-space: pre-line;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    // Inside its form it is already on a sheet.
+    .o_form_sheet & {
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+}
+
+.o_sf_open {
+    box-shadow: 0 1px 4px rgba($black, 0.12);
+}
+
+.o_sf_state {
+    flex: none;
+    align-self: flex-start;
+    padding: 0.15rem 0.6rem;
+    border-radius: $border-radius;
+    font-size: 0.85rem;
+    font-weight: 500;
+
+    &.o_sf_good {
+        background: rgba($o-success, 0.15);
+    }
+
+    &.o_sf_bad {
+        background: rgba($o-danger, 0.15);
+    }
+
+    &.o_sf_wait {
+        background: rgba($o-warning, 0.2);
+    }
+
+    &.o_sf_quiet {
+        background: $o-gray-200;
+    }
+}
+
+.o_sf_met {
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        gap: 0.6rem;
+        padding: 0.55rem 0.8rem;
+        border-radius: $border-radius;
+        background: rgba($o-warning, 0.14);
+
+        + li {
+            margin-top: 0.35rem;
+        }
+    }
+
+    .oi {
+        margin-top: 0.1rem;
+    }
+
+    b,
+    span {
+        display: block;
+    }
+
+    b {
+        font-weight: 600;
+    }
+
+    .o_sf_met_block {
+        background: rgba($o-danger, 0.12);
+    }
+
+    .o_sf_met_note {
+        background: rgba($o-info, 0.12);
+    }
+
+    &.o_sf_passed li {
+        background: rgba($o-gray-500, 0.12);
+    }
+}
+
+.o_sf_effects {
+    margin-top: 1rem;
+}
+
+.o_sf_effect {
+    + .o_sf_effect {
+        margin-top: 0.9rem;
+    }
+
+    .o_sf_what {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.4rem;
+        margin: 0 0 0.25rem;
+
+        b {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    &.o_sf_remove .o_sf_verb {
+        color: $o-danger;
+        font-weight: 600;
+    }
+
+    table {
+        width: 100%;
+    }
+
+    td > div {
+        display: flex;
+        gap: 0.6rem;
+
+        > span {
+            min-width: 0;
+        }
+    }
+
+    tr {
+        border-top: 1px solid $border-color;
+    }
+
+    th,
+    td {
+        padding: 0.4rem 1rem 0.4rem 0;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+
+    th {
+        width: 11rem;
+        color: $text-muted;
+        font-weight: 400;
+    }
+
+    i:not(.oi) {
+        color: $text-muted;
+        font-weight: 400;
+    }
+}
+
+.o_sf_was {
+    color: $text-muted;
+}
+
+.o_sf_to {
+    font-weight: 600;
+}
+
+.o_sf_arrow {
+    flex: none;
+    color: $o-action;
+}
+
+.o_sf_problem {
+    margin: 0.75rem 0 0;
+    color: $o-danger;
+}
+
+.o_sf_ending {
+    margin: 0.75rem 0 0;
+}
+
+.o_sf_refuse {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+
+    label {
+        flex-basis: 100%;
+    }
+
+    .form-control {
+        flex: 1 1 14rem;
+        width: auto;
+    }
+}
+
+.o_sf_steps {
+    margin: 1.5rem 0 0;
+    padding: 1rem 0 0;
+    border-top: 1px solid $border-color;
+    list-style: none;
+
+    li {
+        display: grid;
+        grid-template-columns: 11rem minmax(0, 1fr);
+        gap: 1rem;
+        padding: 0.2rem 0;
+    }
+
+    time {
+        color: $text-muted;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@include media-breakpoint-down(sm) {
+    .o_sf_operation dl > div,
+    .o_sf_steps li {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .o_sf_effect {
+        th,
+        td {
+            display: block;
+            width: auto;
+            padding: 0.35rem 0 0;
+        }
+
+        td {
+            padding: 0 0 0.35rem;
+        }
+    }
+}
+
+.o_sf_rows {
+    margin-top: 0.75rem;
+    border: 1px solid $border-color;
+    border-radius: $border-radius;
+    background: $o-view-background-color;
+}
+
+.o_sf_row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    padding: 0.7rem 1.25rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: start;
+
+    + .o_sf_row {
+        border-top: 1px solid $border-color;
+    }
+
+    .o_sf_app {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .o_sf_title {
+        flex: 1;
+        min-width: 0;
+    }
+
+    b,
+    small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    b {
+        font-weight: 500;
+    }
+
+    small {
+        color: $text-muted;
+    }
+
+    .o_sf_state {
+        align-self: center;
+    }
+
+    &:hover b,
+    &:focus-visible b {
+        color: $o-action;
+    }
+}
+
+// Home
+
+.o_sf_home {
+    display: grid;
+    grid-template-columns: minmax(0, 48rem) 17rem;
+    justify-content: center;
+    align-items: start;
+    gap: 2.5rem;
+    padding: 1.75rem 1.25rem 4rem;
+
+    main > section {
+        margin-top: 2rem;
+
+        &:first-child {
+            margin-top: 0;
+        }
+
+        > header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+    }
+
+    @include media-breakpoint-down(lg) {
+        grid-template-columns: minmax(0, 48rem);
+        gap: 2rem;
+        padding-top: 1rem;
+    }
+}
+
+.o_sf_ask {
+    display: flex;
+    gap: 0.5rem;
+
+    .form-control {
+        background: $o-view-background-color;
+        border: 1px solid $border-color;
+        border-radius: $border-radius;
+        padding-inline: 1rem;
+    }
+}
+
+.o_sf_home aside,
+.o_sf_talk aside {
+    section + section {
+        margin-top: 1.75rem;
+    }
+
+    h2 {
+        margin-bottom: 0.4rem;
+        font-size: 1rem;
+    }
+}
+
+.o_sf_line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.4rem 0;
+    border: 0;
+    border-bottom: 1px solid $border-color;
+    background: none;
+    color: inherit;
+    text-align: start;
+
+    b {
+        min-width: 1.75rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &:hover,
+    &:focus-visible {
+        color: $o-action;
+    }
+
+    &.o_sf_current,
+    &.o_sf_new_line {
+        font-weight: 600;
+    }
+
+    &.o_sf_new_line span {
+        white-space: normal;
+    }
+}
+
+.o_sf_mode {
+    legend {
+        margin-bottom: 0.4rem;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .form-check {
+        display: block;
+        margin: 0;
+        padding-block: 0.35rem;
+        cursor: pointer;
+    }
+
+    b {
+        font-weight: 500;
+    }
+
+    span {
+        display: block;
+        color: $text-muted;
+        font-size: 0.9em;
+    }
+}
+
+.o_sf_hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 3rem;
+    margin-bottom: 2.5rem;
+
+    figure {
+        margin: 0;
+    }
+
+    figcaption {
+        margin-top: 0.5rem;
+        color: $text-muted;
+        text-align: center;
+    }
+
+    @include media-breakpoint-down(lg) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+}
+
+.o_sf_new {
+    max-width: 66rem;
+    margin: 0 auto;
+    padding: 3rem 1.25rem;
+
+    h1 {
+        font-size: 2rem;
+        line-height: 1.2;
+    }
+
+    ol {
+        margin: 0 0 1.5rem;
+        padding: 0;
+        border: 1px solid $border-color;
+        border-radius: $border-radius;
+        background: $o-view-background-color;
+        list-style: none;
+    }
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1.1rem 1.25rem;
+
+        + li {
+            border-top: 1px solid $border-color;
+        }
+
+        > div {
+            flex: 1;
+        }
+
+        p {
+            margin: 0.15rem 0 0;
+            color: $text-muted;
+        }
+    }
+
+    @include media-breakpoint-down(sm) {
+        padding-top: 1.5rem;
+
+        li {
+            flex-wrap: wrap;
+            gap: 0.75rem;
+
+            > div {
+                flex-basis: 100%;
+            }
+        }
+    }
+}
+
+// Ready-made rules
+
+.o_sf_area {
+    h2 {
+        margin-bottom: 0.5rem !important;
+    }
+}
+
+.o_sf_starter {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid $border-color;
+    background: $o-view-background-color;
+
+    + .o_sf_starter {
+        border-top: 0;
+    }
+
+    &:has(> input:checked):not(.o_sf_used) {
+        background: mix($o-action, $o-view-background-color, 8%);
+    }
+
+    > .form-check-input {
+        flex: none;
+        margin: 0;
+    }
+
+    > div {
+        flex: 1;
+        min-width: 0;
+    }
+
+    label {
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    p {
+        margin: 0;
+        color: $text-muted;
+
+        em {
+            font-style: normal;
+        }
+    }
+}
+
+.o_sf_amount {
+    display: inline-block;
+    width: 5.5rem;
+    margin: 0 0.15rem;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid $border-color;
+    border-radius: $border-radius;
+    background: $o-view-background-color;
+    text-align: end;
+}
+
+// The lists of rules and guides
+
+.o_kanban_view .o_sf_rules .o_kanban_record,
+.o_sf_rules .o_kanban_record {
+    .o_sf_app {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+}
+
+.o_field_widget.o_sf_text textarea {
+    min-height: 18rem;
+    line-height: 1.6;
+}
+
+.o_sf_cut {
+    white-space: pre-line;
+}
+
+// Learning
+
+.o_sf_cases {
+    width: 100%;
+    margin-top: 1rem;
+
+    th {
+        color: $text-muted;
+        font-weight: 400;
+    }
+
+    th,
+    td {
+        padding: 0.4rem 1rem 0.4rem 0;
+        border-bottom: 1px solid $border-color;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+}
+
+.o_sf_teach {
+    margin-top: 1rem;
+
+    .o_sf_where {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+
+        .form-select {
+            width: auto;
+        }
+    }
+}
+
+// Connect
+
+.o_sf_tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+
+    button {
+        margin-bottom: -1px;
+        padding: 0.55rem 1rem;
+        border: 1px solid transparent;
+        border-radius: $border-radius $border-radius 0 0;
+        background: none;
+        color: inherit;
+
+        &:hover {
+            color: $o-action;
+        }
+
+        &[aria-selected="true"] {
+            position: relative;
+            border-color: $border-color;
+            border-bottom-color: $o-view-background-color;
+            background: $o-view-background-color;
+            font-weight: 600;
+        }
+    }
+
+    + .o_sf_sheet {
+        border-start-start-radius: 0;
+    }
+}
+
+.o_sf_how {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+
+    li + li {
+        margin-top: 1rem;
+    }
+
+    li::marker {
+        font-weight: 600;
+    }
+}
+
+.o_sf_copy {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+
+    code {
+        flex: 1;
+        min-width: 0;
+        padding: 0.45rem 0.75rem;
+        border-radius: $border-radius;
+        background: $o-gray-200;
+        color: inherit;
+        overflow-wrap: anywhere;
+    }
+}
+
+.o_sf_linked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid $border-color;
+
+    b,
+    span {
+        display: block;
+    }
+}
+
+// Talking
+
+.o_sf_talk {
+    display: grid;
+    grid-template-columns: minmax(0, 48rem) 17rem;
+    justify-content: center;
+    gap: 2.5rem;
+    flex: 1;
+    min-height: 0;
+    padding: 0 1.25rem;
+
+    main {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .o_sf_example {
+        margin-top: 1rem;
+    }
+
+    aside {
+        padding: 1.75rem 0;
+        overflow: auto;
+    }
+
+    form {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.5rem;
+        padding: 0.75rem 0 1.25rem;
+
+        textarea {
+            max-height: 12rem;
+            padding: 0.6rem 0.9rem;
+            border: 1px solid $border-color;
+            border-radius: $border-radius;
+            background: $o-view-background-color;
+            resize: none;
+            field-sizing: content;
+        }
+    }
+
+    @include media-breakpoint-down(lg) {
+        grid-template-columns: minmax(0, 48rem);
+
+        aside {
+            display: none;
+        }
+    }
+}
+
+.o_sf_said {
+    flex: 1;
+    min-height: 0;
+    padding: 1.75rem 0 1rem;
+    overflow: auto;
+}
+
+.o_sf_start ul {
+    margin: 1rem 0 0;
+    padding: 0;
+    border: 1px solid $border-color;
+    border-radius: $border-radius;
+    background: $o-view-background-color;
+    list-style: none;
+
+    li + li {
+        border-top: 1px solid $border-color;
+    }
+
+    button {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 0;
+        background: none;
+        color: inherit;
+        text-align: start;
+
+        &:hover {
+            color: $o-action;
+        }
+    }
+}
+
+.o_sf_me {
+    width: fit-content;
+    max-width: 85%;
+    margin: 1.5rem 0 1rem auto;
+    padding: 0.6rem 0.95rem;
+    border-radius: $border-radius-lg;
+    background: mix($o-action, $o-view-background-color, 14%);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.o_sf_ai {
+    max-width: 70ch;
+    margin: 1rem 0;
+    overflow-wrap: anywhere;
+
+    h3 {
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    table {
+        margin: 0 0 1rem;
+    }
+
+    th,
+    td {
+        padding: 0.35rem 1.25rem 0.35rem 0;
+        border-bottom: 1px solid $border-color;
+        text-align: start;
+        vertical-align: top;
+    }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+.o_sf_look {
+    margin: 0.35rem 0;
+    color: $text-muted;
+}
+
+.o_sf_all {
+    display: flex;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+// The top bar
+
+.o_sf_waiting {
+    display: flex;
+    align-items: center;
+
+    img {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+}

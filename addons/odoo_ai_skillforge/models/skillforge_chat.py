@@ -304,7 +304,11 @@ class SkillforgeChat(models.Model):
                 answers.append(self._told(call["id"], outcome))
                 continue
             outcome, operation = tools._call(
-                call["name"], call["input"], chat_id=self.id, call_id=call["id"]
+                call["name"],
+                call["input"],
+                source=self.env._("Assistant"),
+                chat_id=self.id,
+                call_id=call["id"],
             )
             if operation:
                 entries.append({"kind": "operation", "id": operation.id})

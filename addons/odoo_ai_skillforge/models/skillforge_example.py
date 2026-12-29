@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from odoo import api, fields, models
+from odoo.fields import Command
 
 
 class SkillforgeExample(models.AbstractModel):
@@ -24,11 +25,15 @@ class SkillforgeExample(models.AbstractModel):
         _ = self.env._
         sale, line = _("Sales Order"), _("Sales Order Line")
 
+        lang = self.env["res.lang"]._lang_get(self.env.user.lang or "en_US")
+        none, some, much = (lang.format("%.2f", figure) for figure in (0, 5, 25))
+        sold = "sale.order" if "sale.order" in self.env else "res.partner"
+
         def change(document, name, label, was, to, kind="change"):
             return {
                 "kind": kind,
                 "model": document,
-                "res_model": "res.partner",
+                "res_model": "res.partner" if document in (_("Contact"), _("Activity")) else sold,
                 "name": name,
                 "fields": [{"label": label, "from": was, "to": to}],
             }
@@ -36,11 +41,11 @@ class SkillforgeExample(models.AbstractModel):
         def rule(name, why, label, value, outcome="ask"):
             facts = [{"what": "", "label": label, "value": value}]
             return [{"rule": 0, "name": name, "why": why, "outcome": outcome, "facts": facts,
-                     "deciders": [], "who": self.env.user.name}]
+                     "deciders": self.env.user.ids, "who": self.env.user.name}]
 
         discounts = rule(
             _("Discounts above 15 %"), _("A big discount eats the profit of the sale."),
-            _("Discount"), "25,00",
+            _("Discount"), much,
         )
         return [
             {
@@ -48,7 +53,7 @@ class SkillforgeExample(models.AbstractModel):
                 "source": "Claude",
                 "state": "waiting",
                 "hours": 0,
-                "effects": [change(line, _("EXAMPLE-1042, Oak table"), _("Discount"), "0,00", "25,00")],
+                "effects": [change(line, _("EXAMPLE-1042, Oak table"), _("Discount"), none, much)],
                 "rules": discounts,
             },
             {
@@ -85,7 +90,7 @@ class SkillforgeExample(models.AbstractModel):
                 "state": "refused",
                 "hours": 50,
                 "answer": _("This customer already has a special price."),
-                "effects": [change(line, _("EXAMPLE-1031, Lamp"), _("Discount"), "5,00", "25,00")],
+                "effects": [change(line, _("EXAMPLE-1031, Lamp"), _("Discount"), some, much)],
                 "rules": discounts,
             },
         ]
@@ -114,8 +119,51 @@ class SkillforgeExample(models.AbstractModel):
                 [when, operation.id],
             )
             operation.invalidate_recordset(["create_date"])
+            if told["state"] == "done":
+                self._teach(operation)
+
+    @api.model
+    def _teach(self, operation):
+        """The same field, corrected three times after an AI."""
+        _ = self.env._
+        model, field = ("res.partner", "website")
+        cases = [
+            ("Taller Norte", "www.tallernorte.example", "https://tallernorte.example"),
+            ("Flores Ibáñez", "www.floresibanez.example", "https://floresibanez.example"),
+            ("Obras Duero", "www.obrasduero.example", "https://obrasduero.example"),
+        ]
+        if "sale.order" in self.env:
+            model, field = ("sale.order", "payment_term_id")
+            days = _("30 Days"), _("15 Days")
+            cases = [(f"EXAMPLE-{number}", *days) for number in (1021, 1029, 1036)]
+        company = self.env.company.id
+        self.env["skillforge.suggestion"].sudo().create(
+            {
+                "example": True,
+                "company_id": company,
+                "res_model": model,
+                "field_name": field,
+                "correction_ids": [
+                    Command.create(
+                        {
+                            "operation_id": operation.id,
+                            "company_id": company,
+                            "res_model": model,
+                            "res_id": 0,
+                            "field_name": field,
+                            "record_name": name,
+                            "was": was,
+                            "now": now,
+                        }
+                    )
+                    for name, was, now in cases
+                ],
+            }
+        )
 
     @api.model
     def remove(self):
         self.env["skillforge.rule"]._check_manager()
+        with_all = self.env["skillforge.suggestion"].sudo().with_context(active_test=False)
+        with_all.search([("example", "=", True)]).unlink()
         self.env["skillforge.operation"].sudo().search([("example", "=", True)]).unlink()

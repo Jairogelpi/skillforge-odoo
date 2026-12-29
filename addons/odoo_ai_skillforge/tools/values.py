@@ -6,6 +6,7 @@ from odoo.fields import Command
 from odoo.tools import format_amount, format_date, format_datetime, html2plaintext
 
 X2MANY = ("one2many", "many2many")
+NUMBERS = ("integer", "float", "monetary")
 SKIPPED = ("binary", "image", "properties_definition")
 # Nobody needs to be told these.
 SILENT = {
@@ -17,6 +18,8 @@ SILENT = {
     "activity_ids",
     "message_main_attachment_id",
 }
+# Where a record hangs from is told with its name, not with its number.
+POINTERS = {"res_id", "res_model", "res_model_id"}
 # What Odoo writes for itself while it works.
 NOISE = ("mail.", "bus.", "ir.", "discuss.", "digest.", "base.", "res.users", "skillforge.")
 WORTH = {"mail.activity", "skillforge.rule", "skillforge.guide"}
@@ -70,8 +73,10 @@ def tell(record, name, value):
     field = record._fields[name]
     if field.type == "boolean":
         return env._("Yes") if value else env._("No")
-    if value in (False, None, "", []):
+    if value in (False, None, "", []) and (value is None or field.type not in NUMBERS):
         return ""
+    if field.type == "integer":
+        return str(value)
     if field.type == "selection":
         return dict(field._description_selection(env)).get(value, str(value))
     if field.type == "many2one":
@@ -116,18 +121,31 @@ def tell_rows(env, rows):
             field = model._fields[name]
             before = row["before"].get(name)
             # The lines are told as what they are.
-            if name in SILENT or field.type == "one2many" or value == before:
+            if name in SILENT or name in POINTERS or field.type == "one2many" or value == before:
                 continue
             if entry["kind"] == "archive" and name == "active":
                 continue
             to, was = tell(record, name, value), tell(record, name, before)
-            if row["kind"] == "created" and (not to or field.type == "boolean"):
+            if row["kind"] == "created" and (not to or not value or field.type == "boolean"):
                 continue
             entry["fields"].append(
                 {"label": field._description_string(env), "from": was, "to": to}
             )
+        about = _hangs_from(env, row)
+        if about:
+            entry["fields"].insert(0, {"label": env._("About"), "from": "", "to": about})
         told.append(entry)
     return told
+
+
+def _hangs_from(env, row):
+    """The document of an activity or a file."""
+    after = row["after"]
+    model = after.get("res_model") or env["ir.model"].sudo().browse(after.get("res_model_id") or []).model
+    record_id = after.get("res_id")
+    if row["kind"] != "created" or not model or not record_id or model not in env:
+        return ""
+    return env[model].sudo().browse(record_id).exists().display_name or ""
 
 
 def seal_rows(env, rows, limit=300):

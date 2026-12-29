@@ -64,7 +64,9 @@ class SkillforgeCorrection(models.Model):
                 ("res_model", "=", model),
                 ("field_name", "=", name),
             ]
-            suggestion = Suggestion.search([*same, ("active", "=", True)], limit=1)
+            suggestion = Suggestion.search(
+                [*same, ("active", "=", True), ("example", "=", False)], limit=1
+            )
             loose = self.sudo().search([*same, ("suggestion_id", "=", False)])
             if not suggestion and len(loose) >= ENOUGH:
                 suggestion = Suggestion.create(
@@ -86,6 +88,7 @@ class SkillforgeSuggestion(models.Model):
     res_model = fields.Char(required=True)
     field_name = fields.Char(required=True)
     correction_ids = fields.One2many("skillforge.correction", "suggestion_id")
+    example = fields.Boolean()
     learnt = fields.Selection([("rule", "A rule"), ("guide", "A guide"), ("no", "Nothing")])
 
     def _card(self):
@@ -118,11 +121,13 @@ class SkillforgeSuggestion(models.Model):
             "assistant": self.env["skillforge.ai"]._available(),
         }
 
-    def _get_open(self):
+    def _get_open(self, forget=False):
         self.ensure_one()
         self.check_access("write")
         if not self.active:
             raise UserError(self.env._("It was already decided."))
+        if self.example and not forget:
+            raise UserError(self.env._("This case is invented. Yours will appear here when they happen."))
         return self
 
     def action_rule(self):
@@ -181,5 +186,5 @@ class SkillforgeSuggestion(models.Model):
 
     def action_forget(self):
         """It teaches nothing. It comes back only if it happens again as many times."""
-        self._get_open().write({"active": False, "learnt": "no"})
+        self._get_open(forget=True).write({"active": False, "learnt": "no"})
         return True

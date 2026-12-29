@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="skillforge.Learning">
+        <div class="o_sf_screen">
+        <Layout className="'o_sf_content'" display="this.display">
+            <div class="o_sf_page">
+                <h1 t-if="this.state.data.suggestions.length">People keep correcting this after the AI</h1>
+                <h1 t-else="">Nothing to learn yet</h1>
+                <p class="o_sf_lead">When somebody corrects the same thing <t t-out="this.state.data.enough"/> times after an AI, it appears here. You decide what to do with it: the AI learns nothing by itself.</p>
+                <article t-foreach="this.state.data.suggestions" t-as="suggestion" t-key="suggestion.id" class="o_sf_operation">
+                    <header>
+                        <img t-att-src="suggestion.icon" class="o_sf_app" alt=""/>
+                        <div class="o_sf_title">
+                            <h3><t t-out="suggestion.model"/>: <t t-out="suggestion.field"/></h3>
+                            <p>Corrected <t t-out="suggestion.count"/> times</p>
+                        </div>
+                    </header>
+                    <table class="o_sf_cases">
+                        <thead><tr><th>Where</th><th>The AI wrote</th><th>A person left</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="suggestion.cases" t-as="case" t-key="case_index">
+                                <td t-out="case.what"/>
+                                <td class="o_sf_was" t-out="case.was"/>
+                                <td class="o_sf_to" t-out="case.now"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <form t-if="this.state.open == suggestion.id" class="o_sf_teach" t-on-submit.prevent="() => this.save(suggestion)">
+                        <label t-attf-for="o_sf_teach_{{suggestion.id}}">What does the AI have to do from now on?</label>
+                        <textarea t-attf-id="o_sf_teach_{{suggestion.id}}" class="form-control" rows="3" placeholder="e.g. Write the phone with the prefix of the country" t-model.proxy="this.state.text"/>
+                        <button t-if="this.state.data.assistant" type="button" class="btn btn-link px-0" t-att-disabled="this.state.busy" t-on-click="() => this.write(suggestion)">Let the AI write it, and I correct it</button>
+                        <div class="o_sf_where">
+                            <label t-attf-for="o_sf_guide_{{suggestion.id}}">Where</label>
+                            <select t-attf-id="o_sf_guide_{{suggestion.id}}" class="form-select" t-model.proxy="this.state.guide">
+                                <option value="">A new guide</option>
+                                <option t-foreach="this.state.data.guides" t-as="guide" t-key="guide.id" t-att-value="guide.id" t-out="guide.name"/>
+                            </select>
+                        </div>
+                        <footer>
+                            <button type="submit" class="btn btn-primary" t-att-disabled="this.state.busy or !this.state.text.trim()">Save</button>
+                            <button type="button" class="btn btn-secondary" t-on-click="() => this.state.open = null">Go back</button>
+                        </footer>
+                    </form>
+                    <footer t-else="">
+                        <button type="button" class="btn btn-primary" t-att-disabled="this.state.busy" t-on-click="() => this.teach(suggestion)">Teach it how</button>
+                        <button type="button" class="btn btn-secondary" t-att-disabled="this.state.busy" t-on-click="() => this.makeRule(suggestion)">Ask before it changes this</button>
+                        <button type="button" class="btn btn-link ms-auto" t-att-disabled="this.state.busy" t-on-click="() => this.forget(suggestion)">It is nothing</button>
+                    </footer>
+                </article>
+            </div>
+        </Layout>
+        </div>
+    </t>
+</templates>

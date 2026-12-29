@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="skillforge.Mode">
+        <fieldset class="o_sf_mode">
+            <legend>When the AI wants to change something</legend>
+            <label class="form-check">
+                <input type="radio" name="o_sf_mode" class="form-check-input" t-att-checked="this.props.mode == 'manual'" t-on-change="() => this.choose('manual')"/>
+                <b>Ask me first</b>
+                <span>You see each change and say yes.</span>
+            </label>
+            <label class="form-check">
+                <input type="radio" name="o_sf_mode" class="form-check-input" t-att-checked="this.props.mode == 'auto'" t-on-change="() => this.choose('auto')"/>
+                <b>Do it at once</b>
+                <span>You can undo it. The rules, and what cannot be undone, still ask.</span>
+            </label>
+        </fieldset>
+    </t>
+</templates>
