@@ -15,7 +15,7 @@
                 <p t-elif="problem == 'client'">The app does not say who it is, or it could not be checked. Try again from the app.</p>
                 <p t-elif="problem == 'redirect'">The app wants the answer in an address that is not its own. Do not go on.</p>
                 <p t-else="">The app did not ask in the right way. Try again from the app.</p>
-                <a class="btn btn-secondary" href="/odoo">Go to Odoo</a>
+                <a class="btn btn-light border" href="/odoo">Go to Odoo</a>
             </t>
             <form t-else="" action="/skillforge/authorize" method="post">
                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -52,7 +52,7 @@
                 <p class="small text-muted">What it reads here is sent to <t t-out="client.name or host"/> and is treated with the conditions of your account there.</p>
                 <div class="d-flex gap-2">
                     <button type="submit" name="answer" value="allow" class="btn btn-primary">Connect</button>
-                    <button type="submit" name="answer" value="deny" class="btn btn-secondary">No</button>
+                    <button type="submit" name="answer" value="deny" class="btn btn-light border">No</button>
                 </div>
             </form>
         </t>

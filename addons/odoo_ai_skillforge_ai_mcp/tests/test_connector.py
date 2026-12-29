@@ -2,7 +2,8 @@
 
 import json
 
-from odoo.tests import tagged
+from odoo import fields
+from odoo.tests import HttpCase, tagged
 
 from odoo.addons.odoo_ai_skillforge.tests.common import SkillforgeCase
 
@@ -58,3 +59,36 @@ class TestConnector(SkillforgeCase):
         data = self.env["skillforge.connection"].with_user(self.ana).screen_data()
         self.assertEqual(data["native_apps"], ["Claude", "Claude Code", "ChatGPT"])
         self.assertTrue(data["native_address"].endswith("/mcp"))
+
+
+@tagged("post_install", "-at_install")
+class TestDoor(SkillforgeCase, HttpCase):
+    """The same connector, from outside."""
+
+    def test_it_says_which_app_and_speaks_the_language_of_the_person(self):
+        self.env["res.lang"]._activate_lang("es_ES")
+        self.env["ir.module.module"].search(
+            [("name", "=", "odoo_ai_skillforge")]
+        )._update_translations(["es_ES"])
+        self.ana.lang = "es_ES"
+        limit = fields.Datetime.add(fields.Datetime.now(), days=1)
+        key = self.env["res.users.apikeys"].with_user(self.ana)._generate("mcp", "Claude Code", limit)
+        self.env.flush_all()
+        call = {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "tools/call",
+            "params": {
+                "name": "skillforge_archive",
+                "arguments": {"model": "res.partner", "ids": self.shop.ids},
+            },
+        }
+        answer = self.url_open(
+            "/mcp",
+            data=json.dumps(call),
+            headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+        )
+        self.assertEqual(answer.status_code, 200)
+        operation = self.env["skillforge.operation"].search([("user_id", "=", self.ana.id)], limit=1)
+        self.assertEqual(operation.source, "Claude Code")
+        self.assertIn("Archivar", operation.name)
