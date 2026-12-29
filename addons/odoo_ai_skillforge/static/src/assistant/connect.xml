@@ -6,13 +6,13 @@
             <div class="o_sf_page">
                 <h1>Use the AI that you already have</h1>
                 <p class="o_sf_lead">You sign in with your Odoo user, with no keys to copy. The AI sees and does only what you can, and follows the rules of the company.</p>
-                <p t-if="this.state.data.closed" class="alert alert-warning">An administrator has decided that apps are not connected to this Odoo.</p>
+                <p t-if="this.state.data.closed" class="o_sf_notice">An administrator has decided that apps are not connected to this Odoo.</p>
                 <t t-else="">
                     <div class="o_sf_tabs" role="tablist">
                         <button t-foreach="this.apps" t-as="app" t-key="app.name" type="button" role="tab" t-att-aria-selected="this.app.name == app.name ? 'true' : 'false'" t-on-click="() => this.state.app = app.name" t-out="app.name"/>
                     </div>
                     <div class="o_sf_sheet" role="tabpanel">
-                        <p t-if="this.app.far and !this.isPublic" class="alert alert-warning"><t t-out="this.app.name"/> cannot reach this Odoo: it needs an address that starts with https and is open to the internet. Claude Code and Codex work from this computer.</p>
+                        <p t-if="this.app.far and !this.isPublic" class="o_sf_notice"><t t-out="this.app.name"/> cannot reach this Odoo: it needs an address that starts with https and is open to the internet. Claude Code and Codex work from this computer.</p>
                         <ol class="o_sf_how">
                             <li t-foreach="this.app.steps" t-as="step" t-key="step_index">
                                 <span t-out="step.text"/>
@@ -38,7 +38,7 @@
                         <button type="button" class="btn btn-secondary" t-on-click="() => this.disconnect(connection)">Disconnect</button>
                     </div>
                 </section>
-                <p t-if="this.state.data.native_address" class="text-muted">The apps that go in through the door of Odoo are disconnected in your profile, in Security.</p>
+                <p t-if="this.state.data.native_apps?.includes(this.app.name)" class="o_sf_look mt-2">The apps that go in through the door of Odoo are disconnected in your profile, in Security.</p>
                 <section t-if="this.state.data.admin">
                     <h2>Or talk to an AI inside Odoo</h2>
                     <p t-if="this.state.data.native">The AI of Odoo already works here. If you prefer another model, write its key, and everybody has an assistant with it.</p>

@@ -20,7 +20,7 @@
                     <b t-out="field['to'] or '-'"/>
                 </div>
             </div>
-            <div t-foreach="details" t-as="detail">
+            <div t-if="not effects" t-foreach="details" t-as="detail">
                 <span class="text-muted"><t t-out="detail['label']"/>:</span> <t t-out="detail['value']"/>
             </div>
         </div>

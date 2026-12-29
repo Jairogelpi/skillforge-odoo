@@ -118,6 +118,15 @@ class TestGuard(SkillforgeCase):
         found = self.env["res.partner"].search(rule.action_see_past()["domain"])
         self.assertTrue(all(p.color > 5 for p in found))
 
+    def test_a_ready_made_rule_speaks_every_language(self):
+        self.env["res.lang"]._activate_lang("es_ES")
+        self.env["ir.module.module"]._load_module_terms(["odoo_ai_skillforge"], ["es_ES"])
+        ids = self.env["skillforge.rule"].with_user(self.marta).add_starters({"delete_contact": None})
+        rule = self.env["skillforge.rule"].browse(ids)
+        self.assertEqual(rule.with_context(lang="en_US").name, "Delete contacts")
+        self.assertEqual(rule.with_context(lang="es_ES").name, "Borrar contactos")
+        self.assertIn("Archivar", rule.with_context(lang="es_ES").reason)
+
     def test_starters_fit_the_apps_that_are_installed(self):
         areas = self.env["skillforge.rule"].with_user(self.marta).starters_data()
         keys = {starter["key"] for area in areas for starter in area["starters"]}

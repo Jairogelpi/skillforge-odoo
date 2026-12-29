@@ -25,6 +25,16 @@ class SkillforgeOperation(models.Model):
     # A tool of Odoo
 
     @api.model
+    def _seen_values(self, tool, seen):
+        """In the history, what the AI of Odoo does is called like what the others do."""
+        if tool == NATIVE:
+            kinds = {row["kind"] for row in seen["rows"]}
+            same = kinds.pop() if len(kinds) == 1 else "changed"
+            name = {"created": "create", "deleted": "delete"}.get(same, "update")
+            tool = self.env["skillforge.tools"]._by_name()[name]
+        return super()._seen_values(tool, seen)
+
+    @api.model
     def _look_at_native(self, action, record, arguments, said, run):
         """A tool of Odoo, used by its AI.
 
@@ -146,7 +156,7 @@ class SkillforgeOperation(models.Model):
         body = self.env["ir.qweb"]._render(
             "odoo_ai_skillforge_ai.preview",
             {
-                "title": self._native_title(tool, arguments),
+                "title": self.env._("This is going to change") if tool == NATIVE else self.env._(tool.title),
                 "effects": seen["effects"],
                 "details": self.env["skillforge.tools"]._describe(tool, arguments),
                 "rules": [hit for hit in hits if hit["outcome"] == "ask"],
@@ -154,13 +164,6 @@ class SkillforgeOperation(models.Model):
             },
         )
         return body, False
-
-    @api.model
-    def _native_title(self, tool, arguments):
-        if tool != NATIVE:
-            return self.env._(tool.title)
-        action = self.env["ir.actions.server"].sudo().browse(arguments["action"])
-        return action.ai_tool_thinking_text or action.name
 
     @api.model
     def _tell_native(self, outcome, operation, said, answer):

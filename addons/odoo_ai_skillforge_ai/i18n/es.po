@@ -1,0 +1,139 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* odoo_ai_skillforge_ai
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e-20261226\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 15:09+0000\n"
+"PO-Revision-Date: 2026-12-29 15:09+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: odoo_ai_skillforge_ai
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge_ai.preview
+msgid "(archived)"
+msgstr "(archivado)"
+
+#. module: odoo_ai_skillforge_ai
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge_ai.preview
+msgid "(deleted)"
+msgstr "(borrado)"
+
+#. module: odoo_ai_skillforge_ai
+#: model:ir.model,name:odoo_ai_skillforge_ai.model_ai_agent
+msgid "AI Agent"
+msgstr "Agente de IA"
+
+#. module: odoo_ai_skillforge_ai
+#. odoo-python
+#: code:addons/odoo_ai_skillforge_ai/models/skillforge_operation.py:0
+#: code:addons/odoo_ai_skillforge_ai/models/skillforge_tools.py:0
+msgid "AI of Odoo"
+msgstr "IA de Odoo"
+
+#. module: odoo_ai_skillforge_ai
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_ai_agent__display_name
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_ir_actions_server__display_name
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_skillforge_ai__display_name
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_skillforge_operation__display_name
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_skillforge_tools__display_name
+msgid "Display Name"
+msgstr "Nombre mostrado"
+
+#. module: odoo_ai_skillforge_ai
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_ai_agent__id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_ir_actions_server__id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_skillforge_ai__id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_skillforge_operation__id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_skillforge_tools__id
+msgid "ID"
+msgstr "ID"
+
+#. module: odoo_ai_skillforge_ai
+#. odoo-python
+#: code:addons/odoo_ai_skillforge_ai/models/skillforge_operation.py:0
+msgid "It was not done"
+msgstr "No se ha hecho"
+
+#. module: odoo_ai_skillforge_ai
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge_ai.preview
+msgid "Needs your OK:"
+msgstr "Necesita tu visto bueno:"
+
+#. module: odoo_ai_skillforge_ai
+#. odoo-python
+#: code:addons/odoo_ai_skillforge_ai/models/skillforge_operation.py:0
+msgid "See it in SkillForge"
+msgstr "Verlo en SkillForge"
+
+#. module: odoo_ai_skillforge_ai
+#: model:ir.model,name:odoo_ai_skillforge_ai.model_ir_actions_server
+msgid "Server Action"
+msgstr "Acción de servidor"
+
+#. module: odoo_ai_skillforge_ai
+#: model:ir.model,name:odoo_ai_skillforge_ai.model_skillforge_ai
+msgid "SkillForge: AI"
+msgstr "SkillForge: IA"
+
+#. module: odoo_ai_skillforge_ai
+#: model:ir.module.module,shortdesc:base.module_odoo_ai_skillforge_ai
+msgid "SkillForge: AI of Odoo"
+msgstr "SkillForge: IA de Odoo"
+
+#. module: odoo_ai_skillforge_ai
+#: model:ir.model,name:odoo_ai_skillforge_ai.model_skillforge_operation
+msgid "SkillForge: Operation"
+msgstr "SkillForge: Operación"
+
+#. module: odoo_ai_skillforge_ai
+#: model:ir.model,name:odoo_ai_skillforge_ai.model_skillforge_tools
+msgid "SkillForge: Tools of the AI"
+msgstr "SkillForge: Herramientas de la IA"
+
+#. module: odoo_ai_skillforge_ai
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_ir_actions_server__skillforge_tool
+#: model:ir.model.fields,field_description:odoo_ai_skillforge_ai.field_ir_cron__skillforge_tool
+msgid "Skillforge Tool"
+msgstr "Herramienta de SkillForge"
+
+#. module: odoo_ai_skillforge_ai
+#: model:ir.module.module,summary:base.module_odoo_ai_skillforge_ai
+msgid "The AI of Odoo Enterprise follows the rules and the guides of SkillForge"
+msgstr "La IA de Odoo Enterprise sigue las reglas y las guías de SkillForge"
+
+#. module: odoo_ai_skillforge_ai
+#. odoo-python
+#: code:addons/odoo_ai_skillforge_ai/models/skillforge_tools.py:0
+msgid "The AI of Odoo has a question first. Ask it again."
+msgstr "La IA de Odoo tiene antes una pregunta. Pídeselo otra vez."
+
+#. module: odoo_ai_skillforge_ai
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge_ai.preview
+msgid "Then it waits for the OK of"
+msgstr "Después espera el visto bueno de"
+
+#. module: odoo_ai_skillforge_ai
+#. odoo-python
+#: code:addons/odoo_ai_skillforge_ai/models/skillforge_tools.py:0
+msgid "There is no such tool."
+msgstr "No existe esa herramienta."
+
+#. module: odoo_ai_skillforge_ai
+#. odoo-python
+#: code:addons/odoo_ai_skillforge_ai/models/skillforge_operation.py:0
+msgid "This is going to change"
+msgstr "Esto va a cambiar"
+
+#. module: odoo_ai_skillforge_ai
+#. odoo-python
+#: code:addons/odoo_ai_skillforge_ai/models/skillforge_operation.py:0
+msgid "Waiting for an OK"
+msgstr "Esperando un visto bueno"

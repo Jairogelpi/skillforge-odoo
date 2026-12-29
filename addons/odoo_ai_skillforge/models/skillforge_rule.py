@@ -30,7 +30,7 @@ class SkillforgeRule(models.Model):
     _inherit = ["mail.thread"]
     _order = "sequence, id"
 
-    name = fields.Char("Rule", required=True, tracking=True)
+    name = fields.Char("Rule", required=True, tracking=True, translate=True)
     active = fields.Boolean("On", default=True, tracking=True)
     sequence = fields.Integer(default=10)
     company_id = fields.Many2one(
@@ -86,7 +86,9 @@ class SkillforgeRule(models.Model):
         domain="[('share', '=', False)]",
         help="Empty for all the managers of SkillForge.",
     )
-    reason = fields.Text("Why", help="The AI and the person read it when the rule stops them.")
+    reason = fields.Text(
+        "Why", translate=True, help="The AI and the person read it when the rule stops them."
+    )
     starter = fields.Char(readonly=True, copy=False)
     icon = fields.Char(compute="_compute_icon")
     sentence = fields.Char(compute="_compute_sentence")
@@ -355,7 +357,7 @@ class SkillforgeRule(models.Model):
                 amount = float(amount or starter["amount"])
             ir_model = self.env["ir.model"]._get(starter["model"])
             names = starter.get("fields", ())
-            made += self.create(
+            rule = self.create(
                 {
                     "name": self._starter_name(starter, amount),
                     "model_id": ir_model.id,
@@ -371,6 +373,14 @@ class SkillforgeRule(models.Model):
                     "starter": starter["key"],
                 }
             )
+            langs = {code: self.with_context(lang=code) for code, _name in self.env["res.lang"].get_installed()}
+            rule.update_field_translations(
+                "name", {code: spoken._starter_name(starter, amount) for code, spoken in langs.items()}
+            )
+            rule.update_field_translations(
+                "reason", {code: str(spoken.env._(starter["why"])) for code, spoken in langs.items()}
+            )
+            made += rule
         return made.ids
 
     @api.model

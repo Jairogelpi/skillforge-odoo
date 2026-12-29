@@ -64,6 +64,7 @@ class TestNative(SkillforgeCase):
         self.assertEqual(self.shop.color, 3)
         operation = self.last(self.ana)
         self.assertEqual((operation.state, operation.source), ("done", "AI of Odoo"))
+        self.assertEqual(operation.name, "Change: Taller Norte")
         operation.with_user(self.ana).action_undo()
         self.assertEqual(self.shop.color, 1)
 
