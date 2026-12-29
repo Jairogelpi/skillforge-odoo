@@ -13,7 +13,7 @@ _lt = LazyTranslate(__name__)
 
 PREFIX = "skillforge_"
 # The AI of Odoo already knows how to do this, and SkillForge looks at it as well.
-KNOWN = {"find_documents", "describe_document", "search", "summarize", "create", "update"}
+KNOWN = {"find_documents", "describe_document", "search", "summarize", "update"}
 NATIVE = Tool("odoo_ai", _lt("AI of Odoo"), "A tool of the AI of Odoo.", hidden=True)
 MAX_GUIDES = 6000
 HERE = """# Skill: SkillForge
@@ -21,11 +21,22 @@ HERE = """# Skill: SkillForge
 Press the buttons of a document (confirm, post, validate, cancel), archive, delete, leave notes \
 and reminders, read the guides and the rules of the company, and undo what an AI did.
 Open the record first with skillforge_read: it says which buttons there are now. Never change the \
-state of a document by writing on it when there is a button for it."""
+state of a document by writing on it when there is a button for it.
+A document with lines (a quotation, an order, an invoice) is created whole with skillforge_create, \
+so that the person sees it and says yes once."""
+# What the AI of Odoo has to know to choose between its tool and ours.
+MORE = {
+    "create": "Create one document together with its lines: a quotation, an order, an invoice. "
+    "create_records cannot add lines and would leave the document empty, so use this one "
+    "whenever there are lines."
+}
 COMPANY = """The company has decided, in SkillForge, how an AI works here.
 Something is done only when a tool has said so. When the answer of a tool says "waiting", nothing \
 has changed yet: say who has to say yes, and do not try it another way.
-When a rule stops you, say which one and why, and do not look for a way around it."""
+When a rule stops you, say which one and why, and do not look for a way around it.
+A guide says how this company works. Before you prepare anything, see which guides are about it and \
+do everything they say. When a guide asks for something the person did not mention, such as one more \
+line, look for it in Odoo and add it."""
 # What the AI of Odoo understands of a schema. The rest is checked in SkillForge anyway.
 KEPT = ("type", "description", "enum", "minimum", "maxLength", "properties", "required", "items")
 
@@ -33,6 +44,9 @@ KEPT = ("type", "description", "enum", "minimum", "maxLength", "properties", "re
 def native_schema(schema):
     """The same schema, in the words that the AI of Odoo accepts."""
     kept = {key: value for key, value in schema.items() if key in KEPT}
+    if schema.get("additionalProperties"):
+        # It drops the keys that it does not know beforehand, so they travel as text.
+        return {"type": "string", "description": f"{schema['description']}. Write it as JSON."}
     if "items" in kept:
         kept["items"] = native_schema(kept["items"])
     if kept.get("type") == "object":
@@ -103,7 +117,7 @@ class SkillforgeTools(models.AbstractModel):
                 "skillforge_tool": tool.name,
                 "ai_tool_name": PREFIX + tool.name,
                 "ai_tool_thinking_text": title,
-                "ai_tool_description": tool.description,
+                "ai_tool_description": MORE.get(tool.name, tool.description),
                 "ai_tool_schema": json.dumps(native_schema(tool.input)),
             }
             if in_mcp:

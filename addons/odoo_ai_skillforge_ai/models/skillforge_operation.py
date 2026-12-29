@@ -13,6 +13,10 @@ from odoo.addons.odoo_ai_skillforge.tools.acting import Acting, working
 from .skillforge_tools import NATIVE
 
 ACTIVE = ("active_model", "active_id", "active_ids")
+WITHOUT_LINES = (
+    "This would create the document without its lines, and they cannot be added until somebody "
+    "says yes to it. Create it whole, with its lines, with skillforge_create."
+)
 
 
 class SkillforgeOperation(models.Model):
@@ -44,7 +48,10 @@ class SkillforgeOperation(models.Model):
         before = copy.deepcopy(said)
         source = self._native_source()
         confirmed, seen = self._heard(said)
-        acting = Acting(source=source, rehearsal=True)
+        # Only what is going to be shown is a trial: what can stay uses up its number.
+        acting = Acting(
+            source=source, rehearsal=True, trial=not self._goes_on([], confirmed, seen)
+        )
         asked = self._native_arguments(action, record, arguments, before)
         with self._trial():
             with working(self.env, acting):
@@ -86,10 +93,23 @@ class SkillforgeOperation(models.Model):
                 # It cannot be shown better than Odoo does it: ask as Odoo asks.
                 said["user_input_request"] = request
                 return None
+        elif not self._in_chat(said) and self._lacks_lines(rows):
+            return {"error": WITHOUT_LINES, "nothing_has_changed": True}
         outcome, operation = self._request(
             NATIVE, asked, confirmed=confirmed, seen=seen, source=source
         )
         return self._tell_native(outcome, operation, said, lambda done: done.get("native"))
+
+    @api.model
+    def _lacks_lines(self, rows):
+        """Whether a document that has lines is created with none."""
+        created = {row["model"] for row in rows if row["kind"] == "created"}
+        return any(
+            field.type == "one2many" and field.comodel_name.endswith(f"{model}.line")
+            for model in created
+            if not any(name.startswith(f"{model}.") for name in created)
+            for field in self.env[model]._fields.values()
+        )
 
     @api.model
     def _goes_on(self, hits, confirmed, seen):

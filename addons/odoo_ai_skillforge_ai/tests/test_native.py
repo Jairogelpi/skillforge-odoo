@@ -174,6 +174,37 @@ class TestNative(SkillforgeCase):
         self.native(self.ana, "skillforge_undo_operation", {"operation": operation.id}, self.chat())
         self.assertTrue(self.shop.active)
 
+    def test_a_document_is_created_with_its_lines(self):
+        line = {"name": "Reception", "type": "contact"}
+        values = json.dumps({"name": "Taller Sur", "child_ids": [line]})
+        arguments = {"model": "res.partner", "values": values}
+        self.native(self.ana, "skillforge_create", arguments, self.app())
+        operation = self.last(self.ana)
+        self.assertEqual(operation.state, "waiting")
+        self.assertEqual(len(operation.effects), 2)
+        operation.with_user(self.ana).action_accept()
+        made = self.env["res.partner"].search([("name", "=", "Taller Sur")])
+        self.assertEqual(made.child_ids.name, "Reception")
+
+    def test_a_document_without_its_lines_is_not_asked_for(self):
+        if "sale.order" not in self.env:
+            self.skipTest("Sales is not installed")
+        self.ana.group_ids += self.env.ref("sales_team.group_sale_salesman")
+        partner = {"field": "partner_id", "value": self.shop.id, "x2m_link_ids": None}
+        arguments = {
+            "explanation": "New",
+            "preview_menu_id": None,
+            "model_name": "sale.order",
+            "values": [{"field_values": [partner]}],
+        }
+        result = self.native(self.ana, "ai_tool_create_records", arguments, self.app())
+        self.assertIn("skillforge_create", result["error"])
+        self.assertFalse(self.last(self.ana))
+        # In the chat of Odoo the lines come right after, so nobody is in the way.
+        said = self.chat()
+        self.native(self.ana, "ai_tool_create_records", arguments, said)
+        self.assertTrue(said["user_input_request"])
+
     def test_what_the_company_wants_is_told(self):
         self.env["skillforge.guide"].create({"name": "Quotes", "when": "Always", "text": "Say hello"})
         agent = self.env.ref("ai.ai_default_agent")
