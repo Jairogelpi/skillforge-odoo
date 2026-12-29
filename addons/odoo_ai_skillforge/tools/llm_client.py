@@ -9,6 +9,9 @@ A conversation is a list of messages that JSON can keep:
 - ``{"role": "tool", "answers": [{"id", "content", "failed"}]}``
 
 ``raw`` is what the model said in its own words: some need to receive it back as it was.
+
+What was sent before is charged at a fraction of its price when the next message starts with
+exactly the same, so a conversation only grows at the end.
 """
 
 import json
@@ -26,6 +29,9 @@ PROVIDERS = {
     "mistral": ("Mistral", "https://api.mistral.ai/v1"),
 }
 CLAUDE_HOST = "api.anthropic.com"
+OPENROUTER_HOST = "openrouter.ai"
+OPENAI_HOST = "api.openai.com"
+REUSE = {"type": "ephemeral"}
 MAX_OUTPUT = 16000
 
 
@@ -35,9 +41,15 @@ class LlmError(Exception):
     The problem is one of: key, model, credit, busy, unreachable, answer.
     """
 
-    def __init__(self, message, problem="answer"):
+    def __init__(self, message, problem="answer", status=0):
         super().__init__(message)
         self.problem = problem
+        self.status = status
+
+    @property
+    def is_wrong_request(self):
+        """The provider did not understand something of what was sent."""
+        return self.status in (400, 422) and self.problem in ("answer", "model")
 
 
 @dataclass(frozen=True)
@@ -46,10 +58,20 @@ class Provider:
     model: str
     api_key: str = ""
     timeout: int = 120
+    # How much it thinks: low, medium, high. Empty for what the provider decides.
+    effort: str = ""
+    # The same text for the whole conversation, so that it reaches the machine that remembers it.
+    session: str = ""
+    # Ask the provider to charge only once for what is sent again.
+    reuse: bool = True
+
+    @property
+    def host(self):
+        return urlsplit(self.url).hostname
 
     @property
     def is_claude(self):
-        return urlsplit(self.url).hostname == CLAUDE_HOST
+        return self.host == CLAUDE_HOST
 
     def address(self, path):
         base = self.url.rstrip("/")
@@ -90,7 +112,9 @@ def _send(provider, path, method="POST", **kwargs):
         raise LlmError(type(err).__name__, "unreachable") from err
     if response.status_code != requests.codes.ok:
         raise LlmError(
-            f"HTTP {response.status_code}", _problem_of(response.status_code, response.text[:4000])
+            f"HTTP {response.status_code}",
+            _problem_of(response.status_code, response.text[:4000]),
+            response.status_code,
         )
     try:
         data = response.json()
@@ -103,6 +127,33 @@ def _send(provider, path, method="POST", **kwargs):
 
 def _dicts(value):
     return [item for item in value if isinstance(item, dict)] if isinstance(value, list) else []
+
+
+def _whole(value):
+    return max(int(value), 0) if isinstance(value, int | float) else 0
+
+
+def _used(fresh, reused, stored, output, cost=None):
+    """What an answer took, in tokens, and in dollars when the provider says it."""
+    cost = float(cost) if isinstance(cost, int | float) and not isinstance(cost, bool) else None
+    return {
+        "fresh": _whole(fresh),
+        "reused": _whole(reused),
+        "stored": _whole(stored),
+        "output": _whole(output),
+        "cost": cost,
+    }
+
+
+def _first_that_works(provider, path, ways, request):
+    """Send the request, and if the provider does not understand it, a plainer one."""
+    for index, (exact, effort) in enumerate(ways):
+        try:
+            return _send(provider, path, json=request(exact, effort)), effort
+        except LlmError as err:
+            if not err.is_wrong_request or index == len(ways) - 1:
+                raise
+    raise LlmError("nothing to send")
 
 
 # Claude
@@ -157,39 +208,40 @@ def _to_claude(messages, exact):
 
 
 def _ask_claude(provider, system, messages, tools):
-    def request(exact):
-        return {
+    def request(exact, effort):
+        start = {"type": "text", "text": system}
+        if provider.reuse:
+            start["cache_control"] = REUSE
+        body = {
             "model": provider.model,
             "max_tokens": MAX_OUTPUT,
-            "system": [
-                {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
-            ],
-            **(
-                {
-                    "tools": [
-                        {
-                            "name": tool["name"],
-                            "description": tool["description"],
-                            "input_schema": tool["input"],
-                        }
-                        for tool in tools
-                    ]
-                }
-                if tools
-                else {}
-            ),
+            "system": [start],
             "messages": _to_claude(messages, exact),
         }
+        if provider.reuse:
+            # One mark for the instructions and the tools, and another that follows the end.
+            body["cache_control"] = REUSE
+        if effort:
+            body["output_config"] = {"effort": effort}
+        if tools:
+            body["tools"] = [
+                {
+                    "name": tool["name"],
+                    "description": tool["description"],
+                    "input_schema": tool["input"],
+                }
+                for tool in tools
+            ]
+        return body
 
-    try:
-        data = _send(provider, "messages", json=request(True))
-    except LlmError as err:
-        # What it thought before only counts for the same model and the same conversation. If
-        # something of that changed, go on with what was said.
-        thought = any(isinstance(message.get("raw"), list) for message in messages)
-        if not thought or err.problem not in ("answer", "model"):
-            raise
-        data = _send(provider, "messages", json=request(False))
+    # Some models do not let you choose the effort. And what a model thought before only counts
+    # for the same model and the same conversation: if that changed, go on with what was said.
+    ways = [(True, provider.effort)]
+    if provider.effort:
+        ways.append((True, ""))
+    if any(isinstance(message.get("raw"), list) for message in messages):
+        ways.append((False, ""))
+    data, effort = _first_that_works(provider, "messages", ways, request)
     blocks = _dicts(data.get("content"))
     reason = data.get("stop_reason")
     calls = [
@@ -201,7 +253,20 @@ def _ask_claude(provider, system, messages, tools):
     if reason != "tool_use":
         calls = []
     text = "\n".join(str(b.get("text", "")) for b in blocks if b.get("type") == "text").strip()
-    return {"text": text, "calls": calls, "raw": blocks, "stop": stop}
+    usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
+    return {
+        "text": text,
+        "calls": calls,
+        "raw": blocks,
+        "stop": stop,
+        "effort": effort,
+        "usage": _used(
+            usage.get("input_tokens"),
+            usage.get("cache_read_input_tokens"),
+            usage.get("cache_creation_input_tokens"),
+            usage.get("output_tokens"),
+        ),
+    }
 
 
 # The API of OpenAI
@@ -248,32 +313,44 @@ def _arguments(value):
         return value
 
 
+def _usage_of_openai(usage):
+    """Here the total includes what was reused and what was stored."""
+    usage = usage if isinstance(usage, dict) else {}
+    detail = usage.get("prompt_tokens_details")
+    detail = detail if isinstance(detail, dict) else {}
+    reused, stored = _whole(detail.get("cached_tokens")), _whole(detail.get("cache_write_tokens"))
+    fresh = _whole(usage.get("prompt_tokens")) - reused - stored
+    return _used(fresh, reused, stored, usage.get("completion_tokens"), usage.get("cost"))
+
+
 def _ask_openai(provider, system, messages, tools):
-    data = _send(
-        provider,
-        "chat/completions",
-        json={
-            "model": provider.model,
-            "messages": _to_openai(system, messages),
-            **(
+    is_router = provider.host == OPENROUTER_HOST
+
+    def request(__, effort):
+        body = {"model": provider.model, "messages": _to_openai(system, messages)}
+        if provider.reuse and is_router and "claude" in provider.model:
+            # The other models do it by themselves.
+            body["cache_control"] = REUSE
+        if provider.reuse and provider.session and (is_router or provider.host == OPENAI_HOST):
+            body["prompt_cache_key"] = provider.session
+        if effort:
+            body |= {"reasoning": {"effort": effort}} if is_router else {"reasoning_effort": effort}
+        if tools:
+            body["tools"] = [
                 {
-                    "tools": [
-                        {
-                            "type": "function",
-                            "function": {
-                                "name": tool["name"],
-                                "description": tool["description"],
-                                "parameters": tool["input"],
-                            },
-                        }
-                        for tool in tools
-                    ]
+                    "type": "function",
+                    "function": {
+                        "name": tool["name"],
+                        "description": tool["description"],
+                        "parameters": tool["input"],
+                    },
                 }
-                if tools
-                else {}
-            ),
-        },
-    )
+                for tool in tools
+            ]
+        return body
+
+    ways = [(True, provider.effort), *([(True, "")] if provider.effort else [])]
+    data, effort = _first_that_works(provider, "chat/completions", ways, request)
     choices = _dicts(data.get("choices"))
     message = choices[0].get("message") if choices else None
     if not isinstance(message, dict):
@@ -301,6 +378,8 @@ def _ask_openai(provider, system, messages, tools):
         "calls": calls if stop == "done" else [],
         **({"raw": message} if exact else {}),
         "stop": stop,
+        "effort": effort,
+        "usage": _usage_of_openai(data.get("usage")),
     }
 
 
@@ -343,3 +422,42 @@ def transcribe(url, name, content, mimetype, *, model, api_key, timeout):
     if not isinstance(text, str) or not text.strip():
         raise LlmError("empty transcription")
     return text.strip()
+
+
+def _plain_name(model):
+    """The same model is written in several ways: anthropic/claude-x-1.5 and claude-x-1-5-20260101."""
+    name = re.sub(r"[._]", "-", model.lower().rpartition("/")[2])
+    return re.sub(r"-(\d{8}|\d{4}-\d{2}-\d{2})$", "", name)
+
+
+def list_prices(models, timeout=20):
+    """What each model costs, in dollars for a million tokens, from the public list of OpenRouter.
+
+    It is asked without any key, and the names of the models are not sent.
+    """
+    everyone = Provider(PROVIDERS["openrouter"][1], "", timeout=timeout)
+    wanted = {_plain_name(model): model for model in models if model}
+    found = {}
+    for item in _dicts(_send(everyone, "models", "GET").get("data")):
+        name = str(item.get("id") or "")
+        mine = name if name in models else wanted.get(_plain_name(name))
+        price = item.get("pricing")
+        if not mine or not isinstance(price, dict) or (mine in found and name != mine):
+            continue
+        try:
+            known = {
+                key: float(price[theirs]) * 1_000_000
+                for key, theirs in (
+                    ("fresh", "prompt"),
+                    ("output", "completion"),
+                    ("reused", "input_cache_read"),
+                    ("stored", "input_cache_write"),
+                )
+                if price.get(theirs) is not None
+            }
+        except (TypeError, ValueError):
+            continue
+        # A price below zero means that it depends on the model that answers.
+        if {"fresh", "output"} <= set(known) and min(known.values()) >= 0:
+            found[mine] = known
+    return found

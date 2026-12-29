@@ -12,7 +12,9 @@ from . import (  # isort: skip
     skillforge_guard,
     skillforge_guide,
     skillforge_operation,
+    skillforge_question,
     skillforge_chat,
     skillforge_rule,
     skillforge_tools,
+    skillforge_usage,
 )

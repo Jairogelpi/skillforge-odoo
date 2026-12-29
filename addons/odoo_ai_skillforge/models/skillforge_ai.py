@@ -1,5 +1,6 @@
 # Copyright 2026 jairogelpi
 
+import hashlib
 import logging
 import re
 
@@ -19,6 +20,9 @@ PARAM_MODEL = "skillforge.ai_model"
 PARAM_KEY = "skillforge.ai_key"
 PARAM_TIMEOUT = "skillforge.ai_timeout"
 PARAM_MANAGERS = "skillforge.ai_managers"
+PARAM_QUICK = "skillforge.ai_quick_model"
+# The models that do not let anybody choose how much they think.
+PARAM_FIXED_EFFORT = "skillforge.ai_fixed_effort"
 DEFAULT_TIMEOUT = 120
 MAX_TEXT = 24000
 
@@ -47,30 +51,65 @@ class SkillforgeAi(models.AbstractModel):
         return False
 
     @api.model
-    def _provider(self):
+    def _provider(self, level="main", chat=None):
+        """The model that is going to answer. The quick one, or the main one thinking less, goes
+        first; the main one goes on when it is needed."""
         params = self.env["ir.config_parameter"].sudo()
+        saving = self.env["skillforge.usage"]._is_saving()
+        model, effort = params.get_str(PARAM_MODEL), ""
+        if saving and level == "quick":
+            quick = params.get_str(PARAM_QUICK)
+            if quick:
+                model = quick
+            elif model not in params.get_str(PARAM_FIXED_EFFORT).split(","):
+                effort = "low"
         return llm_client.Provider(
             params.get_str(PARAM_URL),
-            params.get_str(PARAM_MODEL),
+            model,
             params.get_str(PARAM_KEY),
             params.get_int(PARAM_TIMEOUT, DEFAULT_TIMEOUT),
+            effort=effort,
+            session=self._session_of(chat) if chat else "",
+            reuse=saving,
         )
 
     @api.model
-    def _converse(self, instructions, messages, tools):
+    def _session_of(self, chat):
+        """It tells the provider that it is the same conversation, and nothing else."""
+        secret = self.env["ir.config_parameter"].sudo().get_str("database.uuid")
+        return hashlib.sha256(f"{secret}-{chat.id}".encode()).hexdigest()[:32]
+
+    @api.model
+    def _converse(self, instructions, messages, tools, level="main", chat=None):
         if not self._can_chat():
             raise UserError(self.env._("Set up an AI in the settings of SkillForge."))
+        Usage = self.env["skillforge.usage"]
+        if Usage._is_over():
+            raise llm_client.LlmError("the limit of the month", "limit")
+        provider = self._provider(level, chat)
         try:
-            return llm_client.converse(self._provider(), instructions, messages, tools)
+            reply = llm_client.converse(provider, instructions, messages, tools)
         except llm_client.LlmError as err:
             _logger.warning("The AI of SkillForge did not answer: %s", err)
             raise
+        if provider.effort and reply.get("effort") == "":
+            self._remember_fixed_effort(provider.model)
+        if reply.get("usage"):
+            origin = {"chat_id": chat.id, "turn": chat.turn} if chat else {}
+            Usage._note_answer(provider, reply["usage"], level=level, **origin)
+        return reply
+
+    @api.model
+    def _remember_fixed_effort(self, model):
+        params = self.env["ir.config_parameter"].sudo()
+        known = [name for name in params.get_str(PARAM_FIXED_EFFORT).split(",") if name]
+        params.set_str(PARAM_FIXED_EFFORT, ",".join([*known, model][-20:]))
 
     @api.model
     def _complete(self, instructions, text):
         messages = [{"role": "user", "text": text[:MAX_TEXT]}]
         try:
-            reply = self._converse(instructions, messages, [])
+            reply = self._converse(instructions, messages, [], level="quick")
         except llm_client.LlmError as err:
             raise UserError(self.env["skillforge.chat"]._problem_text(err.problem)) from err
         if not reply["text"]:

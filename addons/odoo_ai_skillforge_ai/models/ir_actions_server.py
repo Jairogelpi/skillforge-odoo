@@ -20,14 +20,27 @@ class IrActionsServer(models.Model):
         self.ensure_one()
         said = tools_context if tools_context is not None else {}
         if self.skillforge_tool:
-            return self._skillforge_use(arguments, said)
+            return self._skillforge_shorten(self._skillforge_use(arguments, said))
         if acting_of(self.env):
             # It is part of something that is already being looked at.
             return super()._ai_tool_run(record, arguments, said)
         Operation = self.env(su=False)["skillforge.operation"]
-        return Operation._look_at_native(
-            self, record, arguments, said, super()._ai_tool_run
+        return self._skillforge_shorten(
+            Operation._look_at_native(self, record, arguments, said, super()._ai_tool_run)
         )
+
+    def _skillforge_shorten(self, result):
+        """The same data with fewer letters, also when the tool is one of Odoo."""
+        if not isinstance(result, dict):
+            return result
+        tools = self.env(su=False)["skillforge.tools"]
+        source = tools.env["skillforge.operation"]._native_source()
+        in_chat = "response" in result
+        content = result["response"] if in_chat else result
+        if not isinstance(content, dict):
+            return result
+        shorter = json.loads(tools._hand_over(content, source))
+        return {**result, "response": shorter} if in_chat else shorter
 
     def _skillforge_use(self, arguments, said):
         """A tool of SkillForge. In the chat, the person sees it there and says yes there."""

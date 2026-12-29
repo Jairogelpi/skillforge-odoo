@@ -7,6 +7,7 @@ from odoo import Command, api, models
 from odoo.exceptions import UserError
 from odoo.tools import LazyTranslate
 
+from odoo.addons.odoo_ai_skillforge.tools import compact
 from odoo.addons.odoo_ai_skillforge.tools.ai_tool import Tool
 
 _lt = LazyTranslate(__name__)
@@ -36,7 +37,8 @@ has changed yet: say who has to say yes, and do not try it another way.
 When a rule stops you, say which one and why, and do not look for a way around it.
 A guide says how this company works. Before you prepare anything, see which guides are about it and \
 do everything they say. When a guide asks for something the person did not mention, such as one more \
-line, look for it in Odoo and add it."""
+line, look for it in Odoo and add it.
+""" + compact.HOW_TO_READ
 # What the AI of Odoo understands of a schema. The rest is checked in SkillForge anyway.
 KEPT = ("type", "description", "enum", "minimum", "maxLength", "properties", "required", "items")
 

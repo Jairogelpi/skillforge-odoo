@@ -1,19 +1,29 @@
 # Copyright 2026 jairogelpi
 
-import json
 from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from ..tools import llm_client, schema
+from ..tools import compact, llm_client, schema
+from .skillforge_ai import PARAM_QUICK
 from .skillforge_rule import MANAGER
 from .skillforge_tools import INSTRUCTIONS
 
 KEPT_DAYS = 30
 MAX_STEPS = 16
 MAX_ANSWER = 40000
+MAX_KEPT_TEXT = 4000
 MAX_TEXT = 20000
+# When the quick model gives way to the main one.
+MAX_WRONG = 2
+MAX_QUICK_STEPS = 8
+# After this, the provider has forgotten the conversation and charges all of it again.
+FORGOTTEN_AFTER = timedelta(minutes=5)
+FRESH_TURNS = 2
+MIN_OLD = 2000
+AGAIN = "That answer was not good enough. Look at it again from the start, more carefully."
+OLD = "(Old data, left out. Ask for it again if you need it.)"
 
 HERE = f"""{INSTRUCTIONS}
 You talk to the person inside Odoo. Call the tools directly and never ask in writing whether to go \
@@ -45,6 +55,13 @@ class SkillforgeChat(models.Model):
     entries = fields.Json()
     trying = fields.Char(help="The guide that is being tried: nothing is changed.")
     steps = fields.Integer(help="How many times the AI has answered since the person spoke.")
+    turn = fields.Integer(help="How many times the person has spoken.")
+    level = fields.Selection(
+        [("quick", "Quick"), ("main", "Main")], default="quick",
+        help="It starts quick. When it gets stuck, the main model goes on until the end.",
+    )
+    spoken_at = fields.Datetime(help="When the provider last heard this conversation.")
+    usage_ids = fields.One2many("skillforge.usage", "chat_id")
     operation_ids = fields.One2many("skillforge.operation", "chat_id")
 
     # What the screen calls
@@ -62,6 +79,7 @@ class SkillforgeChat(models.Model):
             "chats": [{"id": other.id, "name": other.name} for other in chats],
             "chat": chat._card() if chat else None,
             "examples": self._examples(),
+            "questions": self.env["skillforge.question"].screen_data()["questions"][:6],
         }
 
     @api.model
@@ -82,8 +100,10 @@ class SkillforgeChat(models.Model):
         ][:4]
 
     @api.model
-    def say(self, chat_id, text, trying=None):
-        """The person writes. What was still waiting is left undone: they went on."""
+    def say(self, chat_id, text, trying=None, ask_ai=False):
+        """The person writes. What was still waiting is left undone: they went on.
+
+        If Odoo already knows how to answer it, no AI is asked."""
         text = (text or "").strip()
         if not text:
             raise UserError(self.env._("Write something first."))
@@ -104,7 +124,11 @@ class SkillforgeChat(models.Model):
                     "trying": trying or False,
                 }
             )
-        messages = list(chat.messages or [])
+        chat.turn += 1
+        kept = self.env["skillforge.question"]
+        if not (ask_ai or chat.trying) and self.env["skillforge.usage"]._is_saving():
+            kept = kept._match(text)
+        messages = chat._lighten()
         # It goes with the first message and not with the rules, which have to stay the same.
         about = "" if messages else chat._about()
         messages.append({"role": "user", "text": about + text})
@@ -115,6 +139,37 @@ class SkillforgeChat(models.Model):
                 "steps": 0,
             }
         )
+        if kept:
+            chat._answer_without_ai(kept)
+        return chat._card()
+
+    @api.model
+    def look_again(self, chat_id):
+        """The answer was not good. The main model looks at it from the start."""
+        chat = self.browse(chat_id)._mine()
+        if chat._is_working() or chat._pending_calls():
+            raise UserError(self.env._("The AI is still working on this conversation."))
+        chat._go_up()
+        chat.write(
+            {
+                "messages": [*(chat.messages or []), {"role": "user", "text": AGAIN}],
+                "entries": [
+                    *(chat.entries or []),
+                    {"kind": "me", "text": self.env._("Look at it again, more carefully.")},
+                ],
+                "steps": 0,
+                "turn": chat.turn + 1,
+            }
+        )
+        return chat._card()
+
+    @api.model
+    def keep(self, chat_id, name):
+        """From now on, Odoo answers this question without AI."""
+        chat = self.browse(chat_id)._mine()
+        calls = chat._looked_at()
+        cost = sum(chat.usage_ids.filtered(lambda u: u.turn == chat.turn).mapped("cost"))
+        self.env["skillforge.question"]._keep(name, calls, cost)
         return chat._card()
 
     @api.model
@@ -147,6 +202,122 @@ class SkillforgeChat(models.Model):
         chat.operation_ids.filtered(lambda c: c.state == "waiting").sudo(False).action_refuse()
         chat.unlink()
         return True
+
+    # Spend less
+
+    def _answer_without_ai(self, question):
+        """The AI is told too, in case the person goes on talking about it."""
+        try:
+            with self.env.cr.savepoint():
+                told = question._answer(chat_id=self.id, turn=self.turn, source=self.env._("Assistant"))
+        except (UserError, AccessError, ValueError):
+            # Something of the document is no longer there, or this person cannot see it.
+            return
+        self.entries = [*(self.entries or []), {"kind": "kept", **told}]
+        data = compact.write(told["tables"])[:MAX_KEPT_TEXT]
+        text = f"(Odoo answered this from its data, without you: {data})"
+        self.messages = [*(self.messages or []), {"role": "assistant", "text": text, "calls": []}]
+
+    def _looked_at(self):
+        """Where the last answer comes from: the last time that the AI looked for something."""
+        messages = self.messages or []
+        start = max((i for i, m in enumerate(messages) if m["role"] == "user"), default=0)
+        turn = messages[start:]
+        wrong = {
+            answer["id"]
+            for message in turn
+            if message["role"] == "tool"
+            for answer in message["answers"]
+            if answer.get("failed")
+        }
+        for message in reversed(turn):
+            calls = [
+                {"name": call["name"], "input": call["input"]}
+                for call in message.get("calls") or []
+                if call["name"] in ("search", "summarize") and call["id"] not in wrong
+            ]
+            if calls:
+                return calls
+        return []
+
+    def _keepable(self):
+        """The question that can be kept, or nothing."""
+        entries = self.entries or []
+        if self.trying or not entries or entries[-1]["kind"] != "say" or self._is_working():
+            return ""
+        last = max(i for i, entry in enumerate(entries) if entry["kind"] == "me")
+        text = entries[last]["text"]
+        calls = self._looked_at()
+        questions = self.env["skillforge.question"]
+        if any(entry["kind"] not in ("look", "say") for entry in entries[last + 1 :]):
+            return ""
+        try:
+            ready = calls and not questions._why_not(calls) and not questions._match(text)
+        except (UserError, AccessError, ValueError):
+            return ""
+        return text[:200] if ready else ""
+
+    def _go_up(self):
+        """From here on, the main model."""
+        if self.level == "main":
+            return
+        self.level = "main"
+        if self.env["ir.config_parameter"].sudo().get_str(PARAM_QUICK):
+            # What one model thought is of no use to another.
+            self.messages = self._without_thoughts(self.messages or [])
+
+    @api.model
+    def _without_thoughts(self, messages):
+        return [{key: value for key, value in m.items() if key != "raw"} for m in messages]
+
+    def _is_stuck(self):
+        """The quick model is not getting there."""
+        messages = self.messages or []
+        start = max((i for i, m in enumerate(messages) if m["role"] == "user"), default=0)
+        wrong = sum(
+            bool(answer.get("failed"))
+            for message in messages[start:]
+            if message["role"] == "tool"
+            for answer in message["answers"]
+        )
+        return wrong >= MAX_WRONG or self.steps >= MAX_QUICK_STEPS
+
+    def _lighten(self):
+        """The messages, without the data of long ago.
+
+        Only when the provider has already forgotten the conversation: until then, sending the same
+        again is cheaper than sending less."""
+        messages = list(self.messages or [])
+        now = fields.Datetime.now()
+        if (
+            not self.spoken_at
+            or now - self.spoken_at < FORGOTTEN_AFTER
+            or not self.env["skillforge.usage"]._is_saving()
+        ):
+            return messages
+        turns = [i for i, message in enumerate(messages) if message["role"] == "user"]
+        recent = turns[-FRESH_TURNS] if len(turns) >= FRESH_TURNS else 0
+        old = [
+            answer
+            for message in messages[:recent]
+            if message["role"] == "tool"
+            for answer in message["answers"]
+        ]
+        if sum(len(answer["content"]) for answer in old) < MIN_OLD:
+            return messages
+        lighter = [
+            {
+                **message,
+                "answers": [
+                    {**answer, "content": OLD} if len(answer["content"]) > len(OLD) else answer
+                    for answer in message["answers"]
+                ],
+            }
+            if message["role"] == "tool"
+            else message
+            for message in messages[:recent]
+        ]
+        return self._without_thoughts([*lighter, *messages[recent:]])
 
     # How it works
 
@@ -232,9 +403,11 @@ class SkillforgeChat(models.Model):
             answers.append(self._to_answer(call["id"], content, failed))
         self._answer(answers)
 
-    @api.model
     def _to_answer(self, call_id, content, failed=False):
-        text = json.dumps(content, ensure_ascii=False, default=str)
+        source = self.env._("Assistant")
+        text = self.env["skillforge.tools"]._hand_over(
+            content, source, chat_id=self.id, turn=self.turn, company_id=self.company_id.id
+        )
         if len(text) > MAX_ANSWER:
             text = f"{text[:MAX_ANSWER]}… (cut: ask for less)"
         return {"id": call_id, "content": text, **({"failed": True} if failed else {})}
@@ -249,6 +422,7 @@ class SkillforgeChat(models.Model):
             "unreachable": self.env._("The AI could not be reached. Try again in a moment."),
             "refused": self.env._("The AI did not want to answer this."),
             "length": self.env._("The answer was too long. Ask for less at once."),
+            "limit": self.env._("The AI has reached the limit of the month. A manager can raise it in the settings."),
             "steps": self.env._("It took too many steps. Say how to go on."),
         }
         return texts.get(problem) or self.env._("The AI did not answer well. Try again.")
@@ -259,7 +433,7 @@ class SkillforgeChat(models.Model):
             {
                 "kind": "failed",
                 "text": self._problem_text(problem),
-                "retry": problem not in ("steps", "refused"),
+                "retry": problem not in ("steps", "refused", "limit"),
             },
         ]
 
@@ -276,11 +450,16 @@ class SkillforgeChat(models.Model):
             for tool in tools._allowed()
         ]
         instructions = HERE + self.env["skillforge.guide"]._tell_ai()
+        if self.level == "quick" and self._is_stuck():
+            self._go_up()
         try:
-            reply = self.env["skillforge.ai"]._converse(instructions, self.messages, specs)
-            if not reply["text"] and not reply["calls"] and reply["stop"] == "done":
-                # Some models say nothing now and then: ask once more before giving up.
-                reply = self.env["skillforge.ai"]._converse(instructions, self.messages, specs)
+            reply = self._ask(instructions, specs)
+            if reply["stop"] != "done" or not (reply["text"] or reply["calls"]):
+                # Some models say nothing now and then, or leave it halfway: ask once more, and if
+                # it was the quick one, the main one.
+                if self.level == "quick" or reply["stop"] == "done":
+                    self._go_up()
+                    reply = self._ask(instructions, specs)
         except llm_client.LlmError as err:
             self._fail(err.problem)
             return
@@ -319,6 +498,13 @@ class SkillforgeChat(models.Model):
                 answers.append(self._told(call["id"], outcome))
         self.entries = entries
         self._answer(answers)
+
+    def _ask(self, instructions, specs):
+        reply = self.env["skillforge.ai"]._converse(
+            instructions, self.messages, specs, level=self.level or "main", chat=self
+        )
+        self.spoken_at = fields.Datetime.now()
+        return reply
 
     def _told(self, call_id, outcome):
         content = outcome["result"] if outcome["ok"] else {"error": outcome["error"]}
@@ -362,7 +548,14 @@ class SkillforgeChat(models.Model):
             "entries": entries,
             "working": self._is_working(),
             "waiting": [c.id for c in self.operation_ids.sorted("id") if c.state == "waiting"],
+            "keep": self._keepable(),
+            "can_look_again": self._can_look_again(),
         }
+
+    def _can_look_again(self):
+        last = (self.entries or [{}])[-1].get("kind")
+        saving = self.env["skillforge.usage"]._is_saving()
+        return bool(saving and self.level == "quick" and last == "say" and not self._is_working())
 
     @api.autovacuum
     def _gc_chats(self):

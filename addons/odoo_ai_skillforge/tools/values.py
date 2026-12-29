@@ -22,7 +22,7 @@ SILENT = {
 POINTERS = {"res_id", "res_model", "res_model_id"}
 # What Odoo writes for itself while it works.
 NOISE = ("ai.", "mail.", "bus.", "ir.", "discuss.", "digest.", "base.", "res.users", "skillforge.")
-WORTH = {"mail.activity", "skillforge.rule", "skillforge.guide"}
+WORTH = {"mail.activity", "skillforge.rule", "skillforge.guide", "skillforge.question"}
 
 
 def is_worth_telling(model):

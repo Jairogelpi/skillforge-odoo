@@ -10,6 +10,12 @@ access_event_manager,skillforge.event manager,skillforge.event,odoo_ai_skillforg
 access_correction_manager,skillforge.correction manager,skillforge.correction,odoo_ai_skillforge.group_manager,r,
 access_suggestion_manager,skillforge.suggestion manager,skillforge.suggestion,odoo_ai_skillforge.group_manager,ru,
 access_chat_user,skillforge.chat user,skillforge.chat,base.group_user,r,"[('user_id', '=', user.id)]"
+access_question_user,skillforge.question user,skillforge.question,base.group_user,r,"['|', ('user_id', '=', user.id), ('shared', '=', True)]"
+access_question_own,skillforge.question: delete mine,skillforge.question,base.group_user,d,"[('user_id', '=', user.id)]"
+access_usage_manager,skillforge.usage manager,skillforge.usage,odoo_ai_skillforge.group_manager,r,
+access_price_manager,skillforge.price manager,skillforge.price,odoo_ai_skillforge.group_manager,crud,
+rule_question_company,skillforge.question: multi-company,skillforge.question,,crud,"[('company_id', 'in', company_ids)]"
+rule_usage_company,skillforge.usage: multi-company,skillforge.usage,,crud,"[('company_id', 'in', company_ids)]"
 rule_rule_company,skillforge.rule: multi-company,skillforge.rule,,crud,"[('company_id', 'in', [False, *company_ids])]"
 rule_guide_company,skillforge.guide: multi-company,skillforge.guide,,crud,"[('company_id', 'in', [False, *company_ids])]"
 rule_guide_version_company,skillforge.guide.version: multi-company,skillforge.guide.version,,crud,"[('guide_id.company_id', 'in', [False, *company_ids])]"

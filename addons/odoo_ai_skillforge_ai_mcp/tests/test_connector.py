@@ -51,6 +51,18 @@ class TestConnector(SkillforgeCase):
         self.assertIn("Ask the shop", answer["error"])
         self.assertEqual(self.shop.color, 1)
 
+    def test_the_data_of_odoo_goes_compact_too(self):
+        self.env["res.partner"].create([{"name": f"Shop {number}"} for number in range(5)])
+        given = {"model_name": "res.partner", "domain": "[('name', '=like', 'Shop _')]"}
+        told = self.use(self.ana, "ai_tool_search", fields=["name", "email", "phone"], **given)["response"]
+        self.assertEqual(told["records"]["columns"][:2], ["id", "name"])
+        self.assertEqual(len(told["records"]["rows"]), 5)
+        noted = self.env["skillforge.usage"].search([("kind", "=", "data")], limit=1)
+        self.assertGreater(noted.full, noted.sent)
+        self.env["ir.config_parameter"].sudo().set_bool("skillforge.no_saving", True)
+        told = self.use(self.ana, "ai_tool_search", fields=["name", "email", "phone"], **given)["response"]
+        self.assertEqual(told["records"][0]["name"][:4], "Shop")
+
     def test_what_the_company_wants_is_told(self):
         self.env["skillforge.guide"].create({"name": "Quotes", "when": "Always", "text": "Say hello"})
         self.assertIn("Say hello", self.use(self.ana, "ai_tool_mcp_retrieve_initial_context"))

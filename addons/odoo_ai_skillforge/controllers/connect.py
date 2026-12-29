@@ -359,6 +359,8 @@ class Connect(http.Controller):
             outcome, operation = tools._call(name, arguments, only_look=only_look, source=app)
             if operation.sudo().state == "waiting":
                 outcome["result"]["the_person_says_yes_here"] = f"{base}/odoo/skillforge"
+            if outcome["ok"]:
+                outcome["text"] = tools._hand_over(outcome["result"], app)
             return outcome
 
         status, body = mcp.answer(

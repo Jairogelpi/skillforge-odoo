@@ -7,7 +7,6 @@ It speaks the version without sessions (2026-07-28) and the previous ones, which
 """
 
 import base64
-import json
 import re
 
 MODERN = ("2026-07-28",)
@@ -79,7 +78,7 @@ def answer(message, headers, *, instructions, tools, use):
     """Answer one message with the status and the body, or no body when there is nothing to say.
 
     ``tools`` is a list of dictionaries (name, title, description, input, reads, destructive), and
-    ``use`` a function of the name and the arguments that returns {"ok", "result" | "error"}.
+    ``use`` a function of the name and the arguments that returns {"ok", "text" | "error"}.
     """
     if (
         not isinstance(message, dict)
@@ -129,12 +128,7 @@ def answer(message, headers, *, instructions, tools, use):
         if not outcome["ok"]:
             content = [{"type": "text", "text": outcome["error"]}]
             return result({"content": content, "isError": True})
-        text = json.dumps(outcome["result"], ensure_ascii=False, default=str)
-        value = json.loads(text)
-        if not isinstance(value, dict):
-            value = {"result": value}
-            text = json.dumps(value, ensure_ascii=False)
-        content = [{"type": "text", "text": text}]
-        return result({"content": content, "structuredContent": value, "isError": False})
+        # Only once. The same thing again as structured content would be charged twice by some apps.
+        return result({"content": [{"type": "text", "text": outcome["text"]}], "isError": False})
     status = 404 if modern else 200
     return problem(status, message_id, -32601, f"Unknown method: {method[:80]}")

@@ -273,7 +273,7 @@ class TestConnect(HttpCase, SkillforgeCase):
         __, tokens = self.connect(self.ana)
         found = self.use(tokens, "search", model="res.partner", text="Taller Norte")
         self.assertIn("Taller Norte", found["content"][0]["text"])
-        value = self.change(tokens, color=3)["structuredContent"]
+        value = json.loads(self.change(tokens, color=3)["content"][0]["text"])
         self.assertEqual(value["status"], "waiting")
         self.assertTrue(value["the_person_says_yes_here"].startswith(self.base_url()))
         self.assertEqual(self.shop.color, 1)

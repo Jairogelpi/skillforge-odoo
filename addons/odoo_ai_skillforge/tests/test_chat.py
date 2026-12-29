@@ -23,8 +23,9 @@ def says(text="", *calls):
     }
 
 
-@tagged("post_install", "-at_install")
-class TestChat(SkillforgeCase):
+class ChatCase(SkillforgeCase):
+    """Talking to an AI that says what the test wants."""
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -61,6 +62,39 @@ class TestChat(SkillforgeCase):
         values = {"model": "res.partner", "ids": [self.shop.id], "values": {"color": color}}
         return ("update", values)
 
+    def send(self, url, answers, messages, tools=()):
+        sent = []
+
+        def request(method, address, **kwargs):
+            sent.append((method, address, kwargs))
+            status, body = answers[len(sent) - 1]
+            response = requests.Response()
+            response.status_code = status
+            response._content = json.dumps(body).encode()
+            return response
+
+        provider = llm_client.Provider(url, "m", "the-key", 5)
+        with patch.object(requests, "request", side_effect=request):
+            try:
+                return llm_client.converse(provider, "Rules", messages, tools), sent
+            except llm_client.LlmError as err:
+                return err, sent
+
+    talked = [
+        {"role": "user", "text": "Hello"},
+        {
+            "role": "assistant",
+            "text": "",
+            "calls": [{"id": "1", "name": "find", "input": {"words": "x"}}],
+        },
+        {"role": "tool", "answers": [{"id": "1", "content": "{}", "failed": True}]},
+        {"role": "user", "text": "And now?"},
+    ]
+    tool = {"name": "find", "description": "Find", "input": {"type": "object", "properties": {}}}
+
+
+@tagged("post_install", "-at_install")
+class TestChat(ChatCase):
     def test_it_looks_and_answers(self):
         card = self.talk(
             "Who is Taller Norte?",
@@ -88,7 +122,7 @@ class TestChat(SkillforgeCase):
         self.assertTrue(card["entries"][-1]["operation"]["can_undo"])
         card = self.talk(None, says("Done."), chat_id=card["id"])
         self.assertEqual(self.kinds(card), ["me", "operation", "say"])
-        self.assertIn('"status": "done"', self.seen[0][0][-1]["answers"][0]["content"])
+        self.assertIn('"status":"done"', self.seen[0][0][-1]["answers"][0]["content"])
 
     def test_the_ai_knows_that_it_waits_for_another_person(self):
         self.rule()
@@ -177,36 +211,6 @@ class TestChat(SkillforgeCase):
         self.assertEqual(self.kinds(self.talk("Hello", says("Hello"))), ["me", "say"])
 
     # The two ways of talking to a model
-
-    def send(self, url, answers, messages, tools=()):
-        sent = []
-
-        def request(method, address, **kwargs):
-            sent.append((method, address, kwargs))
-            status, body = answers[len(sent) - 1]
-            response = requests.Response()
-            response.status_code = status
-            response._content = json.dumps(body).encode()
-            return response
-
-        provider = llm_client.Provider(url, "m", "the-key", 5)
-        with patch.object(requests, "request", side_effect=request):
-            try:
-                return llm_client.converse(provider, "Rules", messages, tools), sent
-            except llm_client.LlmError as err:
-                return err, sent
-
-    talked = [
-        {"role": "user", "text": "Hello"},
-        {
-            "role": "assistant",
-            "text": "",
-            "calls": [{"id": "1", "name": "find", "input": {"words": "x"}}],
-        },
-        {"role": "tool", "answers": [{"id": "1", "content": "{}", "failed": True}]},
-        {"role": "user", "text": "And now?"},
-    ]
-    tool = {"name": "find", "description": "Find", "input": {"type": "object", "properties": {}}}
 
     def test_the_api_of_openai(self):
         call = {

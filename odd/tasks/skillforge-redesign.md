@@ -16,8 +16,16 @@ Branch `feat/redesign`. Delivery: work-unit commits, pull request on request. Te
 - S9. SkillForge learns only from real corrections: what a person changed after the AI. A suggestion shows its cases and never applies itself.
 - S10. Guides (how the AI has to work) keep versions, go back in one click, and can be tried with examples.
 - S11. Employees see only their own. Rules, guides and history of others are for managers. Nothing of another company is seen.
-- S12. The client name, client figures and simulated engines leave the module and its documents.
+- S12. The client name, client figures and invented results leave the module and its documents. (Until L10 it also said "simulated engines", and the whole layer that saves went away with them. That was a mistake: see S14.)
 - S13. Assumption: nobody uses the first version yet (one commit, no release), so there is no data migration.
+- S14. "el producto principal era como una capa de ahorro": saving on AI is the centre of the product. The rules, the permissions and the connectors support it.
+- S15. A real meter: every answer of a model is written down with the tokens and the cost that the provider reports. Without a known price only the tokens are shown. No invented figure.
+- S16. "tenía bastantes capas de ahorro, técnicas modernas de ahorro para la IA": they work inside the product and not only in tests: text already sent is not paid again (the conversation only grows at the end), the data goes compact, a quick model goes first and the main one follows when it gets stuck, old data is not sent for ever, and a question that has an answer kept is answered by Odoo without AI.
+- S17. A saving in money is told only when it can be worked out from what the provider reported. What cannot be known is told as a count or as a percentage, and it says how it is worked out.
+- S18. A limit of money for each month. It warns at 80 % and stops at 100 %.
+- S19. An answer without AI is read live, with the permissions of whoever asks. It never repeats an old figure.
+- S20. Saving never loosens a rule, and never takes away something that the person can see in Odoo.
+- S21. The same tasks are measured with and without the layer, on Community and on Enterprise, and the figures of the film and the documents come from there.
 
 ## Tasks
 
@@ -26,6 +34,11 @@ Branch `feat/redesign`. Delivery: work-unit commits, pull request on request. Te
 - [x] T3 (S4, S5, S8) Tools, assistant with own key, sign-in connector. Inline. 7160322.
 - [x] T4 (S2) Screens, starters, settings, translations, icon. Inline. 7160322, 3a4174a, f35e232, f1ac397, 77c77e7 (store page and README).
 - [x] T5 (S1, S4, S6) Enterprise bridges: AI of Odoo and its MCP server. Inline. 57c70ed, 889991c.
+- [ ] T7 (S14, S15, S17, S18) Meter, prices and limit. Inline.
+- [ ] T8 (S16, S20) Reuse, compact data, quick model first, old data out. Inline.
+- [ ] T9 (S16, S19) Answers without AI. Inline.
+- [ ] T10 (S14, S17) Savings screen, home, settings, texts, translations, store page and README. Inline.
+- [ ] T11 (S21) Comparison with real AI and full suites on both editions. Inline.
 - [ ] T6 (S3, S12) Clean the old engine and documents, full suites on both editions, real AI. Inline.
 
 ## Log
@@ -39,3 +52,5 @@ Branch `feat/redesign`. Delivery: work-unit commits, pull request on request. Te
 - L7 (2026-12-29) Real sign-in with the subscriptions of the user, from Claude Code 2.1.291 and Codex 0.151.0, against Community (our connector) and Enterprise (Claude Code through the one of Odoo, Codex through ours). The four of them proposed a real change that waited for a yes, and the 15 % rule stopped the discount. An employee without access to sales, and later without access to the quotation of somebody else, got nothing through the AI either.
 - L8 (2026-12-29, the user): "cuando temriens haz un video estilo apple odoo limpio como los anteriores que hemos hecho, enseñamdo el problema la solucion todo lo que tiene el rpoducto como dusrlo y beneficios [...] di tmabien como configurarlo de la mejor forma, como conectar las diferente sia y evrisones apra enterprise y cominity y como isntalarlo, necesito todo pruebas relaes de la ia en la demo". The film lives in the video studio, outside this repository.
 - L9 (2026-12-29) Found while the demo was recorded with a real model. (a) A rule that forbids said nothing when Odoo would have refused too. (b) Through the connector of Odoo, a quotation was created without lines, because its tool cannot add them: `skillforge_create` is now offered there, and asking for a document without its lines is answered with that. (c) The rehearsal used up the number of the document, so the one made was not the one shown. (d) The card began with the lines and not with the document. Each has a test that failed first, except the order of the card. Full suites: Community 97 of 97, Enterprise 119 of 119.
+- L10 (2026-12-29, the user): "pero no has mencionado nada de la capa de ahorro que tenía el producto. O sea, el producto principal era como una capa de ahorro. ¿Qué ha pasado con esa parte del producto desde que te lo he pasado?" / "Pero ¿y por qué has quitado toda la capa de ahorro? O sea, has enfocado el producto en una cosa totalmente diferente a lo que era. Y lo que era yo creo que estaba bien, ¿no? En plan, tenía bastantes capas de ahorro, técnicas modernas de ahorro para la IA, no sé. O lo has quitado porque consideras que era una puta mierda." / "Sí, reconstruilo", to: "¿Reconstruyo SkillForge en la rama `feat/redesign` con el ahorro como centro y mantengo el control como apoyo?"
+- L11 What the first version had, and where each idea goes. Four counters of the bill: S15. Fixed start of the conversation: S16. Filter of data (RTK): compact data. Effort that goes up: quick model first. Exact cache (X0) and fixed answers (X1): answers without AI, but live and not a copy. Small model before the big one (X2, X3): quick model first. Left out: joining equal requests in flight (a conversation is already locked while it works) and batches (nothing here can wait 24 hours).
