@@ -36,7 +36,7 @@ class SkillforgeOperation(models.Model):
     _name = "skillforge.operation"
     _description = "SkillForge: Operation"
     _inherit = ["mail.thread", "mail.activity.mixin"]
-    _order = "id desc"
+    _order = "create_date desc, id desc"
 
     name = fields.Char("What", required=True)
     kind = fields.Selection(
@@ -215,6 +215,8 @@ class SkillforgeOperation(models.Model):
         base = {"tool": tool.name, "arguments": arguments, "details": details, **origin}
         shown = self._preview(tool, arguments, source)
         if not shown["outcome"]["ok"]:
+            return shown["outcome"], self.browse()
+        if shown["outcome"]["result"].get("already"):
             return shown["outcome"], self.browse()
         hits = shown["hits"]
         base.update(self._seen_values(tool, shown))

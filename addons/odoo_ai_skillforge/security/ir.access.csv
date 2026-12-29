@@ -1,5 +1,7 @@
 id,name,model_id,group_id/id,operation,domain
 access_rule_manager,skillforge.rule manager,skillforge.rule,odoo_ai_skillforge.group_manager,crud,
+access_model_manager,ir.model: a rule says what it is about,ir.model,odoo_ai_skillforge.group_manager,r,
+access_field_manager,ir.model.fields: a rule says which changes it looks at,ir.model.fields,odoo_ai_skillforge.group_manager,r,
 access_guide_manager,skillforge.guide manager,skillforge.guide,odoo_ai_skillforge.group_manager,crud,
 access_guide_version_manager,skillforge.guide.version manager,skillforge.guide.version,odoo_ai_skillforge.group_manager,r,
 access_operation_user,skillforge.operation user,skillforge.operation,base.group_user,r,"['|', ('user_id', '=', user.id), ('approver_ids', 'in', user.id)]"

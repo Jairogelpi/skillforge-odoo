@@ -20,6 +20,23 @@ class TestOperations(SkillforgeCase):
         self.assertEqual(self.shop.color, 3)
         self.assertEqual(operation.sudo().state, "done")
 
+    def test_nobody_says_yes_to_nothing(self):
+        contact = self.env["res.partner"].create({"name": "Taller Norte", "comment": "Ask for Luis"})
+        before = self.env["skillforge.operation"].search_count([])
+        for name, arguments in (
+            ("update", {"values": {"name": "Taller Norte", "active": True}}),
+            ("archive", {}),
+        ):
+            if name == "archive":
+                contact.active = False
+            outcome, operation = self.env["skillforge.operation"].with_user(self.ana)._request(
+                self.env["skillforge.tools"]._by_name()[name],
+                {"model": "res.partner", "ids": contact.ids, **arguments},
+            )
+            self.assertTrue(outcome["result"]["already"])
+            self.assertFalse(operation)
+        self.assertEqual(self.env["skillforge.operation"].search_count([]), before)
+
     def test_no(self):
         __, operation = self.update(self.ana, color=3)
         operation.with_user(self.ana).action_refuse("Not today")

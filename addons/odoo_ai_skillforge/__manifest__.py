@@ -24,6 +24,7 @@
     ],
     "assets": {
         "web.assets_backend": ["odoo_ai_skillforge/static/src/**/*"],
+        "web.assets_tests": ["odoo_ai_skillforge/static/tests/tours/**/*"],
     },
     "application": True,
 }

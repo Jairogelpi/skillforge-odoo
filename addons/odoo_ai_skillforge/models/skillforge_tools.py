@@ -60,6 +60,9 @@ VALUES = (
     'one, and {"id": 5, "delete": true} takes one off'
 )
 
+# What an AI reads when there is nothing to change, so nobody is asked.
+ALREADY = "It is already like this, so nothing has changed."
+
 
 class SkillforgeTools(models.AbstractModel):
     """What an AI can do in Odoo, in the name of the person who asks."""
@@ -729,14 +732,30 @@ class SkillforgeTools(models.AbstractModel):
         records = self._records(args["model"], args["ids"], "write")
         if not args["values"]:
             raise UserError(self.env._("Say what to change."))
-        records.write(self._to_write(records, args["values"]))
+        vals = self._to_write(records, args["values"])
+        if all(self._is_already(records, name, value) for name, value in vals.items()):
+            return {"changed": [], "already": ALREADY}
+        records.write(vals)
         return {"changed": records.ids}
+
+    @api.model
+    def _is_already(self, records, name, value):
+        """Whether all the records have this value, so that there is nothing to say yes to."""
+        field = records._fields[name]
+        if field.type in ("one2many", "many2many", "binary", "image"):
+            return False
+        return all(
+            field.convert_to_cache(value, record) == field.convert_to_cache(record[name], record)
+            for record in records
+        )
 
     @api.model
     def _tool_archive(self, args):
         records = self._records(args["model"], args["ids"], "write")
         if "active" not in records._fields:
             raise UserError(self.env._("This kind of document cannot be archived."))
+        if not any(records.mapped("active")):
+            return {"archived": [], "already": ALREADY}
         records.action_archive()
         return {"archived": records.ids}
 

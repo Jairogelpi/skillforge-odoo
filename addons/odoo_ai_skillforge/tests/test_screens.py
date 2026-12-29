@@ -1,0 +1,33 @@
+# Copyright 2026 jairogelpi
+
+from unittest.mock import patch
+
+from odoo.tests import HttpCase, tagged
+
+from ..tools import llm_client
+from .common import SkillforgeCase
+from .test_chat import says
+
+
+@tagged("post_install", "-at_install")
+class TestScreens(SkillforgeCase, HttpCase):
+    """What a person does with the mouse, in a real browser."""
+
+    def test_turn_on_a_ready_made_rule(self):
+        rules = self.env["skillforge.rule"].with_context(active_test=False)
+        rules.search([("starter", "=", "delete_contact")]).unlink()
+        self.start_tour("/odoo/skillforge", "skillforge_rules", login="sf_marta")
+        rule = rules.search([("starter", "=", "delete_contact")])
+        self.assertEqual((len(rule), rule.outcome), (1, "block"))
+
+    def test_ask_say_yes_and_undo(self):
+        params = self.env["ir.config_parameter"].sudo()
+        params.set_str("skillforge.ai_url", "https://llm.example.com/v1")
+        params.set_str("skillforge.ai_model", "small")
+        paint = {"model": "res.partner", "ids": self.shop.ids, "values": {"color": 3}}
+        answers = iter([says("I paint it.", ("update", paint)), says("It is painted.")])
+        with patch.object(llm_client, "converse", side_effect=lambda *args: next(answers)):
+            self.start_tour("/odoo/skillforge-assistant", "skillforge_assistant", login="sf_marta")
+        operation = self.env["skillforge.operation"].search([("user_id", "=", self.marta.id)])
+        self.assertEqual(operation.state, "undone")
+        self.assertEqual(self.shop.color, 1)
