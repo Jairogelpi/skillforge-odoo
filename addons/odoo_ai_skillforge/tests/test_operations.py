@@ -72,6 +72,7 @@ class TestOperations(SkillforgeCase):
         self.rule()
         __, operation = self.update(self.ana, color=7)
         self.assertEqual(operation.sudo().state, "waiting")
+        self.assertEqual(operation.with_user(self.ana).rules_text, "Special colours")
         operation.with_user(self.ana).action_accept()
         self.assertEqual(operation.sudo().state, "asked")
         operation.with_user(self.marta).action_refuse()

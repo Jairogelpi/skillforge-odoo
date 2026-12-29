@@ -78,3 +78,14 @@ def keep_to_compute(env, changed_fields):
     yield
     for dependent, records in pending.items():
         env.add_to_compute(dependent, records)
+
+
+@contextmanager
+def in_the_name_of(env):
+    """What Odoo works out by itself (totals, notes) is signed by who asked, not by who says yes."""
+    transaction = env.transaction
+    before, transaction.default_env = transaction.default_env, env
+    try:
+        yield
+    finally:
+        transaction.default_env = before

@@ -25,7 +25,7 @@
                 <field name="name"/>
                 <field name="user_id" widget="many2one_avatar_user"/>
                 <field name="source" optional="show"/>
-                <field name="rule_ids" widget="many2many_tags" optional="show"/>
+                <field name="rules_text" string="Rules" optional="show"/>
                 <field name="decided_by" string="Who said it" widget="many2one_avatar_user" optional="show"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field

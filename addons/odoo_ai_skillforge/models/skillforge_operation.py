@@ -12,7 +12,7 @@ from odoo.fields import Command
 from odoo.tools import mute_logger
 
 from ..tools import values
-from ..tools.acting import Acting, working
+from ..tools.acting import Acting, in_the_name_of, working
 from .skillforge_rule import MANAGER
 
 _logger = logging.getLogger(__name__)
@@ -70,6 +70,8 @@ class SkillforgeOperation(models.Model):
     result = fields.Json()
     problem = fields.Char()
     rule_ids = fields.Many2many("skillforge.rule", string="Rules")
+    # An employee cannot open the rules, but has to know which one it was.
+    rules_text = fields.Char("Names of the rules", compute="_compute_rules_text")
     approver_ids = fields.Many2many(
         "res.users", "skillforge_operation_approver_rel", string="Who gives the OK"
     )
@@ -82,6 +84,12 @@ class SkillforgeOperation(models.Model):
     example = fields.Boolean()
     row_ids = fields.One2many("skillforge.operation.row", "operation_id")
     event_ids = fields.One2many("skillforge.event", "operation_id")
+
+    @api.depends("rules", "rule_ids")
+    def _compute_rules_text(self):
+        for operation in self.sudo():
+            names = [hit["name"] for hit in operation.rules or []] or operation.rule_ids.mapped("name")
+            operation.rules_text = ", ".join(names)
 
     # How the person wants the AI to work
 
@@ -308,7 +316,7 @@ class SkillforgeOperation(models.Model):
         )
         changed = False
         try:
-            with self.env.cr.savepoint():
+            with in_the_name_of(me.env), self.env.cr.savepoint():
                 outcome, rows = me._run(tool, operation.arguments, acting)
                 if outcome["ok"] and me._signature(rows) != operation.signature:
                     changed = True

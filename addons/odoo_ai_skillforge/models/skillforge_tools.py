@@ -302,8 +302,6 @@ class SkillforgeTools(models.AbstractModel):
         try:
             with self.env.cr.savepoint():
                 result = self._perform(tool, arguments)
-                # Totals are worked out in the name of who asked, not of who says yes.
-                self.env.flush_all()
         except schema.SchemaError as err:
             return {"ok": False, "error": str(err)}
         except RuleStop as err:
