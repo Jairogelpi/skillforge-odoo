@@ -1,6 +1,48 @@
-from odoo.tests import tagged
+from odoo.tests import TransactionCase, tagged
 
+from ..tools import intent
 from .test_chat import ChatCase, says
+
+
+@tagged("post_install", "-at_install")
+class TestIntent(TransactionCase):
+    def recognized(self, text):
+        text = text.format("contacto #12", "«Vigo»")
+        return intent.parse(text)[0] == "assign|contacto|ciudad|{text1}"
+
+    def test_orders(self):
+        for text in (
+            "Actualiza el {} ciudad a {}",
+            "La ciudad del {}, cámbiala a {}",
+            "Quiero que la ciudad del {} pase a ser {}",
+            "Buenos días, ¿podrían actualizar el {} con la ciudad {}? Muchas gracias de antemano.",
+            "Se solicita proceder a la actualización del {}, modificando la ciudad al valor {}.",
+            "Con objeto de modificar la ciudad del {} a {}, procede a realizar el cambio.",
+        ):
+            self.assertTrue(self.recognized(text), text)
+
+    def test_not_orders(self):
+        for text in (
+            "Cambia la ciudad del {} de {}",
+            "Sustituye en el {} la ciudad {}",
+            "Deja de cambiar la ciudad del {} a {}",
+            "Gracias por cambiar la ciudad del {} a {}",
+            "Puede que se cambie la ciudad del {} a {}",
+            "Pueden cambiar la ciudad del {} a {}",
+            "La ciudad del {} cambia a {}",
+            "Lo que cambia la ciudad del {} a {}",
+            "Cambian la ciudad del {} a {}",
+            "Al cambiar la ciudad del {} a {}",
+            "Para actualizar la ciudad del {} a {}",
+            "Solicita cambiar la ciudad del {} a {}",
+            "¿Se actualizó la ciudad del {} a {}?",
+            "¿Se puede cambiar la ciudad del {} a {}?",
+            "¿Necesita que cambie la ciudad del {} a {}?",
+            "No cambies la ciudad del {} a {}",
+            "Cambia la ciudad del {} a {} mañana",
+            "Cambia la ciudad del cliente del {} a {}",
+        ):
+            self.assertFalse(self.recognized(text), text)
 
 
 @tagged("post_install", "-at_install")
@@ -20,6 +62,28 @@ class TestProcedure(ChatCase):
         op.with_user(self.marta).action_undo()
         self.assertFalse(self.shop.city)
         self.assertTrue(self.chat().say(None, text)["working"])
+
+    def test_open_vocabulary(self):
+        for i in range(6):
+            partner = self.env["res.partner"].create({"name": f"Job {i}"})
+            self.teach_step(
+                self.marta, partner, f"Actualiza el contacto #{partner.id} puesto a «Cargo {i}»", {"function": f"Cargo {i}"}
+            )
+        ref = f"contacto #{self.shop.id}"
+        for text in (
+            f"No cambies el puesto del {ref} a «Jefa»",
+            f"Cambia el puesto del {ref} a «Jefa» mañana",
+            f"Cambia el puesto del {ref} de «Jefa»",
+            f"¿Se cambió el puesto del {ref} a «Jefa»?",
+            f"Quisiera cambiar el puesto anterior del {ref} a «Jefa»",
+        ):
+            self.assertTrue(self.chat().say(None, text)["working"], text)
+        card = self.chat().say(
+            None, f"Buenos días, se solicita la modificación del {ref}, actualizando su puesto a «Jefa». Gracias."
+        )
+        self.assertTrue(card["waiting"], card)
+        self.chat().decide(card["id"], card["waiting"], True)
+        self.assertEqual(self.shop.function, "Jefa")
 
     def test_chat_teaches(self):
         text = f"Actualiza el contacto #{self.shop.id} ciudad a «Lugo»"

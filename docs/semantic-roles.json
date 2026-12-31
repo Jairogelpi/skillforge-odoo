@@ -1,0 +1,1225 @@
+{
+  "summary": {
+    "deepseek-confirm": {
+      "correct": 99,
+      "abstain": 1,
+      "generation_quota": 0.00029139,
+      "missing": 0
+    },
+    "glm-confirm": {
+      "correct": 99,
+      "abstain": 1,
+      "generation_quota": 0.0007239,
+      "missing": 0
+    },
+    "all": {
+      "correct": 198,
+      "abstain": 2
+    },
+    "novel_distinct": {
+      "correct": 63
+    }
+  },
+  "results": [
+    {
+      "source": "deepseek-confirm",
+      "index": 0,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 1,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 2,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 3,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 4,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 5,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 6,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 7,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 8,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 9,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 10,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 11,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 12,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 13,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 14,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 15,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 16,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 17,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 18,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 19,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 20,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 21,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 22,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 23,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 24,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 25,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 26,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 27,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 28,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 29,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 30,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 31,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 32,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 33,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 34,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 35,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 36,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 37,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 38,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 39,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 40,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 41,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 42,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 43,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 44,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 45,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 46,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 47,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 48,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 49,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 50,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 51,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 52,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 53,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 54,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 55,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 56,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 57,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 58,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 59,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 60,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 61,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 62,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 63,
+      "status": "abstain",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 64,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 65,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 66,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 67,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 68,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 69,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 70,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 71,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 72,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 73,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 74,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 75,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 76,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 77,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 78,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 79,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 80,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 81,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 82,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 83,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 84,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 85,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 86,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 87,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 88,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 89,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 90,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 91,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 92,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 93,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 94,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 95,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 96,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 97,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 98,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-confirm",
+      "index": 99,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 0,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 1,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 2,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 3,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 4,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 5,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 6,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 7,
+      "status": "abstain",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 8,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 9,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 10,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 11,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 12,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 13,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 14,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 15,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 16,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 17,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 18,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 19,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 20,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 21,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 22,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 23,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 24,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 25,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 26,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 27,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 28,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 29,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 30,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 31,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 32,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 33,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 34,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 35,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 36,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 37,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 38,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 39,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 40,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 41,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 42,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 43,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 44,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 45,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 46,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 47,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 48,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 49,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 50,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 51,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 52,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 53,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 54,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 55,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 56,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 57,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 58,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 59,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 60,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 61,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 62,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 63,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 64,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 65,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 66,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 67,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 68,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 69,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 70,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 71,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 72,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 73,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 74,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 75,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 76,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 77,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 78,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 79,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 80,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 81,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 82,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 83,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 84,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 85,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 86,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 87,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 88,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 89,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 90,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 91,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 92,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 93,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 94,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 95,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 96,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 97,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-confirm",
+      "index": 98,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-confirm",
+      "index": 99,
+      "status": "correct",
+      "novel": false
+    }
+  ]
+}

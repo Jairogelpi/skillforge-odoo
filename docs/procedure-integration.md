@@ -1,6 +1,6 @@
 # Procedimientos revisados en Odoo 20
 
-La versión 20.0.2.4.0 aprende de operaciones aprobadas mediante la herramienta `procedure`. El chat de SkillForge intenta resolver localmente una petición antes de consultar al modelo. Los agentes nativos y el conector MCP de Odoo disponen de `skillforge_procedure`. El MCP propio la publica como `procedure`. La prueba de los conectores verifica la invocación por nombre y la revisión pendiente. La elección espontánea de la herramienta por un agente sigue sin medirse.
+La versión 20.0.2.5.0 aprende de operaciones aprobadas mediante la herramienta `procedure`. El chat de SkillForge intenta resolver localmente una petición antes de consultar al modelo. Los agentes nativos y el conector MCP de Odoo disponen de `skillforge_procedure`. El MCP propio la publica como `procedure`. La prueba de los conectores verifica la invocación por nombre y la revisión pendiente. La elección espontánea de la herramienta por un agente sigue sin medirse.
 
 ## Uso
 
@@ -36,6 +36,20 @@ No se aprende código ejecutable. El espacio de expresiones comprende copia, sum
 | [Nueva muestra tras d111f3a](semantic-confirm.json) | 91/100 | 56/100 | 147/200 | 27/63 | 0 |
 
 La primera gramática obtuvo [42/50](phrases-first.json) en reserva sin Odoo. Se revisó entre lotes. La última muestra descuenta, en la columna de novedad, patrones aparecidos en las 300 frases anteriores y repeticiones dentro del lote. Se normalizan valores, números, espacios y mayúsculas. Los modelos, estilos y tareas se repiten y los conjuntos tienen dificultad diferente. Los ejemplos generados pueden omitir campos. Se conservaron en el denominador general. La última revisión alcanzó un 73,5 % global y un 42,9 % en patrones nuevos distintos. No alcanza el 95 % exigido. Cero errores observados aquí no acredita una tasa inferior al 0,1 %.
+
+### Reconocimiento por roles (20.0.2.5.0)
+
+Las plantillas con orden fijo, siete documentos y ocho campos se sustituyeron por un análisis de roles: una intención, el nombre situado antes del #ID, un campo y un valor literal, en cualquier orden. El documento y el campo ya no figuran en el código. Las palabras desconocidas pasan a la clave, que solo coincide si existen operaciones aprobadas con esas mismas palabras. El recuperador no usa embeddings ni consulta modelos.
+
+| Muestra | 20.0.2.4.0 | 20.0.2.5.0 | Propuestas erróneas |
+|---|---:|---:|---:|
+| Confirmación en Odoo, 200 frases ([detalle](semantic-roles.json)) | 147 | 198 | 0 |
+| Formulaciones nuevas y distintas, según el mismo informe | 27/63 | 63/63 | 0 |
+| Restricciones de guard_odoo.py, abstenciones | 3.200/3.200 | 3.200/3.200 | 0 |
+
+**Estas cifras no son una validación independiente.** Las 200 frases se leyeron durante el desarrollo de esta versión. Falta medir con frases generadas después de congelar el código y con otros campos. Tampoco se acredita una tasa de error inferior al 0,1 %.
+
+Una revisión manual con frases trampa encontró interpretaciones erróneas que el lote de restricciones no detectaba, como «deja de cambiar», «gracias por cambiar» o «cambia la ciudad de «Vigo»». La última ya la aceptaba la versión anterior. Se corrigieron y las formas representativas están en TestIntent. Son frases del propio autor del cambio. El análisis solo cubre peticiones en español con un valor por cláusula. Las demás conservan la comparación literal. Los campos fuera de la lista anterior cambian de clave, por lo que deben aprenderse de nuevo.
 
 ## Verificación y límites
 
