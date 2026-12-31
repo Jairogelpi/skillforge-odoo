@@ -44,6 +44,42 @@ class TestLearning(SkillforgeCase):
         __, operation = self.update(self.ana, partner, phone="1")
         self.assertEqual(operation.sudo().state, "asked")
 
+    def test_tested_rule(self):
+        self.update(self.ana, phone="123")[1].action_accept()
+        self.correct(3)
+        suggestion = self.env["skillforge.suggestion"].search([("field_name", "=", "phone")])
+        condition = suggestion._card()["tested"]
+        self.assertIn("+34 ", condition)
+        self.assertIn("1 of 1", suggestion._card()["impact"])
+        with self.assertRaises(UserError):
+            suggestion.action_rule("[('id', '=', 1)]")
+        suggestion.with_user(self.marta).action_rule(condition)
+        for phone, state in [("+34 611111111", "done"), ("611111111", "asked")]:
+            __, operation = self.update(self.ana, phone=phone)
+            self.assertEqual(operation.sudo().state, state)
+
+    def test_typed_rule_preserves_integer_zero(self):
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        for i in range(3):
+            record = self.env["res.partner"].create({"name": f"Case {i}"})
+            self.update(self.ana, record, color=i + 1)
+            record.with_user(self.luis).color = 0
+        suggestion = self.env["skillforge.suggestion"].search([("field_name", "=", "color")])
+        self.assertEqual(suggestion._card()["tested"], "[('color', '!=', 0)]")
+
+    def test_suffix_and_counterexample(self):
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        for i in range(3):
+            record = self.env["res.partner"].create({"name": f"Case {i}"})
+            self.update(self.ana, record, email=f"user{i}")
+            record.with_user(self.luis).email = f"user{i}@example.org"
+        suggestion = self.env["skillforge.suggestion"].search([("field_name", "=", "email")])
+        self.assertIn("@example.org", suggestion._card()["tested"])
+        mismatch = self.env["res.partner"].create({"name": "Exception"})
+        self.update(self.ana, mismatch, email="someone")
+        mismatch.with_user(self.luis).email = "someone@example.net"
+        self.assertFalse(suggestion._card()["tested"])
+
     def test_a_suggestion_becomes_part_of_a_guide(self):
         self.correct(3)
         suggestion = self.env["skillforge.suggestion"].search([("field_name", "=", "phone")])

@@ -118,6 +118,16 @@ class TestNative(SkillforgeCase):
         self.assertEqual(self.change(self.ana, self.app(), color=4)["response"], "Success")
         self.assertEqual(self.shop.color, 4)
 
+    def test_sensitive_effect_requires_a_specific_confirmation(self):
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        self.change(self.ana, self.app(), email="new@example.org")
+        self.assertFalse(self.shop.email)
+        self.assertEqual(self.last(self.ana).state, "waiting")
+        self.change(self.ana, self.chat(always=True), email="new@example.org")
+        self.assertFalse(self.shop.email)
+        self.change(self.ana, self.chat(confirmed=True), email="new@example.org")
+        self.assertEqual(self.shop.email, "new@example.org")
+
     def test_create(self):
         values = [{"field": "name", "value": "Taller Sur"}, {"field": "color", "value": 9}]
         for value in values:
@@ -171,7 +181,14 @@ class TestNative(SkillforgeCase):
         self.native(self.ana, "skillforge_archive", arguments, self.chat(confirmed=True))
         self.assertFalse(self.shop.active)
         operation = self.last(self.ana)
-        self.native(self.ana, "skillforge_undo_operation", {"operation": operation.id}, self.chat())
+        args = {"operation": operation.id}
+        said = self.chat()
+        self.native(self.ana, "skillforge_undo_operation", args, said)
+        self.assertIn("Undo", str(said["user_input_request"]["body"]))
+        self.assertFalse(self.shop.active)
+        self.native(self.ana, "skillforge_undo_operation", args, self.chat(always=True))
+        self.assertFalse(self.shop.active)
+        self.native(self.ana, "skillforge_undo_operation", args, self.chat(confirmed=True))
         self.assertTrue(self.shop.active)
 
     def test_a_document_is_created_with_its_lines(self):

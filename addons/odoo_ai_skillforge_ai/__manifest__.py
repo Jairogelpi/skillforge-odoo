@@ -2,7 +2,7 @@
 {
     "name": "SkillForge: AI of Odoo",
     "summary": "The AI of Odoo Enterprise follows the rules and the guides of SkillForge",
-    "version": "20.0.2.0.0",
+    "version": "20.0.2.2.0",
     "category": "Productivity",
     "author": "jairogelpi",
     "license": "OPL-1",

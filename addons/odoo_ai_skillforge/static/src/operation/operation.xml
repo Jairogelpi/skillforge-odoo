@@ -54,6 +54,15 @@
                 </div>
                 <span t-if="!this.op.can_decide" t-attf-class="o_sf_state o_sf_{{this.tone}}" t-out="this.op.state_label"/>
             </header>
+            <p t-if="this.op.review and this.op.can_decide" class="alert alert-warning">
+                Check the target and values before approving.
+                <t t-if="this.op.review.sources and Object.keys(this.op.review.sources).length">
+                    Values also seen in tool results <code t-out="Object.keys(this.op.review.sources).join(', ')"/>
+                </t>
+                <t t-if="this.op.review.paths.length">
+                    Missing from the request <code t-out="this.op.review.paths.join(', ')"/>
+                </t>
+            </p>
             <RulesMet t-if="this.op.rules.length" passed="['done', 'undone', 'allowed'].includes(this.op.state)" rules="this.op.rules" facts="!this.op.effects.length"/>
             <Effects t-if="this.op.effects.length" effects="this.op.effects" titled="this.isSingle" done="this.op.state == 'done' or this.op.state == 'undone'"/>
             <dl t-elif="this.op.details.length">

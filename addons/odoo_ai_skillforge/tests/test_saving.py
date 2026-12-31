@@ -101,6 +101,14 @@ class TestSaving(ChatCase):
         self.talk("And now?", says("Yes"), chat_id=card["id"])
         self.assertEqual(self.asked[0][0], "small")
 
+    def test_repeated_lookup_and_missing_quick_model_escalate(self):
+        self.env["ir.config_parameter"].sudo().set_str("skillforge.ai_quick_model", "tiny")
+        look = says("", ("find_documents", {}))
+        self.talk("Find it", look, look, says("Here"))
+        self.assertEqual([x[0] for x in self.asked], ["tiny", "tiny", "small"])
+        self.talk("Hello", llm_client.LlmError("Unknown", "model"), says("Here"))
+        self.assertEqual([x[0] for x in self.asked], ["tiny", "small"])
+
     def test_an_answer_that_is_not_there_goes_up_at_once(self):
         self.talk("Hello", {**says(""), "stop": "length"}, says("Hello"))
         self.assertEqual([asked[:2] for asked in self.asked], [("small", "low"), ("small", "")])

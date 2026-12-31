@@ -50,9 +50,9 @@ export class Learning extends Component {
         });
     }
 
-    makeRule(suggestion) {
+    makeRule(suggestion, tested = "") {
         return this.run(async () => {
-            await this.call("action_rule", suggestion);
+            await this.call("action_rule", suggestion, tested);
             await this.close(_t("From now on somebody looks at it first. You can change it in Rules."));
         });
     }

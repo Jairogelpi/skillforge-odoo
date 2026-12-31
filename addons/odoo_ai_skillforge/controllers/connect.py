@@ -12,7 +12,7 @@ from odoo.http import request
 
 from ..models.skillforge_connection import SCOPES, scope_text
 from ..models.skillforge_tools import INSTRUCTIONS
-from ..tools import mcp, oauth_client
+from ..tools import fence, mcp, oauth_client
 
 MAX_MESSAGE = 1_000_000
 MAX_FORM = 20_000
@@ -356,7 +356,15 @@ class Connect(http.Controller):
         tools = request.env["skillforge.tools"]
 
         def use(name, arguments):
-            outcome, operation = tools._call(name, arguments, only_look=only_look, source=app)
+            tool = tools._find(name)
+            evidence = False
+            if tool and not tool.reads and fence.sensitive(name, arguments):
+                evidence = {"observations": connection.observations}
+            outcome, operation = tools._call(
+                name, arguments, only_look=only_look, source=app, from_data=evidence
+            )
+            if outcome["ok"] and tool and tool.reads and not only_look:
+                connection.observations = fence.observe(connection.observations, outcome["result"], name)
             if operation.sudo().state == "waiting":
                 outcome["result"]["the_person_says_yes_here"] = f"{base}/odoo/skillforge"
             if outcome["ok"]:

@@ -52,6 +52,16 @@ class TestScreens(SkillforgeCase, HttpCase):
         self.update(self.marta, color=3)
         self.start_tour("/odoo/skillforge-history", "skillforge_history", login="sf_marta")
 
+    def test_program_screen(self):
+        job = self.env["skillforge.program"].create({
+            "user_id": self.marta.id, "company_id": self.company.id,
+            "model": "res.partner", "field_name": "color",
+            "pattern": "update #{id} to {n1}",
+            "constant": {"version": 2, "slots": {"color": 0}, "fixed": {"color": 3}},
+        })
+        self.start_tour("/odoo/skillforge-programs", "skillforge_programs", login="sf_marta")
+        self.assertEqual(job.state, "off")
+
     def test_a_person_is_told_what_a_rule_says(self):
         self.rule(who="all", fields=["phone"], domain="[]")
         self.start_tour(

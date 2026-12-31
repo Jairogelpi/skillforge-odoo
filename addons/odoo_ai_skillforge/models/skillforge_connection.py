@@ -48,6 +48,7 @@ class SkillforgeConnection(models.Model):
     host = fields.Char(required=True)
     scope = fields.Selection([("read", "Only look"), ("write", "Look and change")], required=True)
     redirect_uri = fields.Char(required=True)
+    observations = fields.Json()
     code_hash = fields.Char(required=True)
     code_challenge = fields.Char(required=True)
     refresh_hash = fields.Char()

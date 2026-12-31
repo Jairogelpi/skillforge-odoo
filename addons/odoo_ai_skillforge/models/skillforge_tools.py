@@ -50,6 +50,7 @@ OPEN = {"mail.activity"}
 SECRET = re.compile(r"passw|secret|token|api_?key|private_key|signup_|totp", re.IGNORECASE)
 MAX_FOUND = 80
 MAX_FIELDS = 90
+SEARCH_TIMEOUT_MS = 15000
 MAX_GROUPS = 100
 MODEL = "The technical name of the kind of document, such as sale.order or res.partner"
 DOMAIN = (
@@ -327,7 +328,18 @@ class SkillforgeTools(models.AbstractModel):
         """Use a tool. What goes wrong is told, so that the AI can correct it."""
         try:
             with self.env.cr.savepoint():
+                previous = None
+                if tool.name in ("search", "summarize"):
+                    # A display-name domain can expand to several nested searches.
+                    # Never relax an existing, stricter database timeout.
+                    self.env.cr.execute("SELECT setting::int FROM pg_settings WHERE name = 'statement_timeout'")
+                    timeout, = self.env.cr.fetchone()
+                    if not timeout or timeout > SEARCH_TIMEOUT_MS:
+                        previous = timeout
+                        self.env.cr.execute("SELECT set_config('statement_timeout', %s, true)", [str(SEARCH_TIMEOUT_MS)])
                 result = self._perform(tool, arguments)
+                if previous is not None:
+                    self.env.cr.execute("SELECT set_config('statement_timeout', %s, true)", [str(previous)])
         except schema.SchemaError as err:
             return {"ok": False, "error": str(err)}
         except RuleStop as err:
@@ -344,6 +356,10 @@ class SkillforgeTools(models.AbstractModel):
                     ),
                 }
             return {"ok": False, "error": self.env._("It is already there, or it does not fit.")}
+        except psycopg2.errors.QueryCanceled as err:
+            if tool.name not in ("search", "summarize") or "statement timeout" not in str(err):
+                raise
+            return {"ok": False, "error": self.env._("The search took too long. Narrow it down using record IDs.")}
         except psycopg2.OperationalError:
             # Odoo tries again when two people write at the same time.
             raise

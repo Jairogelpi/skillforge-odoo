@@ -2,10 +2,13 @@
 
 import json
 
+from markupsafe import escape
+
 from odoo import fields, models
 from odoo.exceptions import UserError
 
 from odoo.addons.ai.utils.ai_utils import make_confirmation_request_preview
+from odoo.addons.odoo_ai_skillforge.tools import fence
 from odoo.addons.odoo_ai_skillforge.tools.acting import acting_of
 
 
@@ -49,18 +52,31 @@ class IrActionsServer(models.Model):
         # What was not said arrives empty.
         arguments = {key: value for key, value in (arguments or {}).items() if value is not None}
         tool = tools._find(self.skillforge_tool)
+        review = tool and not tool.reads and fence.sensitive(tool.name, arguments)
         yes = {}
         if tool and Operation._in_chat(said) and not tool.reads and not tool.unlogged:
             confirmed, seen = Operation._heard(said)
             if not confirmed:
                 try:
-                    shown, __ = Operation._show_in_chat(tool, arguments)
+                    shown, __ = Operation._show_in_chat(tool, arguments, always=review)
                 except UserError:
                     shown = None
                 if shown:
                     said["user_input_request"] = make_confirmation_request_preview(tools.env, shown)
                     return None
-            yes = {"confirmed": confirmed, "seen": seen}
+            yes = {"confirmed": confirmed and (seen or not review), "seen": seen}
+        if tool and tool.unlogged and Operation._in_chat(said):
+            confirmed, seen = Operation._heard(said)
+            number = arguments.get("operation")
+            if not confirmed and type(number) is int:
+                change = Operation.search([("id", "=", number)], limit=1)
+                if change and change._can_undo():
+                    body = escape(tools.env._("Undo")) + " · " + escape(change.name)
+                    said["user_input_request"] = make_confirmation_request_preview(tools.env, body)
+                    return None
+            review = not seen
+        if review:
+            yes["from_data"] = {"observations": {}}
         outcome, operation = tools._call(
             self.skillforge_tool, arguments, source=Operation._native_source(), **yes
         )

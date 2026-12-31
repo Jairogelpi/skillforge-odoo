@@ -5,7 +5,7 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from ..tools import compact, llm_client, schema
+from ..tools import compact, fence, llm_client, schema
 from .skillforge_ai import PARAM_QUICK
 from .skillforge_rule import MANAGER
 from .skillforge_tools import INSTRUCTIONS
@@ -53,6 +53,9 @@ class SkillforgeChat(models.Model):
     messages = fields.Json()
     # What the person sees: [{kind: me | say | look | did | change | failed, ...}]
     entries = fields.Json()
+    observations = fields.Json()
+    exposed = fields.Boolean(help="The assistant has received data from tools.")
+    consulted = fields.Many2one("skillforge.guide", ondelete="set null")
     trying = fields.Char(help="The guide that is being tried: nothing is changed.")
     steps = fields.Integer(help="How many times the AI has answered since the person spoke.")
     turn = fields.Integer(help="How many times the person has spoken.")
@@ -125,6 +128,8 @@ class SkillforgeChat(models.Model):
                 }
             )
         chat.turn += 1
+        chat.consulted = False
+        chat.practice = False
         kept = self.env["skillforge.question"]
         if not (ask_ai or chat.trying) and self.env["skillforge.usage"]._is_saving():
             kept = kept._match(text)
@@ -141,6 +146,8 @@ class SkillforgeChat(models.Model):
         )
         if kept:
             chat._answer_without_ai(kept)
+        elif not (ask_ai or chat.trying) and self.env["skillforge.usage"]._is_saving():
+            self.env["skillforge.program"]._try_chat(chat, text)
         return chat._card()
 
     @api.model
@@ -213,6 +220,8 @@ class SkillforgeChat(models.Model):
         except (UserError, AccessError, ValueError):
             # Something of the document is no longer there, or this person cannot see it.
             return
+        self.exposed = True
+        self.observations = fence.observe(self.observations, told["tables"], "kept")
         self.entries = [*(self.entries or []), {"kind": "kept", **told}]
         data = compact.write(told["tables"])[:MAX_KEPT_TEXT]
         text = f"(Odoo answered this from its data, without you: {data})"
@@ -280,7 +289,12 @@ class SkillforgeChat(models.Model):
             if message["role"] == "tool"
             for answer in message["answers"]
         )
-        return wrong >= MAX_WRONG or self.steps >= MAX_QUICK_STEPS
+        requests = [
+            [(c["name"], c["input"]) for c in m["calls"]]
+            for m in messages[start:] if m.get("calls")
+        ]
+        repeated = len(requests) >= 2 and requests[-1] == requests[-2]
+        return repeated or wrong >= MAX_WRONG or self.steps >= MAX_QUICK_STEPS
 
     def _lighten(self):
         """The messages, without the data of long ago.
@@ -379,7 +393,10 @@ class SkillforgeChat(models.Model):
         """Tell the AI what the person decided, once nothing waits, here or in another screen."""
         pending = self._pending_calls()
         self.invalidate_recordset(["operation_ids"])
-        by_call = {change.call_id: change for change in self.operation_ids if change.call_id}
+        by_call = {}
+        for change in self.operation_ids.sorted("id"):
+            if change.call_id:
+                by_call[change.call_id] = change
         if any(by_call[call["id"]].state == "waiting" for call in pending if call["id"] in by_call):
             return
         answers, tools = [], self.env["skillforge.tools"]
@@ -404,6 +421,10 @@ class SkillforgeChat(models.Model):
         self._answer(answers)
 
     def _to_answer(self, call_id, content, failed=False):
+        self.exposed = True
+        tool = next((call["name"] for m in reversed(self.messages) for call in m.get("calls", [])
+                     if call["id"] == call_id), "result")
+        self.observations = fence.observe(self.observations, content, tool)
         source = self.env._("Assistant")
         text = self.env["skillforge.tools"]._hand_over(
             content, source, chat_id=self.id, turn=self.turn, company_id=self.company_id.id
@@ -449,11 +470,22 @@ class SkillforgeChat(models.Model):
             {"name": tool.name, "description": tool.description, "input": tool.input}
             for tool in tools._allowed()
         ]
-        instructions = HERE + self.env["skillforge.guide"]._tell_ai()
-        if self.level == "quick" and self._is_stuck():
+        request = next(e["text"] for e in reversed(self.entries) if e["kind"] == "me")
+        guides = tools.env["skillforge.guide"]
+        instructions = HERE + guides._tell_ai(request if not self.trying else "")
+        if self.level == "quick" and (
+            self._is_stuck() or not self.env["skillforge.usage"]._is_saving()
+        ):
             self._go_up()
         try:
-            reply = self._ask(instructions, specs)
+            try:
+                reply = self._ask(instructions, specs)
+            except llm_client.LlmError as err:
+                quick = self.env["ir.config_parameter"].sudo().get_str(PARAM_QUICK)
+                if self.level != "quick" or not quick or err.problem != "model":
+                    raise
+                self._go_up()
+                reply = self._ask(instructions, specs)
             if reply["stop"] != "done" or not (reply["text"] or reply["calls"]):
                 # Some models say nothing now and then, or leave it halfway: ask once more, and if
                 # it was the quick one, the main one.
@@ -475,6 +507,8 @@ class SkillforgeChat(models.Model):
         entries, answers = list(self.entries or []), []
         if reply["text"]:
             entries.append({"kind": "say", "text": reply["text"]})
+        exposed = self.exposed or any(m["role"] == "tool" for m in self.messages)
+        evidence = {"request": request, "observations": self.observations}
         for call in reply["calls"]:
             tool = tools._find(call["name"])
             if self.trying and tool and not tool.reads:
@@ -482,13 +516,20 @@ class SkillforgeChat(models.Model):
                 entries += entry
                 answers.append(self._told(call["id"], outcome))
                 continue
+            review = exposed or (tool and not tool.reads and fence.sensitive(tool.name, call["input"]))
             outcome, operation = tools._call(
                 call["name"],
                 call["input"],
                 source=self.env._("Assistant"),
                 chat_id=self.id,
                 call_id=call["id"],
+                request_turn=self.turn if self.env["skillforge.usage"]._is_saving() else 0,
+                from_data=evidence if review else False,
+                consulted_id=self.consulted.id,
             )
+            if call["name"] == "read_guide" and outcome["ok"] and outcome["result"].get("name"):
+                name = outcome["result"]["name"]
+                self.consulted = guides._for_ai().filtered(lambda g: g.name == name)[:1]
             if operation:
                 entries.append({"kind": "operation", "id": operation.id})
             elif tool and outcome["ok"]:
@@ -568,4 +609,5 @@ class SkillforgeOperation(models.Model):
     _inherit = "skillforge.operation"
 
     chat_id = fields.Many2one("skillforge.chat", index="btree_not_null", ondelete="set null")
+    consulted_id = fields.Many2one("skillforge.guide", ondelete="set null", index="btree_not_null")
     call_id = fields.Char(help="The number that the model gave to what it asked for.")

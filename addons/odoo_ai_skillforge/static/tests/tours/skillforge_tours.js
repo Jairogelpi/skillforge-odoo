@@ -78,3 +78,12 @@ registry.category("web_tour.tours").add("skillforge_savings", {
         { content: "There is none", trigger: "h1:contains(Pay for a question only once)" },
     ],
 });
+
+registry.category("web_tour.tours").add("skillforge_programs", {
+    steps: () => [
+        { content: "Inspect what was learned", trigger: ".o_data_row td[name=example_text]:contains(update)", run: "click" },
+        { content: "See the value", trigger: ".o_form_view [name=value_text]:contains(3)" },
+        { content: "Stop practice", trigger: "button[name=action_disable]", run: "click" },
+        { content: "It can be resumed", trigger: "button[name=action_enable]:contains(Resume)" },
+    ],
+});

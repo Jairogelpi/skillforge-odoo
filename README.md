@@ -1,6 +1,8 @@
 # SkillForge for Odoo 20
 
-**AI in your Odoo, for less money and with no surprises.**
+**AI in Odoo with visible costs and reviewable changes.**
+
+[ERP-Bench results](docs/erp_bench.md) compare 300 complete tasks with and without savings enabled. Fewer tokens did not guarantee lower subscription usage.
 
 [Español más abajo](#español)
 
@@ -80,6 +82,13 @@ To compare by yourself, an administrator can turn the saving off with the system
 3. Open it: it helps you connect an AI and asks what has to pass through your hands.
 4. With your own key, choose a quick model and a limit for the month in **Configuration → Settings**.
 
+### Learned updates
+
+Install `requirements.txt` in the Odoo Python environment and upgrade `odoo_ai_skillforge`.
+The assistant can learn repeated updates to one record with up to five fields.
+Use a record number after # or an exact name in quotes. Include numbers directly and put text in quotes.
+Review and enable it under **SkillForge → Learned updates**. See the [scope and lab procedure](docs/learned_updates.md).
+
 ## Tests
 
 ```bash
@@ -98,7 +107,9 @@ They include clicks in a real browser. In Enterprise add `/odoo_ai_skillforge_ai
 
 ## Español
 
-**La IA en tu Odoo, gastando menos y sin sustos.**
+**IA en Odoo con costes visibles y cambios que puedes revisar.**
+
+Consulta la [comparación de 300 tareas de ERP-Bench](docs/erp_bench.md) con y sin las mejoras de ahorro. Usar menos tokens no garantizó consumir menos cuota.
 
 Claude, ChatGPT o cualquier otra IA trabaja con tus documentos, y pagas solo por lo que necesitas. Ves cada cambio antes de que se haga y puedes deshacerlo.
 
@@ -112,6 +123,13 @@ Claude, ChatGPT o cualquier otra IA trabaja con tus documentos, y pagas solo por
 - **Ves de dónde sale cada cifra.** Lo que cobró el proveedor, lo que no se pagó y por qué.
 
 En Claude Code la mayor parte del coste son sus propias instrucciones, no los datos de Odoo: allí esas cinco preguntas costaron un 10 % menos en Community, y en Enterprise la diferencia fue demasiado pequeña para medirla en dinero.
+
+### Cambios aprendidos
+
+Instala `requirements.txt` en el entorno Python de Odoo y actualiza `odoo_ai_skillforge`.
+Pide por ejemplo «Pon el color del contacto #42 en 3» o «Cambia la ciudad de "Taller Norte" a "Zamora"».
+Repite la petición con otros registros, incluso dentro de la misma conversación. En **SkillForge → Cambios aprendidos**
+puedes ver los aciertos y decidir si activas el cambio. Consulta el [alcance y el laboratorio](docs/learned_updates.md).
 
 ### Cómo mantienes el control
 

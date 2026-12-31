@@ -137,3 +137,9 @@ msgstr ""
 #: code:addons/odoo_ai_skillforge_ai/models/skillforge_operation.py:0
 msgid "Waiting for an OK"
 msgstr ""
+
+#. module: odoo_ai_skillforge_ai
+#. odoo-python
+#: code:addons/odoo_ai_skillforge_ai/models/ir_actions_server.py:0
+msgid "Undo"
+msgstr ""

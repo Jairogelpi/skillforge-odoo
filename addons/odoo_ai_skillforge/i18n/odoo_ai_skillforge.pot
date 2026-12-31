@@ -899,6 +899,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__company_id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__company_id
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.connect_page
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__company_id
 msgid "Company"
 msgstr ""
 
@@ -1050,6 +1051,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__create_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__create_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__create_uid
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__create_uid
 msgid "Created by"
 msgstr ""
 
@@ -1067,6 +1069,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__create_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__create_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__create_date
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__create_date
 msgid "Created on"
 msgstr ""
 
@@ -1228,6 +1231,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__display_name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_tools__display_name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__display_name
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -1262,6 +1266,7 @@ msgstr ""
 
 #. module: odoo_ai_skillforge
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.rule_view_search
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__document
 msgid "Document"
 msgstr ""
 
@@ -1382,6 +1387,7 @@ msgstr ""
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_correction__field_name
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__field_name
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__field_name
 msgid "Field Name"
 msgstr ""
 
@@ -1551,6 +1557,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_tools__id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__id
 msgid "ID"
 msgstr ""
 
@@ -1873,6 +1880,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__write_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__write_uid
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__write_uid
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__write_uid
 msgid "Last Updated by"
 msgstr ""
 
@@ -1890,6 +1898,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__write_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__write_date
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_usage__write_date
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -2059,6 +2068,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_list
 #: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.usage_view_search
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__model
 msgid "Model"
 msgstr ""
 
@@ -2704,6 +2714,7 @@ msgstr ""
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_rule__name
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_suggestion__rule_id
 msgid "Rule"
 msgstr ""
 
@@ -3134,6 +3145,7 @@ msgstr ""
 
 #. module: odoo_ai_skillforge
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__state
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__state
 msgid "State"
 msgstr ""
 
@@ -3898,6 +3910,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_chat__user_id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_connection__user_id
 #: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_event__user_id
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__user_id
 msgid "User"
 msgstr ""
 
@@ -4708,4 +4721,296 @@ msgstr ""
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
 msgid "«%s» is worked out by Odoo and cannot be written."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.constraint,message:odoo_ai_skillforge.constraint_skillforge_program_unique
+msgid "Already learned."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__constant
+msgid "Constant"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_chat__consulted
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__consulted_id
+msgid "Consulted"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_list
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_form
+msgid "Disable"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_program__state__off
+msgid "Disabled"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_list
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_form
+msgid "Enable"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_program__state__on
+msgid "Enabled"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_chat__exposed
+msgid "Exposed"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_program.py:0
+#: model:ir.model,name:odoo_ai_skillforge.model_skillforge_program
+msgid "Learned update"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.actions.act_window,name:odoo_ai_skillforge.program_action
+#: model:ir.ui.menu,name:odoo_ai_skillforge.menu_program
+msgid "Learned updates"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__misses
+msgid "Misses"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/operation/operation.xml:0
+msgid "Missing from the request"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__pattern
+msgid "Pattern"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_chat__practice
+msgid "Practice"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_program__state__practice
+msgid "Practicing"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__program_id
+msgid "Program"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields.selection,name:odoo_ai_skillforge.selection__skillforge_program__state__ready
+msgid "Ready for review"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__record_version
+msgid "Record Version"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_list
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_form
+msgid "Resume"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__review
+msgid "Review"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_list
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_form
+msgid "Run this pattern without AI under your current approval settings?"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__runs
+msgid "Runs"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__value_text
+msgid "Set to"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__streak
+msgid "Streak"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,help:odoo_ai_skillforge.field_skillforge_chat__exposed
+msgid "The assistant has received data from tools."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_correction.py:0
+msgid "The examples changed. Check the new condition."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_program.py:0
+msgid "The program is still practicing."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_program.py:0
+msgid "This program belongs to another person or company."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_operation.py:0
+msgid "Undo from History so you can verify the exact operation."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__case_ids
+msgid "Verified cases"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_program.py:0
+msgid "All historical and practice cases passed."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.actions.act_window,help:odoo_ai_skillforge.program_action
+msgid ""
+"Ask for the same change on three different records. Use # and the record "
+"number or put the exact name in quotes. Include numbers directly and put "
+"text values in quotes. After three more matching approvals, you can enable "
+"the update here."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_correction.py:0
+msgid "Ask unless the format is %s"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_correction.py:0
+msgid "Ask unless the value is %s"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/savings/savings.xml:0
+msgid "Changes completed without AI this month"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/operation/operation.xml:0
+msgid "Check the target and values before approving."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_list
+msgid "Forget"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__learned
+msgid "Learned"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__practice_ids
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_form
+msgid "Matching approvals"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_chat__observations
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_connection__observations
+msgid "Observations"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_correction__pair
+msgid "Pair"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_list
+msgid "Remove this pattern and its test results? The operation history stays."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_program__example_text
+msgid "Request"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model:ir.model.fields,field_description:odoo_ai_skillforge.field_skillforge_operation__request_turn
+msgid "Request Turn"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_program.py:0
+msgid "Resolve pending changes before forgetting this program."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_correction.py:0
+msgid "Review the existing rule for this field before adding another."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_form
+#: model_terms:ir.ui.view,arch_db:odoo_ai_skillforge.program_list
+msgid "Test again"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_program.py:0
+msgid "The evidence changed. Run the tests again."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_program.py:0
+msgid "This version must be learned again."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-javascript
+#: code:addons/odoo_ai_skillforge/static/src/operation/operation.xml:0
+msgid "Values also seen in tool results"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_correction.py:0
+msgid "This would also flag %(flagged)s of %(count)s recent approvals without a recorded correction."
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
+msgid "The search took too long. Narrow it down using record IDs."
 msgstr ""

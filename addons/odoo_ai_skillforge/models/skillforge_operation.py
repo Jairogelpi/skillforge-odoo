@@ -11,7 +11,7 @@ from odoo.exceptions import AccessError, UserError
 from odoo.fields import Command
 from odoo.tools import mute_logger
 
-from ..tools import values
+from ..tools import fence, program, values
 from ..tools.acting import Acting, in_the_name_of, working
 from .skillforge_rule import MANAGER
 
@@ -63,6 +63,7 @@ class SkillforgeOperation(models.Model):
     )
     tool = fields.Char()
     arguments = fields.Json()
+    review = fields.Json()
     details = fields.Json(help="What was asked, in words.")
     effects = fields.Json(help="What it does to each record, seen in a rehearsal or once made.")
     rules = fields.Json("Rules met", help="The rules that it met, as they were at that moment.")
@@ -214,17 +215,23 @@ class SkillforgeOperation(models.Model):
         return sorted(told, key=lambda hit: order.index(hit["outcome"]))
 
     @api.model
-    def _request(self, tool, arguments, confirmed=False, seen=False, **origin):
+    def _request(self, tool, arguments, confirmed=False, seen=False, from_data=False, **origin):
         """What an AI asks for: it is made, it waits for somebody, or a rule stops it.
 
         `confirmed` says that the person has already said yes, in the AI of Odoo, and `seen` that
         the rules were in front of them when they did.
         """
+        if from_data and tool.unlogged:
+            raise UserError(self.env._("Undo from History so you can verify the exact operation."))
         if tool.unlogged:
             return self.env["skillforge.tools"]._use(tool, arguments), self.browse()
         source = origin.get("source") or ""
         details = self.env["skillforge.tools"]._describe(tool, arguments)
         base = {"tool": tool.name, "arguments": arguments, "details": details, **origin}
+        if from_data:
+            base["review"] = fence.review(
+                arguments, from_data.get("request", ""), from_data.get("observations")
+            )
         shown = self._preview(tool, arguments, source)
         hits = shown["hits"]
         blocked = [hit for hit in hits if hit["outcome"] == "block"]
@@ -233,6 +240,10 @@ class SkillforgeOperation(models.Model):
             return shown["outcome"], self.browse()
         if shown["outcome"].get("result", {}).get("already"):
             return shown["outcome"], self.browse()
+        if origin.get("program_id") and not blocked:
+            rows = shown["rows"]
+            if not program.matches(rows, arguments):
+                return {"ok": False, "error": self._changed_text()}, self.browse()
         base.update(self._seen_values(tool, shown))
         asks = [hit for hit in hits if hit["outcome"] == "ask"]
         others = [hit for hit in asks if self.env.uid not in hit["deciders"]]
@@ -242,7 +253,9 @@ class SkillforgeOperation(models.Model):
             error = self._stop_text(blocked[0])
             operation.sudo().problem = error
             return {"ok": False, "error": error}, operation
-        manual = self._mode() == "manual"
+        # A model cannot attest to the origin of its own arguments. After any tool
+        # output, require a person to authorize the entire proposed change.
+        manual = bool(from_data) or self._mode() == "manual"
         if not (confirmed or seen) and (manual or tool.asks) or (mine and not seen):
             self._check_waiting()
             return None, self._start("waiting", **base)
@@ -312,6 +325,16 @@ class SkillforgeOperation(models.Model):
         operation = self.sudo()
         me = operation.with_user(operation.user_id).with_company(operation.company_id)
         me = me.with_context(lang=operation.user_id.lang or "en_US")
+        if operation.program_id:
+            job = operation.program_id
+            job.lock_for_update()
+            text = operation._request_text()
+            parsed = program.parse(text) if text else None
+            if (job.state != "on" or not parsed or job.pattern != parsed[0]
+                    or job.company_id != operation.company_id or job.user_id != operation.user_id
+                    or (isinstance(parsed[1], str) and job._resolve(parsed[1]) != operation.res_id)):
+                return {"ok": False, "error": self._changed_text()}
+            me = me.with_context(allowed_company_ids=operation.company_id.ids)
         tool = me.env["skillforge.tools"]._find(operation.tool)
         if not tool:
             return {"ok": False, "error": me.env._("You cannot do this any more.")}
@@ -324,6 +347,8 @@ class SkillforgeOperation(models.Model):
             with in_the_name_of(me.env), self.env.cr.savepoint():
                 outcome, rows = me._run(tool, operation.arguments, acting)
                 if outcome["ok"] and me._signature(rows) != operation.signature:
+                    changed = True
+                if operation.program_id and not program.matches(rows, operation.arguments):
                     changed = True
                 changed = changed or bool(outcome.get("stopped"))
                 if changed or not outcome["ok"]:
@@ -461,6 +486,7 @@ class SkillforgeOperation(models.Model):
             outcome = operation._make()
             if outcome["ok"]:
                 operation.state = "done"
+                operation._after_approval()
                 operation._log("done")
             elif outcome.get("changed"):
                 operation._show_again()
@@ -468,6 +494,7 @@ class SkillforgeOperation(models.Model):
                     operation._ask_others()
                     continue
             else:
+                operation._negative_feedback()
                 operation.write({"state": "failed", "problem": outcome["error"], "effects": False})
                 operation._log("failed")
             if by_other:
@@ -487,6 +514,7 @@ class SkillforgeOperation(models.Model):
             )
             if operation.example:
                 continue
+            operation._negative_feedback()
             operation._log("refused")
             if by_other:
                 operation._close_activities()
@@ -686,6 +714,7 @@ class SkillforgeOperation(models.Model):
                     self.env._("It could not be undone, and nothing has changed. %s", err)
                 ) from err
             operation.state = "undone"
+            operation._negative_feedback()
             operation._log("undone")
         return self._cards()
 
@@ -771,6 +800,7 @@ class SkillforgeOperation(models.Model):
                     "icon": Rule._icon_of(model) if model in self.env else "",
                     "effects": operation.effects or [],
                     "details": operation.details or [],
+                    "review": operation.review or False,
                     "rules": operation.rules or [],
                     "others": ", ".join(others.mapped("name")[:3]),
                     "problem": operation.problem or "",

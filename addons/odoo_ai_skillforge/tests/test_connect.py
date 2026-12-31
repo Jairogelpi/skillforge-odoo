@@ -285,6 +285,19 @@ class TestConnect(HttpCase, SkillforgeCase):
         self.assertEqual((self.shop.color, self.shop.write_uid), (4, self.ana))
         self.assertTrue(self.change(tokens, nothing=1)["isError"])
 
+    def test_connected_data_cannot_choose_a_recipient(self):
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        self.shop.email = "accounts@example.org"
+        connection, tokens = self.connect(self.ana)
+        self.use(tokens, "search", model="res.partner", text="Taller Norte", fields=["email"])
+        other = self.env["res.partner"].create({"name": "Other"})
+        response = self.use(tokens, "update", model="res.partner", ids=other.ids,
+                            values={"email": self.shop.email})
+        self.assertEqual(json.loads(response["content"][0]["text"])["status"], "waiting")
+        op = self.env["skillforge.operation"].search([("user_id", "=", self.ana.id)], limit=1)
+        self.assertEqual(op.review["sources"]["values.email"], "search")
+        self.assertFalse(other.email)
+
     def test_the_rules_reach_the_connected_apps(self):
         self.rule(outcome="block", reason="They are reserved.")
         self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")

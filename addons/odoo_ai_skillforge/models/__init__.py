@@ -14,6 +14,7 @@ from . import (  # isort: skip
     skillforge_operation,
     skillforge_question,
     skillforge_chat,
+    skillforge_program,
     skillforge_rule,
     skillforge_tools,
     skillforge_usage,

@@ -14,6 +14,9 @@
                     <div class="o_sf_bar"><span t-attf-style="width: {{this.paidShare}}%"/></div>
                     <p><b><t t-out="this.money(this.now.cost)"/></b> paid <span class="ms-auto"><b><t t-out="this.money(this.notPaid(this.now))"/></b> not paid</span></p>
                 </div>
+                <p t-if="this.state.data.learned" class="o_sf_notice">
+                    Changes completed without AI this month <strong t-out="this.state.data.learned"/>
+                </p>
                 <p t-if="!this.state.data.saving" class="o_sf_notice">Saving is turned off, to compare. An administrator turned it off with the parameter skillforge.no_saving.</p>
                 <p t-if="this.now.answers and this.now.unpriced" class="o_sf_notice">
                     <t t-if="this.hasMoney"><t t-out="this.whole(this.now.unpriced)"/> answers are not in this figure, because their price was not known. </t>

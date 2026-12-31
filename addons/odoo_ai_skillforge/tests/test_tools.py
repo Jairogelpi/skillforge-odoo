@@ -1,12 +1,33 @@
 # Copyright 2026 jairogelpi
 
+from unittest.mock import patch
+
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from .common import SkillforgeCase
 
 
 @tagged("post_install", "-at_install")
 class TestTools(SkillforgeCase):
+    @mute_logger("odoo.sql_db")
+    def test_slow_query_recovers_and_restores_timeout(self):
+        cr = self.env.cr
+        cr.execute("SHOW statement_timeout")
+        previous = cr.fetchone()
+        with patch("odoo.addons.odoo_ai_skillforge.models.skillforge_tools.SEARCH_TIMEOUT_MS", 30), patch.object(
+            type(self.env["skillforge.tools"]), "_tool_search", side_effect=lambda args: cr.execute("SELECT pg_sleep(0.3)")
+        ):
+            outcome, __ = self.as_ai(self.ana, "search", {"model": "res.partner"})
+        self.assertFalse(outcome["ok"])
+        self.assertIn("record IDs", outcome["error"])
+        cr.execute("SHOW statement_timeout")
+        self.assertEqual(cr.fetchone(), previous)
+        cr.execute("SET LOCAL statement_timeout = '4s'")
+        self.use("search", model="res.partner", limit=1)
+        cr.execute("SHOW statement_timeout")
+        self.assertEqual(cr.fetchone()[0], "4s")
+
     def use(self, name, user=None, /, **arguments):
         outcome, __ = self.as_ai(user or self.ana, name, arguments)
         self.assertTrue(outcome["ok"], outcome)

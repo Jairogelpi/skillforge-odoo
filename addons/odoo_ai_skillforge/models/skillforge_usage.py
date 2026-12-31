@@ -250,6 +250,10 @@ class SkillforgeUsage(models.Model):
         model = params.get_str("skillforge.ai_model")
         first = self.sudo().search_count([("company_id", "=", self.env.company.id)], limit=1)
         return {
+            "learned": self.env["skillforge.operation"].sudo().search_count([
+                ("company_id", "=", self.env.company.id), ("decided_date", ">=", start),
+                ("learned", "=", True), ("state", "=", "done"),
+            ]),
             "now": history[0],
             "history": [month for month in history if month["answers"] or month["kept"] or month["full"]],
             "limit": self._limit(),

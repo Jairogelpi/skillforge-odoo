@@ -1,4 +1,6 @@
 id,name,model_id,group_id/id,operation,domain
+access_program_user,skillforge.program own,skillforge.program,base.group_user,r,"[('user_id', '=', user.id)]"
+rule_program_company,skillforge.program company,skillforge.program,,crud,"[('company_id', 'in', company_ids)]"
 access_rule_manager,skillforge.rule manager,skillforge.rule,odoo_ai_skillforge.group_manager,crud,
 access_model_manager,ir.model: a rule says what it is about,ir.model,odoo_ai_skillforge.group_manager,r,
 access_field_manager,ir.model.fields: a rule says which changes it looks at,ir.model.fields,odoo_ai_skillforge.group_manager,r,

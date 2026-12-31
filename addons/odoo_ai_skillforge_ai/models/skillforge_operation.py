@@ -7,7 +7,7 @@ from odoo import SUPERUSER_ID, api, models
 
 from odoo.addons.ai.utils.ai_utils import make_confirmation_request_preview
 from odoo.addons.odoo_ai_skillforge.models.skillforge_operation import RehearsalError
-from odoo.addons.odoo_ai_skillforge.tools import values
+from odoo.addons.odoo_ai_skillforge.tools import fence, values
 from odoo.addons.odoo_ai_skillforge.tools.acting import Acting, working
 
 from .skillforge_tools import NATIVE
@@ -62,10 +62,19 @@ class SkillforgeOperation(models.Model):
                 return result
             rows = values.seal_rows(self.env, acting.rows)
             hits = self._tell_hits(acting.hits)
+            # Native tools may have arbitrary argument shapes. Inspect the observed
+            # effects instead. A connected app cannot attest to a human preview.
+            review = not seen and self.env.user._is_internal() and self.env.uid != SUPERUSER_ID and (
+                len(rows) > 1 or any(
+                    row["kind"] != "changed" or fence.sensitive(
+                        "update", {"ids": [row["id"]], "values": row["after"]}
+                    ) for row in rows
+                )
+            )
             if not request:
                 if not rows and not hits:
                     return result
-                if self._goes_on(hits, confirmed, seen):
+                if not review and self._goes_on(hits, confirmed, seen):
                     shown = {
                         "rows": rows,
                         "effects": values.tell_rows(self.env, rows[:50]),
@@ -85,7 +94,7 @@ class SkillforgeOperation(models.Model):
         said.clear()
         said.update(copy.deepcopy(before))
         if self._in_chat(said) and not confirmed:
-            shown, stopped = self._show_in_chat(NATIVE, asked, always=bool(request))
+            shown, stopped = self._show_in_chat(NATIVE, asked, always=bool(request) or review)
             if shown:
                 said["user_input_request"] = make_confirmation_request_preview(self.env, shown)
                 return None
@@ -96,7 +105,8 @@ class SkillforgeOperation(models.Model):
         elif not self._in_chat(said) and self._lacks_lines(rows):
             return {"error": WITHOUT_LINES, "nothing_has_changed": True}
         outcome, operation = self._request(
-            NATIVE, asked, confirmed=confirmed, seen=seen, source=source
+            NATIVE, asked, confirmed=confirmed and not review, seen=seen, source=source,
+            from_data={"observations": {}} if review else False,
         )
         return self._tell_native(outcome, operation, said, lambda done: done.get("native"))
 

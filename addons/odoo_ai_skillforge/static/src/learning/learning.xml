@@ -25,6 +25,7 @@
                             </tr>
                         </tbody>
                     </table>
+                    <p class="text-muted" t-if="suggestion.impact" t-out="suggestion.impact"/>
                     <form t-if="this.state.open == suggestion.id" class="o_sf_teach" t-on-submit.prevent="() => this.save(suggestion)">
                         <label t-attf-for="o_sf_teach_{{suggestion.id}}">What does the AI have to do from now on?</label>
                         <textarea t-attf-id="o_sf_teach_{{suggestion.id}}" class="form-control" rows="3" placeholder="e.g. Write the phone with the prefix of the country" t-model.proxy="this.state.text"/>
@@ -44,6 +45,9 @@
                     <footer t-else="">
                         <button type="button" class="btn btn-primary" t-att-disabled="this.state.busy" t-on-click="() => this.teach(suggestion)">Teach it how</button>
                         <button type="button" class="btn btn-secondary" t-att-disabled="this.state.busy" t-on-click="() => this.makeRule(suggestion)">Ask before it changes this</button>
+                        <button t-if="suggestion.tested" type="button" class="btn btn-secondary" t-att-disabled="this.state.busy" t-on-click="() => this.makeRule(suggestion, suggestion.tested)">
+                            <t t-out="suggestion.condition_label"/>
+                        </button>
                         <button type="button" class="btn btn-link ms-auto" t-att-disabled="this.state.busy" t-on-click="() => this.forget(suggestion)">It is nothing</button>
                     </footer>
                 </article>
