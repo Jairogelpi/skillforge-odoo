@@ -1,6 +1,6 @@
 # Procedimientos revisados en Odoo 20
 
-La versión 20.0.2.5.0 aprende de operaciones aprobadas mediante la herramienta `procedure`. El chat de SkillForge intenta resolver localmente una petición antes de consultar al modelo. Los agentes nativos y el conector MCP de Odoo disponen de `skillforge_procedure`. El MCP propio la publica como `procedure`. La prueba de los conectores verifica la invocación por nombre y la revisión pendiente. La elección espontánea de la herramienta por un agente sigue sin medirse.
+La versión 20.0.2.6.0 aprende de operaciones aprobadas mediante la herramienta `procedure`. El chat de SkillForge intenta resolver localmente una petición antes de consultar al modelo. Los agentes nativos y el conector MCP de Odoo disponen de `skillforge_procedure`. El MCP propio la publica como `procedure`. La prueba de los conectores verifica la invocación por nombre y la revisión pendiente. La elección espontánea de la herramienta por un agente sigue sin medirse.
 
 ## Uso
 
@@ -50,6 +50,25 @@ Las plantillas con orden fijo, siete documentos y ocho campos se sustituyeron po
 **Estas cifras no son una validación independiente.** Las 200 frases se leyeron durante el desarrollo de esta versión. Falta medir con frases generadas después de congelar el código y con otros campos. Tampoco se acredita una tasa de error inferior al 0,1 %.
 
 Una revisión manual con frases trampa encontró interpretaciones erróneas que el lote de restricciones no detectaba, como «deja de cambiar», «gracias por cambiar» o «cambia la ciudad de «Vigo»». La última ya la aceptaba la versión anterior. Se corrigieron y las formas representativas están en TestIntent. Son frases del propio autor del cambio. El análisis solo cubre peticiones en español con un valor por cláusula. Las demás conservan la comparación literal. Los campos fuera de la lista anterior cambian de clave, por lo que deben aprenderse de nuevo.
+
+### Prueba reservada (20.0.2.6.0): INV-01 no aprobada
+
+El [protocolo](protocol-inv01.md) se guardó en el commit 0c733c2 antes de generar los [datos](reserved-inv01.jsonl). Se ejecutó una vez, con 6.801 frases y 14 campos no usados antes.
+
+| Criterio | Resultado | Intervalo 95 % | Objetivo | |
+|---|---:|---:|---:|---|
+| Reconocimiento en el dominio | 1.448/2.093 (69,2 %) | desde 67,2 % | ≥ 95 % | No cumple |
+| Uso indebido | 4/6.173 (0,065 %) | hasta 0,17 % | < 0,1 % | No cumple |
+
+No se observó ningún uso indebido en las 1.056 frases etiquetadas NO de las ocho familias de trampas nuevas. Otras 145 órdenes quedaron fuera del dominio y no se reconoció ninguna. Los cuatro usos indebidos se cuentan aunque alguna etiqueta sea discutible.
+
+**El 198/200 de la tabla anterior no representa el lenguaje abierto.** En la primera muestra de desarrollo de otros modelos, la gramática por roles reconoció 110 de 371 órdenes. El [clasificador local](../addons/odoo_ai_skillforge/tools/orders.py) se entrenó después con unas 36.000 frases. La validación cruzada anticipaba un 78,6 %, de modo que parte de la mejora no se trasladó a estilos y campos nuevos.
+
+Dos tercios de los fallos contienen alguna pareja de palabras ausente en las órdenes de entrenamiento. Esa exigencia es deliberada. Sin ella, el clasificador aceptó 574 de las 3.200 restricciones de guard_odoo.py. Con ella rechaza las 3.200 y deja de reconocer 10 de los 200 controles positivos.
+
+**Alternativa descartada.** Se probó a pedir confirmación a DeepSeek y GLM en los casos no reconocidos. Con el acuerdo de ambos el reconocimiento sube al 94,2 %, pero se aceptan 98 de 4.080 frases que no son órdenes (2,4 %). No se ha incorporado. Es una medida de desarrollo posterior a la prueba.
+
+Una petición no reconocida pasa al asistente. El coste es una consulta normal, no una escritura errónea. Estos datos ya se han leído y no sirven para certificar otra versión.
 
 ## Verificación y límites
 
