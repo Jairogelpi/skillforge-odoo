@@ -56,7 +56,11 @@ def pattern(row):
 
 def evaluate():
     seen = {pattern(row) for row in rows("phrases")}
-    for source in ["deepseek-holdout", "glm-holdout"]:
+    sources = ["deepseek-holdout", "glm-holdout"]
+    if Path("/tmp/deepseek-confirm.jsonl").exists():
+        seen.update(pattern(row) for prior in sources for row in rows(prior))
+        sources = ["deepseek-confirm", "glm-confirm"]
+    for source in sources:
         for i, row in enumerate(rows(source)):
             n = int(re.search(r"#([0-9]+)", row["original"])[1])
             record, field, step, text = fixture(i, n)
