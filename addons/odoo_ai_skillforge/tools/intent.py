@@ -25,15 +25,19 @@ ALIASES = (
 
 # Recognize a single assignment only when the entire utterance matches.
 # No stop-word bag, edit distance, embedding threshold, or deletion of exceptions.
-_PREFIX = r"(?:(?:oye|por favor) ?)?(?:¿)?(?:(?:me|puedes|podrías|necesito que|quiero que|te pido que) )?"
-_VERB = (r"(?:set|actualiza(?:r|s)?|actualices|actualízalo|cambia(?:r|s)?|cambies|cámbialo|"
-         r"modifica(?:r|s)?|modifiques|modifícalo|pon(?:er|le)?|pongas|establece(?:r|s)?|"
-         r"establezcas|fija(?:r|s)?|asigna(?:r|s)?|ajusta(?:r|s)?)")
+_PREFIX = (r"(?:(?:oye|hola|por favor|porfa) )?¿?"
+           r"(?:(?:puedes|podrías|sería posible|necesito que|quiero que|te pido que|"
+           r"solicito que|se solicita que|quisiera que|agradecería que|ruego que) )?"
+           r"(?:(?:me|se) )?")
+_VERB = (r"(?:set|actualiza(?:r|s)?|actualice[s]?|actualízalo|cambia(?:r|s)?|cambie[s]?|cámbialo|"
+         r"modifica(?:r|s)?|modifique[s]?|modifícalo|pon(?:er|le)?|ponga[s]?|establece(?:r|s)?|"
+         r"establezca[s]?|fija(?:r|s)?|fije[s]?|asigna(?:r|s)?|asigne[s]?|ajusta(?:r|s)?|ajuste[s]?|"
+         r"sustituye|sustituir|reemplaza|reemplazar|configura|configurar|registra|registrar)")
 _DOC = r"(?:el |la )?(?P<doc>contacto|pedido|producto|cliente|proveedor|oportunidad|factura) #\{id\}"
 _FIELD = r"(?:la |el |un |su )?(?P<field>ciudad|email|referencia|precio de venta|teléfono|cantidad|color|calle)"
 _VALUE = r"(?P<value>\{(?:text|n)1\})"
 _TO = r"(?:= |a |de |en |como |sea |figure como )?"
-_ASSIGN = rf"(?:con |para que (?:haga )?|y (?:le )?(?:{_VERB}|pones) (?:de |en )?)?{_FIELD} {_TO}{_VALUE}"
+_ASSIGN = rf"(?:con |a |para que (?:haga )?|y (?:le )?(?:{_VERB}|pones) (?:de |en )?)?{_FIELD} {_TO}{_VALUE}"
 _FORMS = [re.compile(_PREFIX + form + r"\??") for form in (
     rf"{_VERB} {_DOC} {_ASSIGN}",
     rf"{_VERB} {_FIELD} (?:del|de) {_DOC} {_TO}{_VALUE}",
@@ -56,12 +60,13 @@ def parse(text):
         return
     pattern, target, inputs = parsed
     pattern = pattern.rstrip(".")
-    pattern = re.sub(r",? (?:por favor|please)$", "", pattern)
+    pattern = re.sub(r",? (?:por favor|please|porfa|gracias)$", "", pattern)
     pattern = VERB.sub("set ", pattern)
     pattern = re.sub(r"^set (?:el |la |los |las |the )", "set ", pattern)
     pattern = re.sub(r"\s*[:,]\s*", " ", pattern)
     for rule, value in ALIASES:
         pattern = re.sub(rule, value, pattern)
+    pattern = re.sub(r" (?:porfa|por favor|gracias)([?]?)$",r"\1",pattern)
     semantic = single(pattern) if len(inputs) == 1 else None
     # Keep grammar keys and exact patterns in disjoint namespaces.
     return ("|".join(semantic) if semantic else "literal|" + pattern), target, inputs

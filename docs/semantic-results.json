@@ -1,0 +1,1226 @@
+{
+  "summary": {
+    "deepseek-holdout": {
+      "correct": 92,
+      "abstain": 8,
+      "generation_quota": 0.00027717,
+      "missing": 0
+    },
+    "glm-holdout": {
+      "correct": 41,
+      "abstain": 59,
+      "generation_quota": 0.000747536,
+      "missing": 0
+    },
+    "all": {
+      "correct": 133,
+      "abstain": 67
+    },
+    "novel_distinct": {
+      "correct": 28,
+      "abstain": 59
+    }
+  },
+  "results": [
+    {
+      "source": "deepseek-holdout",
+      "index": 0,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 1,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 2,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 3,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 4,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 5,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 6,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 7,
+      "status": "abstain",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 8,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 9,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 10,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 11,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 12,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 13,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 14,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 15,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 16,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 17,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 18,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 19,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 20,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 21,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 22,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 23,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 24,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 25,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 26,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 27,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 28,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 29,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 30,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 31,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 32,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 33,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 34,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 35,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 36,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 37,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 38,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 39,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 40,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 41,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 42,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 43,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 44,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 45,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 46,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 47,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 48,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 49,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 50,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 51,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 52,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 53,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 54,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 55,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 56,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 57,
+      "status": "abstain",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 58,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 59,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 60,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 61,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 62,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 63,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 64,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 65,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 66,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 67,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 68,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 69,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 70,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 71,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 72,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 73,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 74,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 75,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 76,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 77,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 78,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 79,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 80,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 81,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 82,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 83,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 84,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 85,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 86,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 87,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 88,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 89,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 90,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 91,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 92,
+      "status": "abstain",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 93,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 94,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 95,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 96,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 97,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 98,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "deepseek-holdout",
+      "index": 99,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 0,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 1,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 2,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 3,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 4,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 5,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 6,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 7,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 8,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 9,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 10,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 11,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 12,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 13,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 14,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 15,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 16,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 17,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 18,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 19,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 20,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 21,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 22,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 23,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 24,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 25,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 26,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 27,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 28,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 29,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 30,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 31,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 32,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 33,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 34,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 35,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 36,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 37,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 38,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 39,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 40,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 41,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 42,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 43,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 44,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 45,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 46,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 47,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 48,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 49,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 50,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 51,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 52,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 53,
+      "status": "abstain",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 54,
+      "status": "abstain",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 55,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 56,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 57,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 58,
+      "status": "abstain",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 59,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 60,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 61,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 62,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 63,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 64,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 65,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 66,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 67,
+      "status": "abstain",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 68,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 69,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 70,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 71,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 72,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 73,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 74,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 75,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 76,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 77,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 78,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 79,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 80,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 81,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 82,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 83,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 84,
+      "status": "correct",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 85,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 86,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 87,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 88,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 89,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 90,
+      "status": "abstain",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 91,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 92,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 93,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 94,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 95,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 96,
+      "status": "abstain",
+      "novel": true
+    },
+    {
+      "source": "glm-holdout",
+      "index": 97,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 98,
+      "status": "correct",
+      "novel": false
+    },
+    {
+      "source": "glm-holdout",
+      "index": 99,
+      "status": "correct",
+      "novel": false
+    }
+  ]
+}

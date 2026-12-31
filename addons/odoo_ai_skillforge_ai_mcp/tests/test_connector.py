@@ -28,6 +28,12 @@ class TestConnector(SkillforgeCase):
         self.assertTrue(tools["skillforge_press_button"]["annotations"]["destructiveHint"])
         self.assertIn("ai_tool_update_records", tools)
 
+    def test_learned_procedure(self):
+        text = self.teach_city(self.ana)
+        answer = self.use(self.ana, "skillforge_procedure", text=text)
+        self.assertEqual(answer["status"], "waiting")
+        self.assertFalse(self.shop.city)
+
     def test_a_change_waits_and_a_rule_stops(self):
         archive = {"model": "res.partner", "ids": self.shop.ids}
         answer = self.use(self.ana, "skillforge_archive", **archive)

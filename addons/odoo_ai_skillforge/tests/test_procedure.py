@@ -1,0 +1,105 @@
+from odoo.tests import tagged
+
+from .test_chat import ChatCase, says
+
+
+@tagged("post_install", "-at_install")
+class TestProcedure(ChatCase):
+    def test_evidence(self):
+        text = self.teach_city(self.marta)
+        self.assertTrue(self.chat(self.ana).say(None, text)["working"])
+        self.assertTrue(self.chat().say(None, text, ask_ai=True)["working"])
+        self.assertTrue(self.chat().say(None, text + " solo si no existe")["working"])
+        card = self.chat().say(None, text)
+        self.assertTrue(card["waiting"], card)
+        self.assertFalse(self.shop.city)
+        self.chat().decide(card["id"], card["waiting"], True)
+        self.assertEqual(self.shop.city, "Sevilla")
+        op = self.env["skillforge.operation"].browse(card["waiting"])
+        self.assertTrue(op.procedure_reused)
+        op.with_user(self.marta).action_undo()
+        self.assertFalse(self.shop.city)
+        self.assertTrue(self.chat().say(None, text)["working"])
+
+    def test_chat_teaches(self):
+        text = f"Actualiza el contacto #{self.shop.id} ciudad a «Lugo»"
+        step = {"model": "res.partner", "id": self.shop.id, "values": {"city": "Lugo"}}
+        card = self.talk(text, says("", ("procedure", {"text": text, "steps": [step]})))
+        self.assertTrue(card["waiting"], card)
+        self.assertFalse(self.shop.city)
+        self.chat().decide(card["id"], card["waiting"], True)
+        self.assertEqual(self.shop.city, "Lugo")
+
+    def test_compose(self):
+        if "sale.order" not in self.env:
+            self.skipTest("Requires Sales")
+        user = self.env.ref("base.user_admin")
+        self.teach_city(user)
+        orders = self.env["sale.order"]
+        for i in range(6):
+            order = orders.create({"partner_id": self.shop.id})
+            self.teach_step(
+                user,
+                order,
+                f"Actualiza el pedido #{order.id} referencia a «Cliente {i}»",
+                {"client_order_ref": f"Cliente {i}"},
+            )
+
+        def request(order):
+            return self.chat(user).say(
+                None,
+                f"Cambia la ciudad del contacto #{self.shop.id} a «Sevilla» y además modifica el pedido #{order.id} referencia a «Urgente»",
+            )
+
+        self.assertTrue(request(orders.create({"partner_id": user.partner_id.id}))["working"])
+        order = orders.create({"partner_id": self.shop.id})
+        card = request(order)
+        self.assertTrue(card["waiting"], card)
+        order.client_order_ref = "Changed"
+        self.chat(user).decide(card["id"], card["waiting"], True)
+        self.assertFalse(self.shop.city)
+        self.assertEqual(order.client_order_ref, "Changed")
+        order = orders.create({"partner_id": self.shop.id})
+        card = request(order)
+        self.assertTrue(card["waiting"], card)
+        self.chat(user).decide(card["id"], card["waiting"], True)
+        self.assertEqual(self.shop.city, "Sevilla")
+        self.assertEqual(order.client_order_ref, "Urgente")
+
+    def test_numeric(self):
+        for a, b in [(2, 3), (7, 8), (4, 5), (3, 7), (4, 4), (5, 5)]:
+            partner = self.env["res.partner"].create({"name": f"P{a}-{b}"})
+            self.teach_step(
+                self.marta, partner, f"Contacto #{partner.id} color suma de {a} y {b}", {"color": a + b}
+            )
+        for a, b in [(3, 6), (90, 6)]:
+            text = f"Contacto #{self.shop.id} color suma de {a} y {b}"
+            card = self.chat().say(None, text)
+            if a == 90:
+                self.assertTrue(card["working"])
+            else:
+                self.assertTrue(card["waiting"], card)
+                self.chat().decide(card["id"], card["waiting"], True)
+                self.assertEqual(self.shop.color, 9)
+
+    def test_disable_before_acceptance(self):
+        text = self.teach_city(self.ana)
+        card = self.chat(self.ana).say(None, text)
+        self.assertTrue(card["waiting"], card)
+        self.env["ir.config_parameter"].sudo().set_bool("skillforge.no_saving", True)
+        self.chat(self.ana).decide(card["id"], card["waiting"], True)
+        self.assertFalse(self.shop.city)
+        self.assertTrue(self.chat(self.ana).say(None, text)["working"])
+
+    def test_explicit_restrictions(self):
+        text = f"Actualiza el contacto #{self.shop.id} ciudad a «Lugo»"
+        for target, values, flags in [
+            (self.ana.partner_id.id, {"city": "Lugo"}, {}),
+            (self.shop.id, {"company_id": self.company.id}, {}),
+            (self.shop.id, {"city": "Lugo"}, {"only_look": True}),
+        ]:
+            step = {"model": "res.partner", "id": target, "values": values}
+            result, op = self.as_ai(self.ana, "procedure", {"text": text, "steps": [step]}, **flags)
+            self.assertFalse(result["ok"])
+            self.assertFalse(op)
+        self.assertFalse(self.shop.city)

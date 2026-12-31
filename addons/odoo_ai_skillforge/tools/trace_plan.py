@@ -26,8 +26,8 @@ class Plan:
     steps: tuple
     bounds: tuple
 
-    def predict(self, text):
-        parsed = program.parse(text)
+    def predict(self, text, parse=program.parse):
+        parsed = parse(text)
         if not parsed or parsed[0] != self.pattern or type(parsed[1]) is not int:
             return
         _, target, inputs = parsed
@@ -40,13 +40,13 @@ class Plan:
         ]
 
 
-def fit(traces):
+def fit(traces, parse=program.parse):
     """Infer a unique expression per output. All steps target the same record."""
     if len(traces) < 3:
         return
     candidates, targets, samples = {}, set(), []
     for index, (text, actions) in enumerate(traces):
-        parsed = program.parse(text)
+        parsed = parse(text)
         if not parsed or not 1 <= len(actions) <= 5:
             return
         pattern, target, inputs = parsed

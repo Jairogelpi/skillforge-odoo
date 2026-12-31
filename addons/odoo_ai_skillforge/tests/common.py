@@ -50,3 +50,20 @@ class SkillforgeCase(TransactionCase):
 
     def working(self, **values):
         return working(self.env, Acting(**values))
+
+    def teach_city(self, user):
+        for i in range(6):
+            partner = self.env["res.partner"].create({"name": f"Case {i}"})
+            self.teach_step(user, partner, f"Actualiza el contacto #{partner.id} ciudad a «Vigo {i}»",
+                            {"city": f"Vigo {i}"})
+        self.env.invalidate_all()
+        return f"¿Puedes cambiar la ciudad del contacto #{self.shop.id} a «Sevilla»?"
+
+    def teach_step(self, user, record, text, values):
+        step = {"model": record._name, "id": record.id, "values": values}
+        result, op = self.as_ai(user, "procedure", {"text": text, "steps": [step]}, confirmed=True, seen=True)
+        self.assertTrue(op, result)
+        self.assertEqual(op.sudo().state, "waiting")
+        op.with_user(user).action_accept()
+        self.assertEqual(op.sudo().state, "done")
+        return op

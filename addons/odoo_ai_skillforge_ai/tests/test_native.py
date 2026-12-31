@@ -51,6 +51,13 @@ class TestNative(SkillforgeCase):
     def last(self, user):
         return self.env["skillforge.operation"].search([("user_id", "=", user.id)], limit=1)
 
+    def test_learned_procedure(self):
+        text = self.teach_city(self.ana)
+        self.native(self.ana, "skillforge_procedure", {"text": text}, self.chat(always=True))
+        self.assertEqual(self.last(self.ana).state, "waiting")
+        self.assertTrue(self.last(self.ana).procedure_reused)
+        self.assertFalse(self.shop.city)
+
     def test_the_chat_shows_it_and_the_yes_is_said_there(self):
         said = self.chat()
         self.assertIsNone(self.change(self.ana, said, color=3))

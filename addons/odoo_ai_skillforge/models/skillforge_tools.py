@@ -290,6 +290,21 @@ class SkillforgeTools(models.AbstractModel):
                 group=MANAGER,
             ),
             Tool(
+                "procedure",
+                _lt("Review a learned procedure"),
+                "Propose related scalar updates as one reviewed transaction. Copy the user's exact "
+                "text with #IDs. Use one clause per record separated by semicolons. Omit steps "
+                "to retrieve learned steps. For a new request supply one update per clause, in order. "
+                "Never confirm on the user's behalf.",
+                schema.shape({
+                    "text": schema.text("Verbatim request with explicit #IDs and quoted text values"),
+                    "steps": schema.many("Updates in request order", schema.shape({
+                        "model": model, "id": number, "values": schema.free("Scalar field changes"),
+                    }, ["model","id","values"]), 5),
+                }, ["text"]),
+                asks=True,
+            ),
+            Tool(
                 "list_operations",
                 _lt("See what the AI has done"),
                 "The last things that an AI did or asked for in the name of this person, how each "

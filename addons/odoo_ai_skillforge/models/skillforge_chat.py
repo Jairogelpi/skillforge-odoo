@@ -473,6 +473,12 @@ class SkillforgeChat(models.Model):
         request = next(e["text"] for e in reversed(self.entries) if e["kind"] == "me")
         guides = tools.env["skillforge.guide"]
         instructions = HERE + guides._tell_ai(request if not self.trying else "")
+        if "#" in request:
+            instructions += (
+                "\nFor explicit scalar edits with #IDs, prefer procedure with the exact request and "
+                "one step per record. Separate clauses with semicolons in the original request. "
+                "If unavailable, use normal tools. Do not retry a blocked or pending change."
+            )
         if self.level == "quick" and (
             self._is_stuck() or not self.env["skillforge.usage"]._is_saving()
         ):

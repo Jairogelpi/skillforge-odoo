@@ -2,7 +2,7 @@
 {
     "name": "SkillForge: connector of Odoo",
     "summary": "Claude, ChatGPT and the other apps connected to Odoo Enterprise follow the rules too",
-    "version": "20.0.2.0.0",
+    "version": "20.0.2.4.0",
     "category": "Productivity",
     "author": "jairogelpi",
     "license": "OPL-1",

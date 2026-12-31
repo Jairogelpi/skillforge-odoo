@@ -269,6 +269,13 @@ class TestConnect(HttpCase, SkillforgeCase):
     def change(self, tokens, **values):
         return self.use(tokens, "update", model="res.partner", ids=[self.shop.id], values=values)
 
+    def test_learned_procedure(self):
+        text = self.teach_city(self.ana)
+        __, tokens = self.connect(self.ana)
+        reply = self.use(tokens, "procedure", text=text)
+        self.assertEqual(json.loads(reply["content"][0]["text"])["status"], "waiting")
+        self.assertFalse(self.shop.city)
+
     def test_a_change_waits_in_odoo(self):
         __, tokens = self.connect(self.ana)
         found = self.use(tokens, "search", model="res.partner", text="Taller Norte")

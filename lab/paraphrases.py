@@ -18,9 +18,9 @@ STYLES = ("directo", "coloquial", "formal", "administrativo", "breve", "cortés"
           "con un sinónimo del verbo", "en primera persona", "en forma de pregunta")
 
 
-def generate(call, output):
+def generate(call, output, start=501):
     def one(i):
-        n = 501+i
+        n = start+i
         original = TASKS[i%5].format(n=n)
         prompt = f"Estilo {STYLES[(i//5)%10]}. Solicitud original: {original}"
         response = call(prompt,SYSTEM)
