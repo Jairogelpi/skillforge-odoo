@@ -57,3 +57,21 @@ La versión inicial confundía una entrada fuera de rango con una regla errónea
 Congelar por adelantado escenarios, semillas, separación por familia, proveedores, permisos, versiones, política de aprobación y margen de no inferioridad. Repetir con igual presupuesto y publicar también los fallos. Exigir un límite inferior del intervalo de reducción de coste total por acierto del 50 % en generalista y del 90 % en repetición, y del 40 % para la reducción de mediana. Medir aparte tareas desconocidas y las correcciones humanas. Falta fijar el margen de calidad con el responsable del proceso antes de la recogida de datos.
 
 Siguen abiertos los 50 procesos complejos, la validación adversarial de mutaciones y privilegios en Odoo, la transferencia entre instalaciones, las ablaciones reales de cada técnica, los clientes externos, el piloto autorizado con datos empresariales y la auditoría independiente. No se declara superioridad frente a otros agentes.
+
+## Pruebas sobre Odoo 20 Enterprise
+
+Entorno desechable sin conexiones a producción, Odoo 20.0+e-20261202, Python 3.12.3, PostgreSQL 16 con pgvector y pydantic-monty 1.7.0. Se instalaron 156 módulos en total. La siguiente secuencia presupone rutas de complementos y conexión a una base de laboratorio ya configuradas. No usar una base empresarial.
+
+```sh
+python lab/check_monty.py
+odoo -d forge -i odoo_ai_skillforge_ai_mcp,sale,purchase,crm,mrp --stop-after-init --no-http --max-cron-threads=0
+odoo -d forge --stop-after-init --max-cron-threads=0 --test-tags '/odoo_ai_skillforge,/odoo_ai_skillforge_ai,/odoo_ai_skillforge_ai_mcp,-/odoo_ai_skillforge:TestScreens'
+python lab/prepare_erp_bench.py bench.zip /tmp/erp
+SKILLFORGE_LAB_SCENARIO=/tmp/erp/scenario_data.json SKILLFORGE_BENCH=/tmp/erp/all.json odoo -d forge --stop-after-init --max-cron-threads=0 --test-tags '/odoo_ai_skillforge:TestVendorLab,/odoo_ai_skillforge:TestPurchaseLab'
+```
+
+[El preparador](../lab/prepare_erp_bench.py) fija la URL y el hash de bench.zip. La primera ejecución registró dos fallos y cuatro errores. El paquete Python se instaló en /tmp/lib y su ejecutable quedó fuera de PATH. Se reprodujo el fallo con el diagnóstico y se corrigió exportando `MONTY_BIN=/tmp/lib/bin/monty` en ese entorno. El diagnóstico comprueba una actualización aislada sin escribir en Odoo. No se modificaron las expectativas de las pruebas.
+
+La prueba de los seis tipos de documentos verifica descripción y búsqueda con el administrador de la base desechable. Se comprueba aparte la aparición de campos personalizados mediante un usuario interno. No se validaron recorridos de navegador, conexiones con cuentas externas ni una instalación Community en esta ejecución.
+
+La repetición con el ejecutable configurado registró 169 pruebas, de las cuales se ejecutaron 167 sin fallos ni errores. Las dos que requieren archivos de ERP-Bench se ejecutan por separado con los datos verificados.

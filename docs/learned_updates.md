@@ -76,6 +76,8 @@ En cada pasada se registraron 536 llamadas simuladas sin aprendizaje y 12 con ap
 - [Evaluación de memoria con presupuestos comparables](https://arxiv.org/html/2606.15017v1) motivó la comparación pareada y la publicación de la variación entre pasadas. Falta medir la memoria en uso continuado con inferencia real.
 - [ERP-Bench](https://github.com/abhijayrana/erp-bench) proporciona los datos de las pruebas de laboratorio.
 
-## Verificación integrada
+## Verificación integrada anterior a la versión 20.0.2.3.0
 
-Con Ventas, Compras, Inventario y Contabilidad instalados, la última ejecución registró 143 pruebas de Community y 167 de Enterprise, sin errores, fallos ni omisiones. Se incluyen las pruebas del navegador y las integraciones nativas de Enterprise. La comparación de cantidades de compra se repitió dentro de cada suite con 268/268 por variante y 536 frente a 12 llamadas simuladas. El tiempo acumulado de las peticiones fue de 20,615 frente a 21,074 segundos en Community y 22,848 frente a 21,631 segundos en Enterprise.
+Consulta las [pruebas de esta rama](validation.md) para distinguir la cobertura actual de la histórica.
+
+Con Ventas, Compras, Inventario y Contabilidad instalados, la ejecución histórica registró 143 pruebas de Community y 167 de Enterprise, sin errores, fallos ni omisiones. Se incluyen las pruebas del navegador y las integraciones nativas de Enterprise. La comparación de cantidades de compra se repitió dentro de cada suite con 268/268 por variante y 536 frente a 12 llamadas simuladas. El tiempo acumulado de las peticiones fue de 20,615 frente a 21,074 segundos en Community y 22,848 frente a 21,631 segundos en Enterprise.
