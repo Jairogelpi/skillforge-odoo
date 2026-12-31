@@ -75,3 +75,12 @@ SKILLFORGE_LAB_SCENARIO=/tmp/erp/scenario_data.json SKILLFORGE_BENCH=/tmp/erp/al
 La prueba de los seis tipos de documentos verifica descripción y búsqueda con el administrador de la base desechable. Se comprueba aparte la aparición de campos personalizados mediante un usuario interno. No se validaron recorridos de navegador, conexiones con cuentas externas ni una instalación Community en esta ejecución.
 
 La repetición con el ejecutable configurado registró 169 pruebas, de las cuales se ejecutaron 167 sin fallos ni errores. Las dos que requieren archivos de ERP-Bench se ejecutan por separado con los datos verificados.
+
+Las dos pruebas opcionales pasaron. En total se ejecutaron 169 casos distintos sin fallos en la configuración corregida. [Registro de casos y métricas](odoo-tests.json).
+
+| Ensayo | Aciertos por variante | Llamadas simuladas base → aprendizaje | Tiempo acumulado base → aprendizaje |
+|---|---:|---:|---:|
+| Proveedores del escenario 2000 | 54/54 | 108 → 12 | 13,001 → 7,509 s |
+| Cantidades y subtotales de compra | 268/268 | 536 → 12 | 99,688 → 150,075 s |
+
+Se validaron 2.448 líneas de referencia de 300 escenarios y se ejecutó una actualización por escenario con compras. Los pedidos siguieron en borrador. El 97,76 % de reducción en llamadas simuladas de compra coincidió con un aumento del 50,54 % del tiempo acumulado en esta pasada. El orden fue fijo y las respuestas simuladas no incurren en latencia de proveedor. Esta comparación no permite atribuir la diferencia de tiempo a un componente concreto ni estimar ahorro monetario.
