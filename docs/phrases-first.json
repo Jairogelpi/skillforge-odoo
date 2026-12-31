@@ -1,0 +1,27 @@
+{
+  "dev": {
+    "requests": 50,
+    "correct": 48,
+    "wrong": 0,
+    "abstentions": 2
+  },
+  "held": {
+    "requests": 50,
+    "correct": 42,
+    "wrong": 0,
+    "abstentions": 8
+  },
+  "unseen": {
+    "requests": 23,
+    "correct": 15,
+    "wrong": 0,
+    "abstentions": 8
+  },
+  "unique_unseen": {
+    "requests": 23,
+    "correct": 15,
+    "wrong": 0,
+    "abstentions": 8
+  },
+  "quota": 0.00027501
+}
