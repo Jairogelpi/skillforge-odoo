@@ -2,6 +2,8 @@
 
 **AI in Odoo with visible costs and reviewable changes.**
 
+[Reviewed multi-record procedures](docs/procedure-integration.md) · Chat, native agents and MCP share approved examples. 50 linked combinations passed in Odoo. Local retrieval solved 147 of 200 new Spanish requests, including 27 of 63 distinct unseen forms.
+
 [ERP-Bench results](docs/erp_bench.md) compare 300 complete tasks with and without savings enabled. Fewer tokens did not guarantee lower subscription usage.
 
 [Odoo + Vercel study](docs/field-study.md) · 1,000 controlled requests across 50 two-field templates. The 72.4% reduction concerns inference quota per success on repetitive tasks. Total business cost remains unmeasured.

@@ -1,0 +1,68 @@
+# Procedimientos revisados en Odoo 20
+
+La versión 20.0.2.4.0 aprende de operaciones aprobadas mediante la herramienta `procedure`. El chat de SkillForge intenta resolver localmente una petición antes de consultar al modelo. Los agentes nativos y el conector MCP de Odoo disponen de `skillforge_procedure`. El MCP propio la publica como `procedure`. La prueba de los conectores verifica la invocación por nombre y la revisión pendiente. La elección espontánea de la herramienta por un agente sigue sin medirse.
+
+## Uso
+
+Actualizar los módulos instalados con `-u odoo_ai_skillforge,odoo_ai_skillforge_ai,odoo_ai_skillforge_ai_mcp` en una copia de pruebas. Los dos últimos requieren los módulos de IA correspondientes. El chat requiere un proveedor configurado y permiso de acceso.
+
+Ejemplo de demostración para la herramienta propia, con identificadores de prueba.
+
+```json
+{
+  "text": "Actualiza el contacto #12 ciudad a «Vigo» y además cambia el pedido #34 referencia a «Cliente A»",
+  "steps": [
+    {"model":"res.partner","id":12,"values":{"city":"Vigo"}},
+    {"model":"sale.order","id":34,"values":{"client_order_ref":"Cliente A"}}
+  ]
+}
+```
+
+El esquema nativo puede solicitar `values` como cadena JSON. Para reutilizar se envía solo `text`. En el chat se escribe directamente la solicitud. Cada cláusula requiere un identificador explícito y valores entre comillas o enteros. La herramienta admite hasta cinco registros distintos y cinco campos por registro. Si intervienen varios modelos, deben estar conectados por relaciones visibles admitidas. La vista previa se revisa como una operación única incluso con confirmación automática.
+
+El sistema recupera evidencias del usuario y la compañía activos de los últimos 30 días. Usa tres registros para ajustar las expresiones y tres distintos para contrastarlas. Comprueba el esquema y los permisos, y vuelve a calcular la propuesta al aprobar. Una secuencia aprendida en bloque solo permite reutilizar esa secuencia completa. También se pueden combinar pasos aprobados de forma individual. Los rechazos y las reversiones interrumpen la serie de evidencias. Las propias predicciones acertadas no cuentan como demostraciones. El parámetro `skillforge.no_saving` desactiva el aprendizaje y la reutilización.
+
+No se aprende código ejecutable. El espacio de expresiones comprende copia, suma, producto y diferencia. Los valores numéricos deben estar dentro del intervalo aprendido. Se excluyen relaciones editables, campos calculados, estados y cambios de compañía. La comprobación de efectos cubre los cambios registrados por SkillForge. No garantiza reversibilidad de sistemas externos.
+
+## Qué se comprobó
+
+**Composición.** Se demostraron nueve cambios individuales sobre contactos, pedidos de venta, compras y oportunidades. Se seleccionaron con semilla 31 [50 combinaciones distintas](compositions.json) de 68 posibles. Las 13 parejas, 24 tríos y 13 grupos de cuatro pasaron la propuesta sin escrituras, aprobación, lectura de los 150 valores y reversión. Se repitió el lote con el mismo resultado. Se descartó el título calculado de CRM durante la preparación, se usó el campo editable de recomendación. La prueba suministra las cláusulas en orden aleatorio y una referencia por registro. No mide la planificación de objetivos implícitos ni acredita 50 procesos empresariales independientes.
+
+**Lenguaje.** Se guardaron 30 demostraciones de cinco cambios y se inició otro proceso de Odoo para evaluar el chat. Los modelos generaron las paráfrasis en Vercel. El reconocimiento local recibió únicamente la frase, sustituyendo el ID ficticio por el del registro de prueba. El evaluador solo aprobó propuestas exactas y releyó el valor en el ERP. Una abstención pasa al asistente en el producto. Aquí se detuvo antes de la llamada, de modo que no se mide el éxito del asistente posterior.
+
+| Versión | DeepSeek | GLM | Total | Formulaciones nuevas y distintas | Propuestas erróneas |
+|---|---:|---:|---:|---:|---:|
+| [30ccb26](semantic-results.json) | 92/100 | 41/100 | 133/200 | 28/87 | 0 |
+| [Nueva muestra tras d111f3a](semantic-confirm.json) | 91/100 | 56/100 | 147/200 | 27/63 | 0 |
+
+La primera gramática obtuvo [42/50](phrases-first.json) en reserva sin Odoo. Se revisó entre lotes. La última muestra descuenta, en la columna de novedad, patrones aparecidos en las 300 frases anteriores y repeticiones dentro del lote. Se normalizan valores, números, espacios y mayúsculas. Los modelos, estilos y tareas se repiten y los conjuntos tienen dificultad diferente. Los ejemplos generados pueden omitir campos. Se conservaron en el denominador general. La última revisión alcanzó un 73,5 % global y un 42,9 % en patrones nuevos distintos. No alcanza el 95 % exigido. Cero errores observados aquí no acredita una tasa inferior al 0,1 %.
+
+## Verificación y límites
+
+Odoo 20 Enterprise con 123 módulos. Se ejecutaron 178 pruebas sin fallos, entre ellas 11 nuevas. Dos ensayos opcionales de proveedores y ERP-Bench no tenían sus datos montados. Se excluyó TestScreens. La primera ejecución sobre la base de aprendizaje falló en dos pruebas que suponían un historial vacío y contactos predeterminados. Se repitió en una copia separada, retirando los 30 ejemplos del laboratorio y archivando sus 18 contactos, sin modificar las aserciones. No se repitió en Community ni con clientes reales.
+
+Para reproducir, usar una base desechable vacía llamada `forge`, un marcador `/tmp/skillforge-disposable` y los tres módulos con Ventas, Compras y CRM. Los scripts de consola cambian la configuración de IA de esa base y guardan ejemplos artificiales. No ejecutarlos en producción.
+
+1. Copiar `phrases.jsonl` y los dos archivos `*-holdout.jsonl` de docs a /tmp. Ejecutar [semantic_odoo.py](../lab/semantic_odoo.py) en la consola de Odoo para entrenar. Salir y repetir en un proceso nuevo para evaluar. Para la primera medición usar 30ccb26. Para la última añadir los dos archivos `*-confirm.jsonl` y usar la revisión actual.
+2. Redirigir la salida a un archivo y ejecutar `python lab/semantic_report.py archivo.log`. Las líneas RESULT conservan el orden del corpus. La repetición con el motor de secuencias produjo el mismo resumen y los mismos resultados individuales.
+3. Ejecutar [compose_odoo.py](../lab/compose_odoo.py) en otra consola de la misma base. Cada línea COMPOSED se genera tras verificar también la reversión. El punto de guardado evita que la reversión de un caso invalide el siguiente.
+4. Mantener la suite de regresión en una base aparte. Usar `--test-tags '/odoo_ai_skillforge,/odoo_ai_skillforge_ai,/odoo_ai_skillforge_ai_mcp,-/odoo_ai_skillforge:TestScreens'`.
+
+Quedan abiertos el coste humano y de infraestructura, la transferencia entre instalaciones independientes, la validación externa, la seguridad concurrente y la comparación generalista de [ERP-Bench](erp_bench.md).
+
+## Comparación en directo con Vercel
+
+El [ensayo](../lab/live_odoo.py) alternó el orden de las dos rutas para 30 pares de registros artificiales. Cada petición cambiaba la calle del contacto y la referencia de proveedor de su compra. El puente consultó a DeepSeek V4.1 Flash mediante Vercel cuando el chat no propuso una operación. El ensayo comprobó la propuesta, simuló la aprobación y leyó ambos campos. Revirtió cada control y al final toda la transacción.
+
+| Ruta | Aciertos | Respuestas del modelo | Cuota registrada por acierto | Mediana |
+|---|---:|---:|---:|---:|
+| Consulta siempre | 30/30 | 30 | 0,00000497456 | 1,278 s |
+| Aprende y reutiliza | 30/30 | 6 | 0,00000102000 | 0,189 s |
+
+Las primeras seis demostraciones cuentan en el coste. Las 24 solicitudes restantes se resolvieron localmente. La reducción del 79,50 % corresponde al campo usage.cost de las respuestas recibidas. Dos intentos del control del cuarto par agotaron el tiempo de espera. Su latencia está incluida y su posible cargo se desconoce. Un [intento anterior](live-partial.jsonl) se interrumpió tras cuatro pares y quedó fuera de la comparación. Los pares comparten una plantilla y un historial. No permiten inferir no inferioridad general ni ahorro total.
+
+Para regenerar el [resumen](live-summary.json), ejecutar `python lab/live_report.py docs/live.jsonl` sobre los [datos registrados](live.jsonl). Para repetir con consumo de cuota, el [puente](../lab/live_gateway.py) requiere AI_GATEWAY_API_KEY en el host, el contenedor sf-core-app con lab montado en /mnt/lab y la base de laboratorio sin demostraciones previas de esa secuencia.
+
+## Abstención ante restricciones
+
+Ejecutar [guard_odoo.py](../lab/guard_odoo.py) en la consola de la base aislada después de entrenar los cinco cambios básicos. El recuperador local devolvió el registro, campo y valor esperados en 200 controles positivos. Se abstuvo en 800 negaciones o cancelaciones, 800 condiciones, 800 peticiones de simulación o consulta y 800 instrucciones contradictorias. Cada control combina un campo, un verbo y un orden de palabras. Las 16 variantes por control están correlacionadas. Esta prueba solo mide la selección local previa a la revisión. Quedan fuera las decisiones posteriores del modelo, los permisos concurrentes y la estimación de la tasa de error en tráfico real.

@@ -103,3 +103,42 @@ class TestProcedure(ChatCase):
             self.assertFalse(result["ok"])
             self.assertFalse(op)
         self.assertFalse(self.shop.city)
+
+    def test_learn_joint_only(self):
+        if "sale.order" not in self.env:
+            self.skipTest("Requires Sales")
+        user = self.env.ref("base.user_admin")
+        for i in range(7):
+            partner = self.env["res.partner"].create({"name": f"Joint {i}"})
+            order = self.env["sale.order"].create({"partner_id": partner.id})
+            first = f"Actualiza el contacto #{partner.id} ciudad a «Vigo {i}»"
+            text = first + f"; cambia el pedido #{order.id} referencia a «Cliente {i}»"
+            if i == 6:
+                break
+            steps = [
+                {"model": "res.partner", "id": partner.id, "values": {"city": f"Vigo {i}"}},
+                {"model": "sale.order", "id": order.id, "values": {"client_order_ref": f"Cliente {i}"}},
+            ]
+            result, op = self.as_ai(user, "procedure", {"text": text, "steps": steps})
+            self.assertTrue(op, result)
+            op.with_user(user).action_accept()
+            self.assertEqual(op.sudo().state, "done")
+        self.assertTrue(self.chat(user).say(None, first)["working"])
+        card = self.chat(user).say(None, text)
+        self.assertTrue(card["waiting"], card)
+        self.chat(user).decide(card["id"], card["waiting"], True)
+        self.assertEqual(partner.city, "Vigo 6")
+        self.assertEqual(order.client_order_ref, "Cliente 6")
+
+    def test_company_and_refusal(self):
+        text = self.teach_city(self.ana)
+        other = self.env["res.company"].create({"name": "Separate"})
+        self.ana.company_ids = [(4, other.id)]
+        self.assertTrue(
+            self.chat(self.ana).with_context(allowed_company_ids=other.ids).say(None, text)["working"]
+        )
+        card = self.chat(self.ana).say(None, text)
+        self.assertTrue(card["waiting"])
+        self.chat(self.ana).decide(card["id"], card["waiting"], False)
+        self.assertTrue(self.chat(self.ana).say(None, text)["working"])
+        self.assertFalse(self.shop.city)

@@ -1,0 +1,8 @@
+{"i": 1, "arm": "baseline", "ok": true, "called": true, "seconds": 1.7758, "quota": 5.1e-06}
+{"i": 1, "arm": "learn", "ok": true, "called": true, "seconds": 1.7374, "quota": 5.1e-06}
+{"i": 2, "arm": "learn", "ok": true, "called": true, "seconds": 1.3033, "quota": 5.1e-06}
+{"i": 2, "arm": "baseline", "ok": true, "called": true, "seconds": 1.1508, "quota": 5.1e-06}
+{"i": 3, "arm": "baseline", "ok": true, "called": true, "seconds": 1.3199, "quota": 5.1e-06}
+{"i": 3, "arm": "learn", "ok": true, "called": true, "seconds": 1.2303, "quota": 5.1e-06}
+{"i": 4, "arm": "learn", "ok": true, "called": true, "seconds": 1.1336, "quota": 5.1e-06}
+{"i": 4, "arm": "baseline", "ok": true, "called": true, "seconds": 1.1668, "quota": 5.1e-06}

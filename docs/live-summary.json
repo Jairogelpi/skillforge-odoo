@@ -1,0 +1,19 @@
+{
+  "baseline": {
+    "correct": 30,
+    "calls": 30,
+    "quota": 0.0001492368,
+    "per_success": 4.97456e-06,
+    "seconds": 86.19250000000001,
+    "median_seconds": 1.27805
+  },
+  "learn": {
+    "correct": 30,
+    "calls": 6,
+    "quota": 3.06e-05,
+    "per_success": 1.02e-06,
+    "seconds": 14.2974,
+    "median_seconds": 0.18895
+  },
+  "savings": 0.7949567398925734
+}

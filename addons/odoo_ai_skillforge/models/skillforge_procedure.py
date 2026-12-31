@@ -61,13 +61,56 @@ class ProcedureTools(models.AbstractModel):
         parts = intent.split(text)
         if not parts or not self.env["skillforge.usage"]._is_saving():
             return
+        keys = [intent.key(part) for part in parts]
+        if len(set(keys)) != len(keys):
+            return
+        history = [self.env["skillforge.operation"]._procedure_history(key) for key in keys]
+        # Joint approval only teaches the entire ordered sequence. If there is
+        # joint evidence, never bypass it by combining individual predictions.
+        joint = len(keys) > 1 and any(op.procedure_meta["keys"] == keys for op in history[0])
+        if joint:
+            shared = set.intersection(*(set(ops.ids) for ops in history))
+            evidence = history[0].filtered(
+                lambda op: op.id in shared and op.procedure_meta["keys"] == keys
+            )[:6]
+            history = [evidence] * len(parts)
         steps = []
-        for clause in parts:
-            step = self.env["skillforge.operation"]._predict_clause(clause)
+        for clause, ops in zip(parts, history, strict=True):
+            if not joint:
+                ops = ops.filtered(lambda op: len(op.arguments["steps"]) == 1)
+            step = self._predict_clause(ops, clause)
             if not step:
                 return
             steps.append(step)
         return steps
+
+    def _predict_clause(self, evidence, clause):
+        digest = intent.key(clause)
+        examples = {}
+        signature = None
+        for op in evidence:
+            idx = op.procedure_meta["keys"].index(digest)
+            old = intent.split(op.arguments["text"])[idx]
+            step = op.arguments["steps"][idx]
+            schema = op.procedure_meta["schemas"][idx]
+            if signature and schema != signature:
+                break
+            signature = schema
+            examples.setdefault(step["id"], (old, [as_action(step)]))
+            if len(examples) == 6:
+                break
+        if len(examples) < 6:
+            return
+        cases = list(reversed(examples.values()))
+        plan = trace_plan.fit(cases[:3], parse=intent.parse)
+        if not plan or any(plan.predict(text, intent.parse) != expected for text, expected in cases[3:]):
+            return
+        actions = plan.predict(clause, intent.parse)
+        if actions:
+            action = actions[0]
+            step = {"model": action["model"], "id": action["ids"][0], "values": action["values"]}
+            if self._procedure_schema(step) == signature:
+                return step
 
     def _procedure_records(self, text, steps):
         parts = intent.split(text)
@@ -130,8 +173,7 @@ class ProcedureOperation(models.Model):
     procedure_reused = fields.Boolean(copy=False)
 
     @api.model
-    def _predict_clause(self, clause):
-        digest = intent.key(clause)
+    def _procedure_history(self, digest):
         recent = self.sudo().search(
             [
                 ("user_id", "=", self.env.uid),
@@ -149,41 +191,13 @@ class ProcedureOperation(models.Model):
             order="id desc",
             limit=80,
         )
-        examples = {}
-        signature = None
+        usable = []
         for op in recent:
             if op.procedure_retired or op.state != "done":
                 break
-            if (
-                len(op.arguments["steps"]) != 1
-                or not op.decided_by
-                or op.example
-                or not op._can_undo()
-                or op.procedure_meta.get("reuse")
-            ):
-                continue
-            idx = op.procedure_meta["keys"].index(digest)
-            old = intent.split(op.arguments["text"])[idx]
-            step = op.arguments["steps"][idx]
-            schema = op.procedure_meta["schemas"][idx]
-            if signature and schema != signature:
-                break
-            signature = schema
-            examples.setdefault(step["id"], (old, [as_action(step)]))
-            if len(examples) == 6:
-                break
-        if len(examples) < 6:
-            return
-        cases = list(reversed(examples.values()))
-        plan = trace_plan.fit(cases[:3], parse=intent.parse)
-        if not plan or any(plan.predict(text, intent.parse) != expected for text, expected in cases[3:]):
-            return
-        actions = plan.predict(clause, intent.parse)
-        if actions:
-            action = actions[0]
-            step = {"model": action["model"], "id": action["ids"][0], "values": action["values"]}
-            if self.env["skillforge.tools"]._procedure_schema(step) == signature:
-                return step
+            if op.decided_by and not op.example and op._can_undo() and not op.procedure_reused:
+                usable.append(op.id)
+        return recent.browse(usable)
 
     @api.model
     def _request(self, tool, arguments, confirmed=False, seen=False, from_data=False, **origin):
@@ -257,7 +271,8 @@ class Program(models.Model):
 
     def _try_chat(self, chat, text):
         if (
-            intent.split(text)
+            not chat.trying
+            and intent.split(text)
             and self.env.company == chat.company_id
             and self.env.user == chat.user_id
             and self.env["skillforge.ai"]._can_chat()
@@ -265,25 +280,24 @@ class Program(models.Model):
             try:
                 with self.env.cr.savepoint():
                     tools = self.env["skillforge.tools"]
-                    if tools._procedure_bind(text):
-                        _, op = tools._call(
-                            "procedure",
-                            {"text": text},
-                            source=self.env._("Learned procedure"),
-                            chat_id=chat.id,
-                            request_turn=chat.turn,
-                        )
-                        if op:
-                            chat.entries = [*chat.entries, {"kind": "operation", "id": op.id}]
-                            chat.messages = [
-                                *chat.messages,
-                                {
-                                    "role": "assistant",
-                                    "calls": [],
-                                    "text": f"Procedure {op.id} proposed. Check its status before continuing.",
-                                },
-                            ]
-                            return
+                    _, op = tools._call(
+                        "procedure",
+                        {"text": text},
+                        source=self.env._("Learned procedure"),
+                        chat_id=chat.id,
+                        request_turn=chat.turn,
+                    )
+                    if op:
+                        chat.entries = [*chat.entries, {"kind": "operation", "id": op.id}]
+                        chat.messages = [
+                            *chat.messages,
+                            {
+                                "role": "assistant",
+                                "calls": [],
+                                "text": f"Procedure {op.id} proposed. Check its status before continuing.",
+                            },
+                        ]
+                        return
             except UserError:
                 _logger.info("No applicable reviewed procedure")
         return super()._try_chat(chat, text)

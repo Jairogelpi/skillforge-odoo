@@ -5,7 +5,8 @@ import re
 from pathlib import Path
 from odoo.addons.odoo_ai_skillforge.tools import program
 
-assert env.cr.dbname == "forge" and Path("/tmp/skillforge-disposable").exists()
+if not __debug__ or env.cr.dbname != "forge" or not Path("/tmp/skillforge-disposable").exists():
+    raise RuntimeError("Requires assertions and a disposable forge database")
 actor = env(user=env.ref("base.user_admin"), su=False, context=dict(env.context, tracking_disable=True))
 chat = actor["skillforge.chat"]
 kinds = [
