@@ -4,6 +4,8 @@
 
 [ERP-Bench results](docs/erp_bench.md) compare 300 complete tasks with and without savings enabled. Fewer tokens did not guarantee lower subscription usage.
 
+[Odoo + Vercel study](docs/field-study.md) · 1,000 controlled requests across 50 two-field templates. The 72.4% reduction concerns inference quota per success on repetitive tasks. Total business cost remains unmeasured.
+
 [Español más abajo](#español)
 
 Review proposed changes in manual mode. Automatic mode can apply approved procedures directly. Undo is available for eligible operations. See [validation and limitations](docs/validation.md).
@@ -106,6 +108,8 @@ They include clicks in a real browser. In Enterprise add `/odoo_ai_skillforge_ai
 ---
 
 ## Español
+
+[Estudio de Odoo y Vercel](docs/field-study.md) · 1.000 solicitudes controladas y 50 plantillas de dos campos. La reducción del 72,4 % corresponde a la cuota de inferencia por acierto en tareas repetitivas. El coste empresarial total sigue sin medirse.
 
 **IA en Odoo con costes visibles y cambios que puedes revisar.**
 

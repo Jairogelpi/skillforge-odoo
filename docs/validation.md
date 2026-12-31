@@ -1,5 +1,7 @@
 # Validación de SkillForge
 
+La [evaluación posterior con Vercel y Odoo](field-study.md) amplía esta primera fase con escrituras revisadas de dos pasos en laboratorio.
+
 ## Alcance de esta rama
 
 Base de producto `feat/redesign` en `291bb7b`. La interfaz, las reglas, el conector y la revisión humana siguen en Odoo. En `main` (`b4940f2`), el compilador X0–X3 incluye procedimientos empresariales específicos y depende del adaptador BYOK. El laboratorio evalúa qué se puede inferir de trazas sin codificar el procedimiento. No se ha conectado ese prototipo a las escrituras. La compuerta estadística de `main` usa Wilson y McNemar. Aquí se remuestrean tareas emparejadas para medir también la incertidumbre de costes y medianas.

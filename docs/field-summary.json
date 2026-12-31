@@ -1,0 +1,298 @@
+{
+  "odoo": {
+    "executed": 1000,
+    "correct": 1000,
+    "reuse": 700,
+    "incorrect_reuse": 0,
+    "families": 50,
+    "median_execution_s": 0.43585435999921174
+  },
+  "first50": {
+    "compact": {
+      "n": 50,
+      "solved": 44,
+      "calls": 50,
+      "quota": 0.000540334,
+      "quota_per_success": 1.2280318181818181e-05,
+      "market": 0.00270167,
+      "input": 7479,
+      "output": 3943,
+      "cached": 3264,
+      "reasoning": null,
+      "median_inference_s": 0.6878344500000821,
+      "reused": 0,
+      "incorrect_reuse": 0
+    },
+    "verbose": {
+      "n": 50,
+      "solved": 50,
+      "calls": 50,
+      "quota": 0.000902272,
+      "quota_per_success": 1.8045439999999998e-05,
+      "market": 0.00451136,
+      "input": 23826,
+      "output": 3457,
+      "cached": 6592,
+      "reasoning": 2080,
+      "median_inference_s": 0.7033058999986679,
+      "reused": 0,
+      "incorrect_reuse": 0
+    },
+    "router": {
+      "n": 50,
+      "solved": 46,
+      "calls": 50,
+      "quota": 0.0001561224,
+      "quota_per_success": 3.393965217391304e-06,
+      "market": 0.001561224,
+      "input": 7660,
+      "output": 1032,
+      "cached": 1408,
+      "reasoning": 0,
+      "median_inference_s": 0.5662183500026003,
+      "reused": 0,
+      "incorrect_reuse": 0
+    },
+    "effort": {
+      "n": 50,
+      "solved": 1,
+      "calls": 50,
+      "quota": 0.000950242,
+      "quota_per_success": 0.000950242,
+      "market": 0.00475121,
+      "input": 7479,
+      "output": 7996,
+      "cached": 3072,
+      "reasoning": 7975,
+      "median_inference_s": 0.8892602499981876,
+      "reused": 0,
+      "incorrect_reuse": 0
+    }
+  },
+  "glm": {
+    "n": 1000,
+    "solved": 1000,
+    "calls": 1109,
+    "quota": 0.012300786,
+    "quota_per_success": 1.2300786e-05,
+    "market": 0.06150393,
+    "input": 165185,
+    "output": 97245,
+    "cached": 99136,
+    "reasoning": null,
+    "median_inference_s": 0.6488199000013992,
+    "reused": 0,
+    "incorrect_reuse": 0
+  },
+  "deepseek": {
+    "n": 1000,
+    "solved": 944,
+    "calls": 1000,
+    "quota": 0.0027715458,
+    "quota_per_success": 2.935959533898305e-06,
+    "market": 0.027715458,
+    "input": 153203,
+    "output": 20812,
+    "cached": 52736,
+    "reasoning": 0,
+    "median_inference_s": 0.5750923499981582,
+    "reused": 0,
+    "incorrect_reuse": 0
+  },
+  "deepseek_verbose": {
+    "n": 1000,
+    "solved": 985,
+    "calls": 1056,
+    "quota": 0.0035725098,
+    "quota_per_success": 3.626913502538071e-06,
+    "market": 0.031720278,
+    "input": 167243,
+    "output": 26929,
+    "cached": 62400,
+    "reasoning": 4742,
+    "median_inference_s": 0.5832314500039502,
+    "reused": 0,
+    "incorrect_reuse": 0
+  },
+  "deepseek_structured": {
+    "n": 1000,
+    "solved": 1000,
+    "calls": 1056,
+    "quota": 0.0039464178,
+    "quota_per_success": 3.9464178e-06,
+    "market": 0.033589818,
+    "input": 160145,
+    "output": 31369,
+    "cached": 56448,
+    "reasoning": 9295,
+    "median_inference_s": 0.5832314500039502,
+    "reused": 0,
+    "incorrect_reuse": 0
+  },
+  "conditional": [
+    {
+      "total": {
+        "n": 1000,
+        "solved": 989,
+        "calls": 341,
+        "quota": 0.0012617496,
+        "quota_per_success": 1.2757832153690596e-06,
+        "market": 0.010485996,
+        "input": 55170,
+        "output": 10053,
+        "cached": 24832,
+        "reasoning": 2743,
+        "median_inference_s": 0.0,
+        "reused": 689,
+        "incorrect_reuse": 0
+      },
+      "first300": {
+        "n": 300,
+        "solved": 294,
+        "calls": 319,
+        "quota": 0.0010460276,
+        "quota_per_success": 3.5579170068027208e-06,
+        "market": 0.009221086,
+        "input": 51235,
+        "output": 8254,
+        "cached": 22720,
+        "reasoning": 1464,
+        "median_inference_s": 0.6532617999982904,
+        "reused": 0,
+        "incorrect_reuse": 0
+      },
+      "last700": {
+        "n": 700,
+        "solved": 695,
+        "calls": 22,
+        "quota": 0.000215722,
+        "quota_per_success": 3.1039136690647485e-07,
+        "market": 0.00126491,
+        "input": 3935,
+        "output": 1799,
+        "cached": 2112,
+        "reasoning": 1279,
+        "median_inference_s": 0.0,
+        "reused": 689,
+        "incorrect_reuse": 0
+      },
+      "families": 50,
+      "vs_structured": {
+        "quota_reduction_per_success": {
+          "estimate": 0.6767237327560556,
+          "ci95": [
+            0.599015176095445,
+            0.7366108734256782
+          ]
+        },
+        "accuracy_delta": {
+          "estimate": -0.011,
+          "ci95": [
+            -0.032,
+            0.0
+          ]
+        }
+      },
+      "vs_deepseek": {
+        "quota_reduction_per_success": {
+          "estimate": 0.5654629429871257,
+          "ci95": [
+            0.3433450549213771,
+            0.7025832549041318
+          ]
+        },
+        "accuracy_delta": {
+          "estimate": 0.045,
+          "ci95": [
+            0.007,
+            0.097
+          ]
+        }
+      }
+    },
+    {
+      "total": {
+        "n": 1000,
+        "solved": 1000,
+        "calls": 319,
+        "quota": 0.0010891048,
+        "quota_per_success": 1.0891048000000001e-06,
+        "market": 0.009321308,
+        "input": 48408,
+        "output": 8939,
+        "cached": 20864,
+        "reasoning": 2322,
+        "median_inference_s": 0.0,
+        "reused": 700,
+        "incorrect_reuse": 0
+      },
+      "first300": {
+        "n": 300,
+        "solved": 300,
+        "calls": 319,
+        "quota": 0.0010891048,
+        "quota_per_success": 3.6303493333333336e-06,
+        "market": 0.009321308,
+        "input": 48408,
+        "output": 8939,
+        "cached": 20864,
+        "reasoning": 2322,
+        "median_inference_s": 0.5587020000020857,
+        "reused": 0,
+        "incorrect_reuse": 0
+      },
+      "last700": {
+        "n": 700,
+        "solved": 700,
+        "calls": 0,
+        "quota": 0,
+        "quota_per_success": 0.0,
+        "market": 0,
+        "input": 0,
+        "output": 0,
+        "cached": 0,
+        "reasoning": 0,
+        "median_inference_s": 0.0,
+        "reused": 700,
+        "incorrect_reuse": 0
+      },
+      "families": 50,
+      "vs_structured": {
+        "quota_reduction_per_success": {
+          "estimate": 0.7240269897424444,
+          "ci95": [
+            0.7065856331617903,
+            0.7415485746410948
+          ]
+        },
+        "accuracy_delta": {
+          "estimate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "vs_deepseek": {
+        "quota_reduction_per_success": {
+          "estimate": 0.6290463858832858,
+          "ci95": [
+            0.5222106933827263,
+            0.7099037125215173
+          ]
+        },
+        "accuracy_delta": {
+          "estimate": 0.056,
+          "ci95": [
+            0.007,
+            0.122
+          ]
+        }
+      }
+    }
+  ],
+  "experiment": {
+    "responses": 2977,
+    "quota": 0.0211815102
+  }
+}
