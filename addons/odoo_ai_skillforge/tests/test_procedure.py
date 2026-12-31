@@ -21,6 +21,13 @@ class TestIntent(TransactionCase):
         ):
             self.assertTrue(self.recognized(text), text)
 
+    def test_compound_document(self):
+        for text in (
+            "Cambia el pedido de compra #7 referencia a «A»",
+            "Quisiera que se modifique la referencia del pedido de compra #7 a «A»",
+        ):
+            self.assertEqual(intent.parse(text)[0], "assign|pedido de compra|referencia|{text1}")
+
     def test_not_orders(self):
         for text in (
             "Cambia la ciudad del {} de {}",
@@ -35,6 +42,8 @@ class TestIntent(TransactionCase):
             "Al cambiar la ciudad del {} a {}",
             "Para actualizar la ciudad del {} a {}",
             "Solicita cambiar la ciudad del {} a {}",
+            "La ciudad del {} se establece en {}",
+            "El {} requiere que la ciudad se cambie a {}",
             "¿Se actualizó la ciudad del {} a {}?",
             "¿Se puede cambiar la ciudad del {} a {}?",
             "¿Necesita que cambie la ciudad del {} a {}?",
@@ -78,6 +87,24 @@ class TestProcedure(ChatCase):
             f"Quisiera cambiar el puesto anterior del {ref} a «Jefa»",
         ):
             self.assertTrue(self.chat().say(None, text)["working"], text)
+        for text in (
+            f"Mete «Jefa» en el puesto del {ref} mañana, no hoy",
+            f"¿Me autorizas a consignar «Jefa» en el puesto del {ref}?",
+            f"Ayer metí «Jefa» en el puesto del {ref}",
+            f"Consigna «Jefa» en el puesto del cliente del {ref}",
+        ):
+            self.assertTrue(self.chat().say(None, text)["working"], text)
+        for text in (
+            f"Oye, mete «Jefa» en el puesto del {ref}, anda",
+            f"Proceda a consignar «Jefa» en el campo puesto del {ref} a la mayor brevedad.",
+        ):
+            card = self.chat().say(None, text)
+            self.assertTrue(card["waiting"], text)
+            op = self.env["skillforge.operation"].browse(card["waiting"])
+            self.assertEqual(
+                op.arguments["steps"], [{"model": "res.partner", "id": self.shop.id, "values": {"function": "Jefa"}}]
+            )
+            self.assertFalse(self.shop.function)
         card = self.chat().say(
             None, f"Buenos días, se solicita la modificación del {ref}, actualizando su puesto a «Jefa». Gracias."
         )

@@ -69,6 +69,7 @@ _SUBJUNCTIVE = {"ponga", "establezca", "sustituya", "introduzca", "escriba", "co
 _TELLS = {w for w in _CHANGE | _PUT if w.endswith(("as", "an", "áis"))} - set(
     "pongas pongan pongáis establezcas establezcan".split()
 ) | {"pones", "estableces", "sustituyes"}  # present indicative
+_NARRATES = {"establece", "introduce", "escribe", "corrige", "sustituye", "mete"}  # after "se"
 _MODAL = set("puedes puede pueden podéis podrías podría podrían podríais importaría".split())
 _LINKS = {"=", "a", "al", "por", "con", "como", "en", "sea", "ser", "valor", ":"}
 _FRAME = (
@@ -111,7 +112,12 @@ def assignment(pattern):
     at = words.index("#{id}") if "#{id}" in words else 0
     if not value or not at or words[at - 1] in _FRAME or not words[at - 1].isalpha():
         return
-    rest = [i for i, w in enumerate(words) if w not in _FRAME and i not in (value, at, at - 1)]
+    noun = at - 1
+    rest = [i for i, w in enumerate(words) if w not in _FRAME and i not in (value, at, noun)]
+    # "Pedido de compra #7" is one noun, unless that leaves no field: "ciudad de contacto #7".
+    while noun > 1 and words[noun - 1] == "de" and noun - 2 in rest and len(rest) > 1:
+        noun -= 2
+        rest.remove(noun)
     if not rest or len(rest) > 5:
         return
     first, last = rest[0], rest[-1]
@@ -131,7 +137,8 @@ def assignment(pattern):
     for i, (a, b) in enumerate(zip(words, words[1:])):
         now = b in _CHANGE | _PUT and b.endswith(("a", "an", "as")) and b[-3:-1] not in ("al", "el", "ll")
         if (
-            a == "se" and (b in _MODAL or now and not b.startswith(("pong", "establezc")))
+            a == "se" and (b in _MODAL | _NARRATES or now and not b.startswith(("pong", "establezc")))
+            or a in ("necesita", "requiere") and b == "que" and not any(w in _CHANGE | _PUT and w.endswith("es") for w in words[i:])
             or a == "gracias" and b == "por"
             or a == "solicita" and words[i - 1 : i] != ["se"]
             or a.startswith(("dej", "déj")) and b == "de"
@@ -152,7 +159,7 @@ def assignment(pattern):
         lead = next((w for w in reversed(words[:first]) if w not in ("el", "la", "un", "su", "campo", "siguiente")), "")
         if lead not in ("a", "con", "como"):
             return
-    return "assign", words[at - 1], " ".join(span), words[value]
+    return "assign", " ".join(words[noun:at]), " ".join(span), words[value]
 
 
 def parse(text):

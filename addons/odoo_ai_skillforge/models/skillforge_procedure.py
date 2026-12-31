@@ -12,7 +12,7 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from ..tools import intent, trace_plan
+from ..tools import intent, orders, trace_plan
 from .skillforge_operation import KEPT_DAYS
 
 _logger = logging.getLogger(__name__)
@@ -57,8 +57,50 @@ class ProcedureTools(models.AbstractModel):
             json.dumps([model._name, model._table, meta], sort_keys=True).encode()
         ).hexdigest()
 
+    def _procedure_skills(self):
+        """The nouns and fields of single updates that this person approved, never of a guess."""
+        done = self.env["skillforge.operation"].sudo().search(
+            [
+                ("user_id", "=", self.env.uid),
+                ("company_id", "=", self.env.company.id),
+                ("tool", "=", "procedure"),
+                ("state", "=", "done"),
+                ("procedure_keys", "!=", False),
+                ("procedure_reused", "=", False),
+                ("create_date", ">=", fields.Datetime.now() - timedelta(days=KEPT_DAYS)),
+            ],
+            order="id desc",
+            limit=500,
+        )
+        skills = set()
+        for op in done:
+            for part in intent.split(op.arguments["text"]):
+                kind, *roles = intent.parse(part)[0].split("|")
+                if kind == "assign":
+                    skills.add((roles[0], roles[1], roles[2].startswith("{n")))
+        return sorted(skills)
+
+    def _procedure_parts(self, text):
+        """The clauses of a request, with free wording rewritten as the skill that it asks for."""
+        clauses = intent.JOIN.split(text or "")
+        if not 1 <= len(clauses) <= 5 or not all(orders.RECORD.search(clause) for clause in clauses):
+            return []
+        Operation = self.env["skillforge.operation"]
+        skills = None
+        parts = []
+        for clause in clauses:
+            known = intent.split(clause)
+            if not known or not Operation._procedure_history(intent.key(clause)):
+                skills = self._procedure_skills() if skills is None else skills
+                rewritten = orders.match(clause, skills)
+                known = [rewritten] if rewritten else known
+            if len(known) != 1:
+                return []
+            parts += known
+        return parts
+
     def _procedure_bind(self, text):
-        parts = intent.split(text)
+        parts = self._procedure_parts(text)
         if not parts or not self.env["skillforge.usage"]._is_saving():
             return
         keys = [intent.key(part) for part in parts]
@@ -113,7 +155,7 @@ class ProcedureTools(models.AbstractModel):
                 return step
 
     def _procedure_records(self, text, steps):
-        parts = intent.split(text)
+        parts = intent.split(text) or self._procedure_parts(text)
         if not steps or len(steps) != len(parts):
             raise UserError(self.env._("Use one explicit #ID per clause and one update per clause."))
         records = {}
@@ -205,7 +247,8 @@ class ProcedureOperation(models.Model):
             return super()._request(tool, arguments, confirmed, seen, from_data, **origin)
         tools = self.env["skillforge.tools"]
         text = arguments["text"]
-        parts = intent.split(text)
+        reuse = not arguments.get("steps")
+        parts = tools._procedure_parts(text) if reuse else intent.split(text)
         keys = [intent.key(part) for part in parts]
         if not keys or len(set(keys)) != len(keys):
             raise UserError(self.env._("Use distinct clauses with explicit identifiers and values."))
@@ -214,7 +257,6 @@ class ProcedureOperation(models.Model):
             last = next((e["text"] for e in reversed(chat.entries) if e["kind"] == "me"), None)
             if chat.user_id != self.env.user or chat.company_id != self.env.company or text != last:
                 raise UserError(self.env._("Use the exact request from this conversation."))
-        reuse = not arguments.get("steps")
         steps = tools._procedure_bind(text) if reuse else arguments["steps"]
         if not steps:
             raise UserError(self.env._("No verified procedure fits this request. Ask the assistant."))
@@ -272,9 +314,9 @@ class Program(models.Model):
     def _try_chat(self, chat, text):
         if (
             not chat.trying
-            and intent.split(text)
             and self.env.company == chat.company_id
             and self.env.user == chat.user_id
+            and self.env["skillforge.tools"]._procedure_parts(text)
             and self.env["skillforge.ai"]._can_chat()
         ):
             try:
