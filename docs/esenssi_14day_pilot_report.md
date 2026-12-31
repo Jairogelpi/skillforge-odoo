@@ -1,4 +1,4 @@
-# Caso de Éxito — Piloto Acelerado de 14 Días en Esenssi (SkillForge AI + Odoo 20.0+e)
+# Archivo experimental — Piloto Acelerado de 14 Días en Esenssi (SkillForge AI + Odoo 20.0+e)
 
 > **Fecha de ejecución:** 2026-12-29  
 > **Modelo LLM real ejecutado:** `zai/glm-5.3-flash` vía **Vercel AI Gateway** ($0,15 / 1M entrada · $0,50 / 1M salida)  
@@ -14,7 +14,6 @@
 | **Precisión de negocio (`pass_rate`)** | `55,6 %` | **`77,8 %`** (+22,2 pp) | **`100,0 %`** (+44,4 pp) | **+44,4 pp** sin reentrenar pesos |
 | **Tokens reales / día** | `669 tok/día` | `951 tok/día` *(incl. reflexión)* | **`0 tok/día`** | **7.713 tokens totales** |
 | **Coste real LLM (14 días)** | `€0,00086` | `€0,00165` | **`€0,00000`** | **`€0,0025`** (< 1 céntimo) |
-| **Coste equivalente Odoo IAP (1 €/run)** | `€9,00` | `€18,00` | `€15,00` | **`€42,00`** (**99,99 % ahorro**) |
 | **Errores / mutaciones evitados** | `3` | `14` | `15` | **`32` errores evitados · `0` regresiones** |
 
 ---
@@ -60,9 +59,4 @@ xychart-beta
 
 ---
 
-## 4. Proyección Comercial (Pyme de 25 Usuarios en Odoo 20)
-
-Escalando exactamente los ratios medidos en este piloto a una pyme con **500 operaciones asistidas/mes**:
-- **Con Odoo 20 AI nativo (IAP + upsell a Plan Custom):** ~500 €/mes en créditos IAP + ~500 €/mes de diferencial de licencia Custom = **~1.000 €/mes**.
-- **Con SkillForge AI (`zai/glm-5.3-flash` + compilación `X0`/`X1`):** **< 1 €/mes** en tokens reales tras la semana 2 + **0 regresiones críticas** + **trazabilidad SHA-256** auditable.
-- **Argumento de venta directo para Partners Odoo:** *"Se paga solo el primer mes con el ahorro en créditos IAP y evita que un agente venda por debajo del margen FEE o publique facturas duplicadas."*
+La columna equivalente IAP supone 1 € por operación. Es una hipótesis histórica sin facturas comparables. El ensayo acelerado no mide rentabilidad ni ahorro generalista.

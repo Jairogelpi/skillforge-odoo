@@ -43,6 +43,33 @@ class TestTools(SkillforgeCase):
         self.assertTrue(self.use("describe_document", model="res.partner")["fields"])
         self.use("find_documents", about="contact")
 
+    def test_custom_fields_not_on_form(self):
+        self.env["ir.model.fields"].create([
+            {"model_id": self.env["ir.model"]._get("res.partner").id,
+             "name": name, "field_description": name, "ttype": "integer"}
+            for name in ("x_sf_batch", "x_sf_secret", "x_sf_units")
+        ])
+        result = self.use("describe_document", model="res.partner")
+        names = {row["field"] for row in result["fields"]}
+        self.assertTrue({"x_sf_batch", "x_sf_units"} <= names)
+        self.assertNotIn("x_sf_secret", names)
+        self.assertEqual(self.use("describe_document", model="res.partner", custom_offset=999)["fields"], [])
+        jobs = self.env["skillforge.program"].with_user(self.ana)
+        self.assertTrue(jobs._schema_digest("res.partner", "#{id}", {"x_sf_batch": 0}))
+
+    def test_installed_business_models(self):
+        admin = self.env.ref("base.user_admin")
+        for model in ("sale.order", "purchase.order", "stock.picking", "account.move",
+                      "mrp.production", "crm.lead"):
+            if model not in self.env:
+                continue
+            with self.subTest(model=model):
+                description = self.use("describe_document", admin, model=model)
+                self.assertEqual(description["model"], model)
+                self.assertTrue(description["fields"])
+                result = self.use("search", admin, model=model, limit=1)
+                self.assertLessEqual(len(result["records"]), 1)
+
     def test_what_is_closed(self):
         for model in ("ir.config_parameter", "res.users", "ir.model.access", "skillforge.rule", "mail.message", "nothing"):
             outcome, __ = self.as_ai(self.marta, "search", {"model": model})

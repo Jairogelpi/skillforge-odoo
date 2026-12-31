@@ -331,8 +331,18 @@ class SkillforgeOperation(models.Model):
             text = operation._request_text()
             parsed = program.parse(text) if text else None
             if (job.state != "on" or not parsed or job.pattern != parsed[0]
-                    or job.company_id != operation.company_id or job.user_id != operation.user_id
-                    or (isinstance(parsed[1], str) and job._resolve(parsed[1]) != operation.res_id)):
+                    or job.company_id != operation.company_id or job.user_id != operation.user_id):
+                return {"ok": False, "error": self._changed_text()}
+            try:
+                with self.env.cr.savepoint():
+                    if not job._current_schema():
+                        job._invalidate_schema()
+                        return {"ok": False, "error": self._changed_text()}
+                    # Rebind names and arguments under current permissions before any write.
+                    if job._arguments(text) != operation.arguments:
+                        return {"ok": False, "error": self._changed_text()}
+            except Exception:
+                _logger.warning("Cannot revalidate learned operation %s", operation.id, exc_info=True)
                 return {"ok": False, "error": self._changed_text()}
             me = me.with_context(allowed_company_ids=operation.company_id.ids)
         tool = me.env["skillforge.tools"]._find(operation.tool)

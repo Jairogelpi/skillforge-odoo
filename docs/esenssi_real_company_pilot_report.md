@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Resumen Ejecutivo (El Titular Comercial)
+## 1. Resumen Ejecutivo
 
 Al auditar la operativa histórica real de **Esenssi** en Odoo 20 y ejecutar una comparativa controlada de 3 brazos sobre registros reales (combinando llamadas en vivo a **`zai/glm-5.3-flash`** vía Vercel AI Gateway y ejecución compilada **`X1` + PDP**):
 
@@ -21,7 +21,6 @@ Al auditar la operativa histórica real de **Esenssi** en Odoo 20 y ejecutar una
 | **Reducción de coste por acierto en brazo LLM (Arm B vs Arm A)** | **−39,4 %** | En vivo con `zai/glm-5.3-flash` |
 
 > [!TIP]
-> **Retorno inmediato (ROI):** Interceptar tan solo un **10 %** de la fuga histórica de descuentos superiores al 15 % detectada en Esenssi (**3.471,86 €**) paga **más de 7 meses** de suscripción comercial de SkillForge AI — sin contar el ahorro en horas de revisión contable y el bloqueo de errores críticos en asientos contabilizados.
 
 ---
 
@@ -77,18 +76,4 @@ flowchart LR
 
 ---
 
-## 4. Artefactos y Evidencia Reproducible
-
-- **Script del piloto completo:** [esenssi_full_real_pilot.py](file:///C:/Users/User/Desktop/odoo_ai_skillforge/sidecar/esenssi_full_real_pilot.py)
-- **Salida JSON verificada (cruda):** [esenssi_full_real_pilot.json](file:///C:/Users/User/.gemini/antigravity/brain/bc99891d-9df3-4f09-89b9-c41932f0a1c3/scratch/esenssi_full_real_pilot.json)
-- **Escáner inicial de la BD real:** [esenssi_real_db_pilot.py](file:///C:/Users/User/Desktop/odoo_ai_skillforge/sidecar/esenssi_real_db_pilot.py)
-- **Playbook de piloto de 2 semanas en producción:** [ESENSSI_PRODUCTION_PILOT_PLAYBOOK.md](file:///C:/Users/User/Desktop/odoo_ai_skillforge/ESENSSI_PRODUCTION_PILOT_PLAYBOOK.md)
-- **Entorno vivo Odoo 20.0+e (Canvas + Systray + Ajustes):** `http://127.0.0.1:8099` (`admin` / `admin`)
-
----
-
-## 5. Siguientes Pasos Recomendados para Venta y Producción
-
-1. **Rotar la clave de Vercel AI Gateway** antes de compartir repositorios o imágenes Docker con terceros.
-2. **Activar Modo Sombra (`ai.skillforge.shadow`)** durante 14 días en la instancia staging/producción de Esenssi siguiendo [ESENSSI_PRODUCTION_PILOT_PLAYBOOK.md](file:///C:/Users/User/Desktop/odoo_ai_skillforge/ESENSSI_PRODUCTION_PILOT_PLAYBOOK.md) para capturar correcciones reales de empleados y generar el primer **Informe Semanal CFO** en producción.
-3. **Empaquetar el primer Partner Pack (`.skillforge.json`)** con las habilidades validadas de Esenssi (Control de Margen/FEE, Facturas Duplicadas y Bloqueo H4 Contable) listo para desplegar en otros clientes de Odoo 20 en 1 clic.
+Una revisión retrospectiva de descuentos no demuestra pérdidas evitadas ni retorno económico.

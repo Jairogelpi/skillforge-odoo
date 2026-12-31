@@ -94,8 +94,11 @@ class SkillforgeTools(models.AbstractModel):
                 _lt("Look at the fields of a document"),
                 "The fields of a kind of document: technical name, label, type, options and "
                 "whether it is needed. Use it before creating or changing something that you do "
-                "not know well.",
-                schema.shape({"model": model}, ["model"]),
+                "not know well. Follow next_custom_offset for more custom fields.",
+                schema.shape({
+                    "model": model,
+                    "custom_offset": schema.whole("Start of the next custom field page", 0, 100000),
+                }, ["model"]),
                 reads=True,
             ),
             Tool(
@@ -492,7 +495,7 @@ class SkillforgeTools(models.AbstractModel):
             field
             and not SECRET.search(name)
             and field.type not in ("binary", "image", "json", "properties", "properties_definition")
-            and model._has_field_access(field, "read")
+            and model.has_field_access(field, "read")
             and not (field.relational and self._is_closed(field.comodel_name))
         )
 
@@ -579,8 +582,16 @@ class SkillforgeTools(models.AbstractModel):
         model = self._model(args["model"])
         shown = self._form_fields(model)
         needed = [n for n, f in model._fields.items() if f.required and self._readable(model, n)]
-        fields_known = model.fields_get([*shown, *needed])
+        standard = set(shown + needed)
+        custom = sorted(n for n in model._fields
+                        if n.startswith("x_") and n not in standard and self._readable(model, n))
+        offset = args.get("custom_offset", 0)
+        end = offset + MAX_FIELDS
+        names = ([] if offset else [*shown, *needed]) + custom[offset:end]
+        # An empty fields_get list returns every field in Odoo.
+        fields_known = model.fields_get(names) if names else {}
         return {
+            **({"next_custom_offset": end} if end < len(custom) else {}),
             "model": model._name,
             "name": self.env["ir.model"]._get(model._name).name,
             "can_create": model.has_access("create"),

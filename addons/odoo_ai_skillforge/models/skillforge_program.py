@@ -1,6 +1,7 @@
 # Copyright 2026 jairogelpi
 
 import hashlib
+import json
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
@@ -106,7 +107,7 @@ class Program(models.Model):
         if state == "on" and job.state not in ("ready", "off"):
             raise UserError(self.env._("The program is still practicing."))
         if state == "on":
-            if job.constant.get("version") != 2:
+            if job.constant.get("version") != 2 or not job._current_schema():
                 raise UserError(self.env._("This version must be learned again."))
             if job.streak < STREAK:
                 state = "practice"
@@ -114,7 +115,49 @@ class Program(models.Model):
                 raise UserError(self.env._("The evidence changed. Run the tests again."))
         job.state = state
 
+    def _schema_digest(self, model_name, pattern, slots):
+        """Fingerprint only dependencies visible to the caller, including name lookup."""
+        model = self.env.get(model_name)
+        if model is None or not slots:
+            return
+        names = sorted(set(slots) | ({"name"} if "#{id}" not in pattern else set()))
+        if any(name not in model._fields for name in names):
+            return
+        metadata = model.with_context(lang=None).fields_get(
+            names, attributes=["type", "required", "readonly", "selection", "size", "digits"],
+        )
+        for name in names:
+            field = model._fields[name]
+            if name not in metadata or not field.store:
+                return
+            if name in slots and (
+                field.type not in ("integer", "float", "char", "selection")
+                or field.compute or field.related or field.translate
+                or name in ("state", "company_id", "id")
+            ):
+                return
+            metadata[name]["company_dependent"] = bool(field.company_dependent)
+        payload = json.dumps([model_name, model._table, metadata], sort_keys=True)
+        return hashlib.sha256(payload.encode()).hexdigest()
+
+    def _current_schema(self):
+        digest = self.constant.get("schema")
+        return bool(digest and digest == self.with_env(self._owner_env())._schema_digest(
+            self.model, self.pattern, self.constant["slots"],
+        ))
+
+    def _invalidate_schema(self):
+        self._miss()
+        # Do not train the replacement on traces from the previous schema.
+        last = self.env["skillforge.operation"].sudo().search([
+            ("user_id", "=", self.user_id.id), ("company_id", "=", self.company_id.id),
+        ], order="id desc", limit=1)
+        self.constant = dict(self.constant, relearn_after=last.id or 0)
+        self.case_ids = [fields.Command.clear()]
+
     def _verified(self):
+        if not self._current_schema():
+            return False
         if len(self.case_ids) < MIN_CASES or len(self.practice_ids) < STREAK:
             return False
         for op in self.case_ids | self.practice_ids:
@@ -133,6 +176,9 @@ class Program(models.Model):
         job.lock_for_update()
         if job.state not in ("ready", "on"):
             raise UserError(self.env._("The program is still practicing."))
+        if not job._current_schema():
+            job._invalidate_schema()
+            return
         if job._verified():
             return {"type": "ir.actions.client", "tag": "display_notification", "params": {
                 "message": self.env._("All historical and practice cases passed."), "type": "success",
@@ -184,6 +230,9 @@ class Program(models.Model):
             with self.env.cr.savepoint():
                 job.lock_for_update()
                 if job.state == "off":
+                    return
+                if not job._current_schema():
+                    job._invalidate_schema()
                     return
                 if job.state != "on":
                     chat.practice = {"job": job.id, "pending": True}
@@ -249,17 +298,15 @@ class Program(models.Model):
         if not spec:
             return
         pattern, model, slots = spec
-        for name in slots:
-            field = self.env[model]._fields.get(name)
-            if (not field or field.type not in ("integer", "float", "char", "selection")
-                    or not field.store or field.compute or field.related or field.translate
-                    or name in ("state", "company_id", "id")):
-                return
+        digest = self._schema_digest(model, pattern, slots)
+        if not digest:
+            return
         job = self._mine(pattern)
         if job and (job.case_ids or job.state != "practice"):
             return
         recent = self.env["skillforge.operation"].sudo().search([
             ("user_id", "=", self.env.uid), ("company_id", "=", self.env.company.id),
+            ("id", ">", job.constant.get("relearn_after", 0) if job else 0),
             ("family", "=", family), ("state", "=", "done"), ("decided_by", "!=", False),
             ("tool", "=", "update"),
             ("create_date", ">=", fields.Datetime.now() - timedelta(days=KEPT_DAYS)),
@@ -286,11 +333,14 @@ class Program(models.Model):
         recipe = program.compile_slots(slots, [sample for _, _, sample in cases.values()])
         if not recipe:
             return
+        recipe["schema"] = digest
         vals = {
             "pattern": pattern, "user_id": self.env.uid, "company_id": self.env.company.id,
             "model": model, "field_name": ", ".join(slots), "constant": recipe,
         }
         if job:
+            if "relearn_after" in job.constant:
+                recipe["relearn_after"] = job.constant["relearn_after"]
             job.write(vals)
         else:
             job = self.sudo().create(vals)
@@ -371,7 +421,7 @@ class Operation(models.Model):
             self.chat_id.practice = False
         if job:
             job.lock_for_update()
-            if job.state != "off":
+            if job.state != "off" and job.case_ids:
                 job._miss()
 
     def _after_approval(self):

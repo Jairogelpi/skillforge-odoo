@@ -6,7 +6,7 @@
 
 [Español más abajo](#español)
 
-Claude, ChatGPT or any other AI works with your documents, and you pay only for what you need. You see each change before it is made, and you can undo it.
+Review proposed changes in manual mode. Automatic mode can apply approved procedures directly. Undo is available for eligible operations. See [validation and limitations](docs/validation.md).
 
 ![What the AI has cost, what was not paid and where that comes from](addons/odoo_ai_skillforge/static/description/savings.png)
 
@@ -111,7 +111,7 @@ They include clicks in a real browser. In Enterprise add `/odoo_ai_skillforge_ai
 
 Consulta la [comparación de 300 tareas de ERP-Bench](docs/erp_bench.md) con y sin las mejoras de ahorro. Usar menos tokens no garantizó consumir menos cuota.
 
-Claude, ChatGPT o cualquier otra IA trabaja con tus documentos, y pagas solo por lo que necesitas. Ves cada cambio antes de que se haga y puedes deshacerlo.
+En modo manual puedes revisar las propuestas. El modo automático puede aplicar procedimientos aprobados directamente. Las operaciones reversibles permiten deshacer cambios. Consulta la [validación y sus límites](docs/validation.md).
 
 ### Cómo ahorra
 

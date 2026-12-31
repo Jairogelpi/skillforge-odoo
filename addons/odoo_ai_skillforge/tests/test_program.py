@@ -133,6 +133,53 @@ class TestProgram(ChatCase):
         job.action_forget()
         self.assertFalse(job.exists())
 
+    @skipUnless(find_spec("pydantic_monty"), "Optional Monty worker")
+    def test_schema_drift_pending_and_relearning(self):
+        for _ in range(6):
+            self.approve()
+        job = self.jobs.search([])
+        job.action_enable()
+        target, text = self.request()
+        card = self.chat().say(None, text)
+        self.assertTrue(card["waiting"])
+        job.sudo().constant = dict(job.constant, schema="obsolete")
+        self.chat().decide(card["id"], card["waiting"], True)
+        self.assertEqual(target.color, 1)
+        self.assertEqual(job.state, "practice")
+        self.assertFalse(job.case_ids | job.practice_ids)
+        self.assertEqual(job.misses, 1)
+        self.approve()
+        self.assertFalse(job.case_ids)
+        for _ in range(5):
+            self.approve()
+        self.assertTrue(job._current_schema())
+        self.assertEqual(job.state, "ready")
+        job.action_enable()
+        job.sudo().constant = dict(job.constant, schema="obsolete")
+        self.assertTrue(self.chat().say(None, text)["working"])
+        self.assertFalse(job.case_ids)
+        self.assertEqual(job.state, "practice")
+
+    def test_schema_dependencies(self):
+        digest = self.jobs._schema_digest
+        self.assertTrue(digest("res.partner", "#{id}", {"color": 0}))
+        self.assertFalse(digest("res.partner", "#{id}", {"x_removed": 0}))
+        self.assertFalse(digest("res.partner", "#{id}", {"company_id": 0}))
+        self.assertFalse(digest("x_removed", "#{id}", {"color": 0}))
+
+    @skipUnless(find_spec("pydantic_monty"), "Optional Monty worker")
+    def test_pending_requires_current_interpreter_and_arguments(self):
+        for _ in range(6):
+            self.approve()
+        job = self.jobs.search([])
+        job.action_enable()
+        target, text = self.request()
+        card = self.chat().say(None, text)
+        with patch.object(program, "run", side_effect=RuntimeError("worker unavailable")):
+            self.chat().decide(card["id"], card["waiting"], True)
+        self.assertEqual(target.color, 1)
+        self.assertEqual(job.runs, 0)
+
     def test_literal_only(self):
         args = {"model": "res.partner", "ids": [4], "values": {"color": 3}}
         self.assertFalse(program.infer("Set #4 to 30", args))
