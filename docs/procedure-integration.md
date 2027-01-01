@@ -1,6 +1,6 @@
 # Procedimientos revisados en Odoo 20
 
-La versión 20.0.2.6.0 aprende de operaciones aprobadas mediante la herramienta `procedure`. El chat de SkillForge intenta resolver localmente una petición antes de consultar al modelo. Los agentes nativos y el conector MCP de Odoo disponen de `skillforge_procedure`. El MCP propio la publica como `procedure`. La prueba de los conectores verifica la invocación por nombre y la revisión pendiente. La elección espontánea de la herramienta por un agente sigue sin medirse.
+La versión 20.0.2.7.0 aprende de operaciones aprobadas mediante la herramienta `procedure`. El chat de SkillForge intenta resolver localmente una petición antes de consultar al modelo. Los agentes nativos y el conector MCP de Odoo disponen de `skillforge_procedure`. El MCP propio la publica como `procedure`. La prueba de los conectores verifica la invocación por nombre y la revisión pendiente. La elección espontánea de la herramienta por un agente sigue sin medirse.
 
 ## Uso
 
@@ -69,6 +69,36 @@ Dos tercios de los fallos contienen alguna pareja de palabras ausente en las ór
 **Alternativa descartada.** Se probó a pedir confirmación a DeepSeek y GLM en los casos no reconocidos. Con el acuerdo de ambos el reconocimiento sube al 94,2 %, pero se aceptan 98 de 4.080 frases que no son órdenes (2,4 %). No se ha incorporado. Es una medida de desarrollo posterior a la prueba.
 
 Una petición no reconocida pasa al asistente. El coste es una consulta normal, no una escritura errónea. Estos datos ya se han leído y no sirven para certificar otra versión.
+
+### INV-01B: comparación de arquitecturas
+
+Medida de desarrollo sobre la reserva ya leída. Los umbrales salen solo de los datos de entrenamiento (0,1 % de falsos en la parte apartada). Se ocultan número, campo, documento y valor. [Código](../lab/compare_readers.py).
+
+| Decisión sobre si es una orden | Reconocimiento | Falsas aceptaciones en 4.080 frases NO |
+|---|---:|---:|
+| Clasificador actual | 68,9 % | 3 (0,07 %) |
+| Embeddings E5-small y regresión | 70,5 % | 17 (0,42 %) |
+| E5-small ajustado | 90,6 % | 62 (1,52 %) |
+| Media de los dos anteriores | 89,8 % | 48 (1,18 %) |
+
+Ninguna cumple. El modelo ajustado reconoce mucho más, pero acepta familias de trampas que no vio al entrenar, como exportar, imprimir o encargar el cambio a otra persona. Su umbral no lo arregla: con un 0,05 % de falsos, elegido incluso sobre la propia prueba, reconocería un 42,9 %. Se mantiene el clasificador actual. No se ha probado un cross-encoder que compare la petición con cada habilidad. Queda por probar el entrenamiento con esas familias de trampas, que exigiría otra reserva.
+
+## Procesos completos (20.0.2.7.0)
+
+Un proceso es un conjunto de datos que escribe la IA una vez, nunca código. El [lenguaje](../addons/odoo_ai_skillforge/tools/flow.py) permite buscar, decidir, repetir con límite, sumar, agrupar, ordenar, crear, modificar, pulsar botones, archivar, borrar, anotar y programar actividades. Usa los permisos de la persona y las mismas reglas que las demás herramientas.
+
+Un proceso se reutiliza solo si se cumple todo esto:
+
+- Hay tres peticiones aprobadas con la misma redacción y valores distintos.
+- El mismo proceso habría hecho exactamente lo aprobado en otras dos de ellas.
+- No se toma ninguna rama que nadie haya revisado.
+- Un valor que nunca ha variado sigue siendo el mismo.
+
+La propuesta vuelve siempre a revisión. Si los datos cambian entre la propuesta y la aprobación, se muestra otra vez. Rechazar o deshacer un proceso reutilizado borra lo aprendido.
+
+**Prueba reservada: no aprobada.** 1.263 de 1.500 casos correctos (84,2 %) y 42 de 50 familias, frente al 95 % y las 50 exigidas. No hubo cambios erróneos. [Protocolo, resultado y causas](protocol-inv02.md).
+
+Límites: la redacción debe repetirse, salvo los valores. Los textos van entre comillas. La evidencia dura 30 días. Las familias y sus soluciones las escribió la misma IA que el motor.
 
 ## Verificación y límites
 

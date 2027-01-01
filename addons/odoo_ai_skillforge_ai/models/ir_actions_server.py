@@ -55,7 +55,7 @@ class IrActionsServer(models.Model):
         review = tool and not tool.reads and fence.sensitive(tool.name, arguments)
         yes = {}
         # Procedures always wait in the persistent review queue, even with auto-confirm.
-        if tool and tool.name != "procedure" and Operation._in_chat(said) and not tool.reads and not tool.unlogged:
+        if tool and tool.name not in ("procedure", "flow") and Operation._in_chat(said) and not tool.reads and not tool.unlogged:
             confirmed, seen = Operation._heard(said)
             if not confirmed:
                 try:

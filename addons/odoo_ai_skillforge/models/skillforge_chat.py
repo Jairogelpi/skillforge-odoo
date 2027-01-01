@@ -5,7 +5,7 @@ from datetime import timedelta
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from ..tools import compact, fence, llm_client, schema
+from ..tools import compact, fence, flow, llm_client, schema
 from .skillforge_ai import PARAM_QUICK
 from .skillforge_rule import MANAGER
 from .skillforge_tools import INSTRUCTIONS
@@ -478,6 +478,14 @@ class SkillforgeChat(models.Model):
                 "\nFor explicit scalar edits with #IDs, prefer procedure with the exact request and "
                 "one step per record. Separate clauses with semicolons in the original request. "
                 "If unavailable, use normal tools. Do not retry a blocked or pending change."
+            )
+        known = flow.read(request)
+        if known and known[1] and not self.trying and tools.env["skillforge.usage"]._is_saving():
+            instructions += (
+                "\nIf the request asks for any other change, make all of it with one call to flow, so that it "
+                "can be learned. Look at the names of the fields and documents first if you do not know "
+                "them. No flow is learned yet, so send it written. If flow cannot do it, use normal tools. "
+                f"{flow.GUIDE}\nIn this request: {flow.tell(known[1])}"
             )
         if self.level == "quick" and (
             self._is_stuck() or not self.env["skillforge.usage"]._is_saving()

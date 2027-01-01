@@ -305,6 +305,20 @@ class SkillforgeTools(models.AbstractModel):
                 asks=True,
             ),
             Tool(
+                "flow",
+                _lt("Review a whole procedure"),
+                "Do a whole business procedure in one reviewed transaction: look for records, "
+                "decide, add up, repeat, create, change and press buttons. Prefer it to several "
+                "separate changes when the request will come again with other data. Copy the exact "
+                "request. Send it without flow first: it answers with the learned one or with "
+                "how to write it. Never confirm on the user's behalf.",
+                schema.shape({
+                    "text": schema.text("Verbatim request, with its texts in quotes and its #IDs"),
+                    "flow": schema.free("The steps. They look for the data; no value of the request inside"),
+                }, ["text"]),
+                asks=True,
+            ),
+            Tool(
                 "list_operations",
                 _lt("See what the AI has done"),
                 "The last things that an AI did or asked for in the name of this person, how each "
@@ -347,7 +361,7 @@ class SkillforgeTools(models.AbstractModel):
         try:
             with self.env.cr.savepoint():
                 previous = None
-                if tool.name in ("search", "summarize"):
+                if tool.name in ("search", "summarize", "flow"):
                     # A display-name domain can expand to several nested searches.
                     # Never relax an existing, stricter database timeout.
                     self.env.cr.execute("SELECT setting::int FROM pg_settings WHERE name = 'statement_timeout'")
@@ -375,7 +389,7 @@ class SkillforgeTools(models.AbstractModel):
                 }
             return {"ok": False, "error": self.env._("It is already there, or it does not fit.")}
         except psycopg2.errors.QueryCanceled as err:
-            if tool.name not in ("search", "summarize") or "statement timeout" not in str(err):
+            if tool.name not in ("search", "summarize", "flow") or "statement timeout" not in str(err):
                 raise
             return {"ok": False, "error": self.env._("The search took too long. Narrow it down using record IDs.")}
         except psycopg2.OperationalError:

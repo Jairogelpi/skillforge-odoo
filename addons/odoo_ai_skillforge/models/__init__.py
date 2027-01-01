@@ -19,4 +19,5 @@ from . import (  # isort: skip
     skillforge_tools,
     skillforge_usage,
     skillforge_procedure,
+    skillforge_flow,
 )
