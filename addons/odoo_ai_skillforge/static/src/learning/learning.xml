@@ -6,7 +6,7 @@
             <div class="o_sf_page">
                 <h1 t-if="this.state.data.suggestions.length">People keep correcting this after the AI</h1>
                 <h1 t-else="">Nothing to learn yet</h1>
-                <p class="o_sf_lead">When somebody corrects the same thing <t t-out="this.state.data.enough"/> times after an AI, it appears here. You decide what to do with it: the AI learns nothing by itself.</p>
+                <p class="o_sf_lead">When somebody corrects the same thing <t t-out="this.state.data.enough"/> times after an AI, it appears here. You decide if it becomes a guide or a rule.</p>
                 <article t-foreach="this.state.data.suggestions" t-as="suggestion" t-key="suggestion.id" class="o_sf_operation">
                     <header>
                         <img t-att-src="suggestion.icon" class="o_sf_app" alt=""/>

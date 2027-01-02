@@ -11,7 +11,7 @@ from odoo.exceptions import AccessError
 from odoo.tools import consteq
 from odoo.tools.misc import hash_sign, verify_hash_signed
 
-from ..tools import oauth_client
+from ..tools import fence, oauth_client
 
 SCOPES = {"read": "odoo:read", "write": "odoo:write"}
 CODE_LIFE = timedelta(minutes=5)
@@ -48,7 +48,6 @@ class SkillforgeConnection(models.Model):
     host = fields.Char(required=True)
     scope = fields.Selection([("read", "Only look"), ("write", "Look and change")], required=True)
     redirect_uri = fields.Char(required=True)
-    observations = fields.Json()
     code_hash = fields.Char(required=True)
     code_challenge = fields.Char(required=True)
     refresh_hash = fields.Char()
@@ -222,7 +221,7 @@ class SkillforgeConnection(models.Model):
             return self.sudo().browse()
         now = fields.Datetime.now()
         if (
-            not connection.used_date or now - connection.used_date > timedelta(minutes=1)
+            not connection.used_date or now - connection.used_date > timedelta(minutes=10)
         ) and connection.try_lock_for_update():
             connection.used_date = now
         return connection
@@ -280,3 +279,35 @@ class SkillforgeConnection(models.Model):
     @api.autovacuum
     def _gc_connections(self):
         self.sudo().search([("expires_date", "<", fields.Datetime.now())]).unlink()
+
+
+class SkillforgeObservation(models.Model):
+    """Where the data that an app has read came from: a line for each read.
+
+    An app reads several things at the same time. With all in the line of the app, each one
+    would have to wait for the others and try again. Nobody reads this model.
+    """
+
+    _name = "skillforge.observation"
+    _description = "SkillForge: What an app has read"
+    _order = "id desc"
+
+    connection_id = fields.Many2one("skillforge.connection", required=True, index=True, ondelete="cascade")
+    seen = fields.Json(required=True)
+
+    @api.model
+    def _observe(self, connection, result, tool):
+        if seen := fence.observe({}, result, tool):
+            self.sudo().create({"connection_id": connection.id, "seen": seen})
+
+    @api.model
+    def _of(self, connection):
+        """The tool that gave each value the last time."""
+        known = {}
+        for line in self.sudo().search([("connection_id", "=", connection.id)], limit=30):
+            known = {**line.seen, **known}
+        return known
+
+    @api.autovacuum
+    def _gc_lines(self):
+        self.sudo().search([("create_date", "<", fields.Datetime.now() - timedelta(days=1))]).unlink()

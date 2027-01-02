@@ -117,6 +117,7 @@ def run(g):
     from unittest.mock import patch
 
     spec, actor, env = g["SPEC"], g["actor"], g["env"]
+    assert "crm.lead" in env, "This copy has no CRM: a quarter of the requests cannot be made"
     rng, many = g["random"].Random(f"life{spec['part']}"), spec["many"]
     chats, tools, Operation = actor["skillforge.chat"], actor["skillforge.tools"], actor["skillforge.operation"]
     for i in range(4):

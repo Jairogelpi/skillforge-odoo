@@ -359,12 +359,12 @@ class Connect(http.Controller):
             tool = tools._find(name)
             evidence = False
             if tool and not tool.reads and fence.sensitive(name, arguments):
-                evidence = {"observations": connection.observations}
+                evidence = {"observations": request.env["skillforge.observation"]._of(connection)}
             outcome, operation = tools._call(
                 name, arguments, only_look=only_look, source=app, from_data=evidence
             )
             if outcome["ok"] and tool and tool.reads and not only_look:
-                connection.observations = fence.observe(connection.observations, outcome["result"], name)
+                request.env["skillforge.observation"]._observe(connection, outcome["result"], name)
             if operation.sudo().state == "waiting":
                 outcome["result"]["the_person_says_yes_here"] = f"{base}/odoo/skillforge"
             if outcome["ok"]:

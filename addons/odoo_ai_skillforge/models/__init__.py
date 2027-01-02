@@ -21,4 +21,5 @@ from . import (  # isort: skip
     skillforge_procedure,
     skillforge_flow,
     skillforge_process,
+    skillforge_skill,
 )

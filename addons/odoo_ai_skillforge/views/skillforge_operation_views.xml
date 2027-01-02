@@ -67,6 +67,18 @@
         </field>
     </record>
 
+    <record id="waiting_action" model="ir.actions.act_window">
+        <field name="name">What waits</field>
+        <field name="res_model">skillforge.operation</field>
+        <field name="path">skillforge-waiting</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'in', ('waiting', 'asked', 'allowed'))]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing waits</p>
+            <p>When an AI wants to change something, or a colleague needs your OK, you see it here.</p>
+        </field>
+    </record>
+
     <record id="operation_action" model="ir.actions.act_window">
         <field name="name">History</field>
         <field name="res_model">skillforge.operation</field>

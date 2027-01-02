@@ -237,6 +237,8 @@ class SkillforgeUsage(models.Model):
     def screen_data(self):
         if not self.env.user.has_group(MANAGER):
             raise AccessError(self.env._("Only the managers of SkillForge can see this."))
+        Skill = self.env["skillforge.skill"]
+        Skill._count(self.env.company)
         start = self._month_start()
         months = [start - relativedelta(months=back) for back in range(6)]
         history = [
@@ -250,12 +252,10 @@ class SkillforgeUsage(models.Model):
         model = params.get_str("skillforge.ai_model")
         first = self.sudo().search_count([("company_id", "=", self.env.company.id)], limit=1)
         return {
-            "learned": self.env["skillforge.operation"].sudo().search_count([
-                ("company_id", "=", self.env.company.id), ("decided_date", ">=", start),
-                ("learned", "=", True), ("state", "=", "done"),
-            ]),
+            "skills": Skill.search_count([("company_id", "=", self.env.company.id)]),
+            "losing": Skill.search_count([("company_id", "=", self.env.company.id), ("saved", "<", 0)]),
             "now": history[0],
-            "history": [month for month in history if month["answers"] or month["kept"] or month["full"]],
+            "history": [month for month in history if month["answers"] or month["kept"] or month["full"] or month["changes"]],
             "limit": self._limit(),
             "warn": self._limit() * WARN_AT,
             "model": model,

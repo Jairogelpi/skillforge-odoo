@@ -303,6 +303,9 @@ class TestConnect(HttpCase, SkillforgeCase):
         self.assertEqual(json.loads(response["content"][0]["text"])["status"], "waiting")
         op = self.env["skillforge.operation"].search([("user_id", "=", self.ana.id)], limit=1)
         self.assertEqual(op.review["sources"]["values.email"], "search")
+        # A line for each read: with one for all, those of the same moment would wait for each other.
+        self.use(tokens, "search", model="res.partner", text="Taller Norte", fields=["phone"])
+        self.assertEqual(self.env["skillforge.observation"].search_count([("connection_id.user_id", "=", self.ana.id)]), 2)
         self.assertFalse(other.email)
 
     def test_the_rules_reach_the_connected_apps(self):

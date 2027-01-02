@@ -45,6 +45,14 @@ def report(path):
               "wrong proposals of what was learned", c["local_bad"], "wrong and accepted", c["bad"], "errors", c["error"])
     used, base = sum(r.get("ai", 0) for r in rows) * price, len(rows) / .9 * price
     print("USD", round(used, 4), "without learning", round(base, 4), "saved", round(1 - used / base, 3), "own predictions as evidence", sum(r["own_as_evidence"] for r in ends), "of", sum(r["reused"] for r in ends))
+    # The simulated AI insists up to four times on what nobody may do any more, and that alone is half of its calls.
+    banned = [r for r in rows if r["kind"] == "retire" and r["turn"] / many >= .65]
+    print("forbidden", len(banned), "AI calls", sum(r.get("ai", 0) for r in banned), "saved without them", round(1 - (used - sum(r.get("ai", 0) for r in banned) * price) / ((len(rows) - len(banned)) / .9 * price), 3))
+    changes = Counter()
+    for kind, part, version in {(r["kind"], r["part"], r["version"]) for r in rows if r["version"]}:
+        # Refused because it was wrong, or accepted without looking. If a right one was refused first, the wrong one was of the AI.
+        changes[sum(bool(r.get("local") and (r.get("refused_bad") and not r.get("refused_good") or r.get("result") == "bad")) for r in rows if (r["kind"], r["part"], r["version"]) == (kind, part, version))] += 1
+    print("changes of a rule, by how many times the old one was proposed", sorted(changes.items()))
     # After each change of a rule: how many wrong proposals it makes until it forgets, and how many requests until it does it alone again.
     for kind in sorted({r["kind"] for r in rows}):
         told = []

@@ -1,0 +1,23 @@
+{"edition": "ce", "step": "install the version before", "ok": true, "seconds": 242.4}
+{"edition": "ce", "step": "teach it something", "ok": true, "seconds": 16.1, "said": "OK 3"}
+{"edition": "ce", "step": "update", "ok": true, "seconds": 65.3}
+{"edition": "ce", "step": "everything is still there and works", "ok": true, "seconds": 16.8, "said": "OK"}
+{"edition": "ce", "step": "a copy that was restored works", "ok": true, "seconds": 17.5, "said": "OK"}
+{"edition": "ce", "step": "uninstall", "ok": true, "seconds": 40.7, "said": "OK"}
+{"edition": "ce", "step": "nothing of it is left", "ok": true, "seconds": 11.4, "said": "OK {'tables': [], 'columns': [], 'data': [], 'params': []}"}
+{"edition": "ce", "step": "install it again", "ok": true, "seconds": 52.9}
+{"edition": "ce", "step": "it learns again", "ok": true, "seconds": 17.8, "said": "OK 3"}
+{"edition": "ee", "step": "install the version before", "ok": true, "seconds": 173.7}
+{"edition": "ee", "step": "teach it something", "ok": true, "seconds": 7.9, "said": "OK 3"}
+{"edition": "ee", "step": "update", "ok": true, "seconds": 40.5}
+{"edition": "ee", "step": "everything is still there and works", "ok": true, "seconds": 12.7, "said": "OK"}
+{"edition": "ee", "step": "a copy that was restored works", "ok": true, "seconds": 13.5, "said": "OK"}
+{"edition": "ee", "step": "uninstall", "ok": true, "seconds": 32.7, "said": "OK"}
+{"edition": "ee", "step": "nothing of it is left", "ok": true, "seconds": 5.0, "said": "OK {'tables': [], 'columns': [], 'data': [], 'params': []}"}
+{"edition": "ee", "step": "install it again", "ok": true, "seconds": 66.7}
+{"edition": "ee", "step": "it learns again", "ok": true, "seconds": 9.0, "said": "OK 3"}
+{"edition": "ee", "step": "install the first version", "ok": true, "seconds": 153.1}
+{"edition": "ee", "step": "write a skill in it", "ok": true, "seconds": 6.1, "said": "OK"}
+{"edition": "ee", "step": "update from the first version", "ok": true, "seconds": 67.1}
+{"edition": "ee", "step": "what was written is a guide", "ok": true, "seconds": 9.3, "said": "OK"}
+{"edition": "ee", "step": "it learns", "ok": true, "seconds": 9.1, "said": "OK 3"}

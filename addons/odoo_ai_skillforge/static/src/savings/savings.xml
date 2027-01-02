@@ -14,8 +14,9 @@
                     <div class="o_sf_bar"><span t-attf-style="width: {{this.paidShare}}%"/></div>
                     <p><b><t t-out="this.money(this.now.cost)"/></b> paid <span class="ms-auto"><b><t t-out="this.money(this.notPaid(this.now))"/></b> not paid</span></p>
                 </div>
-                <p t-if="this.state.data.learned" class="o_sf_notice">
-                    Changes completed without AI this month <strong t-out="this.state.data.learned"/>
+                <p t-if="this.now.minutes" class="o_sf_notice">What was taught has saved about <strong t-out="this.hours"/> hours of work this month, by the minutes that your company wrote.</p>
+                <p t-if="this.state.data.losing" class="o_sf_notice">
+                    <t t-out="this.state.data.losing"/> of the things that were taught cost more than they save. <button type="button" class="btn btn-link p-0 align-baseline" t-on-click="() => this.go('action_skills', { additionalContext: { search_default_losing: 1 } })">See them</button>
                 </p>
                 <p t-if="!this.state.data.saving" class="o_sf_notice">Saving is turned off, to compare. An administrator turned it off with the parameter skillforge.no_saving.</p>
                 <p t-if="this.now.answers and this.now.unpriced" class="o_sf_notice">
@@ -51,7 +52,7 @@
                 <section t-if="this.state.data.history.length > 1">
                     <h2>Month by month</h2>
                     <table class="o_sf_cases o_sf_figures">
-                        <thead><tr><th>Month</th><th>Paid</th><th>Not paid</th><th>Answers of the AI</th><th>Without AI</th></tr></thead>
+                        <thead><tr><th>Month</th><th>Paid</th><th>Not paid</th><th>Answers of the AI</th><th>Questions without AI</th><th>Changes</th><th>Changes already known</th><th>AI for each change</th></tr></thead>
                         <tbody>
                             <tr t-foreach="this.state.data.history" t-as="month" t-key="month.month">
                                 <td t-out="this.month(month.month)"/>
@@ -59,6 +60,9 @@
                                 <td t-out="this.notPaid(month) ? this.money(this.notPaid(month)) : '-'"/>
                                 <td t-out="this.whole(month.answers)"/>
                                 <td t-out="this.whole(month.kept)"/>
+                                <td t-out="this.whole(month.changes)"/>
+                                <td t-out="month.changes ? this.percent(month.learned, month.changes) : '-'"/>
+                                <td t-out="this.each(month)"/>
                             </tr>
                         </tbody>
                     </table>

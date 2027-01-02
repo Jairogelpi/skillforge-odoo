@@ -87,3 +87,14 @@ registry.category("web_tour.tours").add("skillforge_programs", {
         { content: "It can be resumed", trigger: "button[name=action_enable]:contains(Resume)" },
     ],
 });
+
+registry.category("web_tour.tours").add("skillforge_skills", {
+    steps: () => [
+        { content: "Open what it has learned", trigger: ".o_data_row td[name=name]:contains(Pinta los contactos de)", run: "click" },
+        { content: "It says what it does", trigger: ".o_form_view .o_field_widget[name=about]:contains(:)" },
+        { content: "And the ways that were approved", trigger: ".o_form_view .o_field_widget[name=version_ids] .o_data_row button[name=action_use_version]" },
+        { content: "Turn it off", trigger: "button[name=action_off]", run: "click" },
+        { content: "And on again", trigger: "button[name=action_on]", run: "click" },
+        { content: "It can be turned off", trigger: "button[name=action_off]" },
+    ],
+});

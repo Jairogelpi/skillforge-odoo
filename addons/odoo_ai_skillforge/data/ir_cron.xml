@@ -16,4 +16,12 @@
         <field name="interval_number">1</field>
         <field name="interval_type">weeks</field>
     </record>
+    <record id="ir_cron_skills" model="ir.cron">
+        <field name="name">SkillForge: Count what was learned</field>
+        <field name="model_id" ref="model_skillforge_skill"/>
+        <field name="state">code</field>
+        <field name="code">model._count_all()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
 </odoo>

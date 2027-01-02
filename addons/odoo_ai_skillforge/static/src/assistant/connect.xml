@@ -22,6 +22,7 @@
                                 </div>
                             </li>
                         </ol>
+                        <p class="text-muted mb-0">What you save here: the app reads less data, and what was taught is done in one call. How the app thinks and the limits of its plan do not depend on SkillForge.</p>
                     </div>
                 </t>
                 <section t-if="this.state.data.connections.length">
@@ -43,6 +44,7 @@
                     <h2>Or talk to an AI inside Odoo</h2>
                     <p t-if="this.state.data.native">The AI of Odoo already works here. If you prefer another model, write its key, and everybody has an assistant with it.</p>
                     <p t-else="">Write the key of OpenAI, Anthropic, Google, OpenRouter or a model of your own, and everybody has an assistant here.</p>
+                    <p>With a key, what was taught is done without AI.</p>
                     <button type="button" class="btn btn-secondary" t-on-click="() => this.action.doAction('odoo_ai_skillforge.res_config_settings_action')">Write a key</button>
                 </section>
             </div>

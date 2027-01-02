@@ -27,5 +27,5 @@ export function read(month) {
 
 /** What was not paid, as far as it can be known. */
 export function notPaid(month) {
-    return month.saved + month.saved_kept;
+    return month.saved + month.saved_kept + month.saved_learned;
 }

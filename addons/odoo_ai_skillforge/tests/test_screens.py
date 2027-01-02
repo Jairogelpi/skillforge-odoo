@@ -7,6 +7,7 @@ from odoo.tests import HttpCase, tagged
 from ..tools import llm_client
 from .common import SkillforgeCase
 from .test_chat import says
+from .test_flow import FLOW
 
 
 @tagged("post_install", "-at_install")
@@ -61,6 +62,14 @@ class TestScreens(SkillforgeCase, HttpCase):
         })
         self.start_tour("/odoo/skillforge-programs", "skillforge_programs", login="sf_marta")
         self.assertEqual(job.state, "off")
+
+    def test_skills_screen(self):
+        for color, city in enumerate(("Lugo", "Vigo", "Soria"), 1):
+            self.env["res.partner"].create({"name": city, "city": city})
+            _, op = self.as_ai(self.marta, "flow", {"text": f"Pinta los contactos de «{city}» con el color {color}", "flow": FLOW}, confirmed=True, seen=True)
+            op.with_user(self.marta).action_accept()
+        self.env["skillforge.skill"]._count(self.company)
+        self.start_tour("/odoo/skillforge-skills", "skillforge_skills", login="sf_marta")
 
     def test_a_person_is_told_what_a_rule_says(self):
         self.rule(who="all", fields=["phone"], domain="[]")

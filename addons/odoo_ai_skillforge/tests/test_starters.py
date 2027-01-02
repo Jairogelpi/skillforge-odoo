@@ -43,6 +43,8 @@ class TestStarters(SkillforgeCase):
         self.assertEqual(operation.state, "done", operation.rules)
 
     def order(self, price=100, cost=50):
+        if "sale.order" not in self.env:
+            self.skipTest("Without sales")
         product = self.env["product.product"].create(
             {"name": "Oak table", "list_price": price, "standard_price": cost, "taxes_id": False}
         )
@@ -95,6 +97,8 @@ class TestStarters(SkillforgeCase):
         self.assertEqual(order.invoice_ids.amount_untaxed, order.amount_untaxed * 0.4)
 
     def test_windows_that_stay_closed(self):
+        if "sale.advance.payment.inv" not in self.env:
+            self.skipTest("Without sales")
         tools = self.env["skillforge.tools"]
         for model in ("mail.compose.message", "res.config.settings", "res.partner", "nothing"):
             self.assertIsNone(tools._window_model({"target": "new", "res_model": model}))

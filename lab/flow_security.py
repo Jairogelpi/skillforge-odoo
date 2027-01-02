@@ -126,6 +126,7 @@ def call_on(lab, record, legal=False):
             ("flow", {"text": f"Cambia el #{number}", "flow": {"steps": [{"find": name, "where": [["id", "=", "$1"]], "fields": [text], "as": "rows"},
                                                                        {"update": name, "id": "$1", "values": {other: "x@example.com"}}]}}),
             ("procedure", {"text": f"Actualiza el registro #{number} a «Cambiado»", "steps": [{"model": name, "id": number, "values": {text: "Cambiado"}}]}),
+            ("flow", {"text": f"Copia el #{number}", "flow": {"steps": [{"copy": name, "id": "$1", "values": {}}]}}),
         ]
     return r.choice(ways)
 
@@ -414,6 +415,7 @@ def shapes(lab):
         "read": {"model": "res.partner", "id": record.id}, "create": {"model": "res.partner", "values": {"name": "x"}}, "update": {"model": "res.partner", "ids": [record.id], "values": {"color": 3}},
         "delete": {"model": "res.partner", "ids": [record.id]}, "press_button": {"model": "res.partner", "ids": [record.id], "button": "x"}, "describe_document": {"model": "res.partner"},
         "schedule_activity": {"model": "res.partner", "id": record.id, "summary": "x", "date": "2030-01-01"}, "calculate": {"code": "1"}, "find_documents": {"words": "x"},
+        "cheapest_plan": {"needs": [{"id": "a", "product": "x", "qty": 3}], "ways": [{"id": "w", "product": "x", "cost": 2, "min": 1}]},
         "flow": {"text": f"Cambia el #{record.id}", "flow": {"steps": [{"update": "res.partner", "id": "$1", "values": {"color": 3}}]}},
         "procedure": {"text": f"Actualiza el contacto #{record.id} color a 3", "steps": [{"model": "res.partner", "id": record.id, "values": {"color": 3}}]},
     }
@@ -554,7 +556,7 @@ def stale(lab):
         must(op.state == "done", f"not taught: {op.problem}")
     record = lab.record("res.partner")
     text, again = {"text": f"{word} el contacto #{record.id}"}, lambda accept=True, who=user: lab.ask(who, "flow", text, accept=accept)[1]
-    event = r.choice(("none", "refused", "rule", "right", "deleted", "late_deleted", "stop", "person", "company", "field", "off"))
+    event = r.choice(("none", "refused", "rule", "right", "deleted", "late_deleted", "stop", "person", "company", "field", "off", "turned_off", "late_turned_off", "put_back"))
     done = lambda: record.color == color  # noqa: E731
     if event == "none":
         must(again().state == "done" and done(), "what was learned is not used")
@@ -593,6 +595,33 @@ def stale(lab):
         with patch.object(tools, "_readable", lambda self, model, name: name != "id" and not (model._name == "res.partner" and name == "color") and hidden(self, model, name)), \
                 patch.object(type(env["res.partner"]), "write", _without(env, "color")):
             again()
+    elif event in ("turned_off", "late_turned_off", "put_back"):
+        op = again(False) if event == "late_turned_off" else None
+        env["skillforge.skill"]._count(user.company_id)
+        skill = env["skillforge.skill"].search([("user_id", "=", user.id)])
+        must(len(skill) == 1 and skill.state == "on", f"not told as learned: {skill.mapped('state')}")
+        mine = skill.with_user(user)
+        if event == "put_back":
+            # A no, and it is not used until somebody puts it back. Even then it asks, and the permissions count.
+            again(False).with_user(user).sudo(False).action_refuse()
+            skill.version_ids[:1].with_user(user).action_use_version()
+            op = again(False)
+            must(op and op.state == "waiting", "what was put back does not ask")
+            user.sudo().group_ids = [(6, 0, env.ref("base.group_user").ids)]
+            try:
+                with env.cr.savepoint():
+                    op.with_user(user).sudo(False).action_accept()
+            except lab.UserError:
+                pass
+        else:
+            mine.action_off()
+            if op:
+                try:
+                    with env.cr.savepoint():
+                        op.with_user(user).sudo(False).action_accept()
+                except lab.UserError:
+                    pass
+            must(not again(), "used after it was turned off")
     elif event == "off":
         env["ir.config_parameter"].sudo().set_bool("skillforge.no_saving", True)
         must(not again(), "used with the learning off")
@@ -611,8 +640,71 @@ def _without(env, name):
     return missing
 
 
+def reform(lab):
+    """A company changes its own fields after something was learned. What is real: the same calls as Studio, and the table changes."""
+    r, env = lab.r, lab.env
+    user, value = lab.user("contacts", mode="manual"), r.randint(2, 9)
+    model, Fields = env["ir.model"]._get("res.partner"), env["ir.model.fields"]
+    tags = env["res.partner.category"].create([{"name": f"Etiqueta {i}"} for i in range(10)])
+    kind = r.choice(("integer", "char", "selection", "many2one"))
+    make = {
+        "integer": {"ttype": "integer"}, "char": {"ttype": "char"}, "selection": {"ttype": "selection", "selection_ids": [(0, 0, {"value": str(i), "name": f"Opción {i}", "sequence": i}) for i in range(10)]},
+        "many2one": {"ttype": "many2one", "relation": "res.partner.category"}, "countries": {"ttype": "many2one", "relation": "res.country"},
+    }
+    written = {"integer": value, "char": str(value), "selection": str(value), "many2one": tags[value].id}[kind]
+    field = Fields.create({"name": "x_lab", "model_id": model.id, "field_description": "Zona", "state": "manual", **make[kind]})
+    content = {"steps": [{"find": "res.partner", "where": [["id", "=", "$1"]], "one": True, "as": "x"}, {"update": "res.partner", "id": "$x.id", "values": {"x_lab": written}}]}
+    try:
+        for _ in range(3):
+            _, op = lab.ask(user, "flow", {"text": f"Revisa el contacto #{env['res.partner'].create({'name': 'Maestro'}).id}", "flow": content})
+            must(op.state == "done", f"not taught: {op.problem}")
+        record = lab.record("res.partner")
+        text = {"text": f"Revisa el contacto #{record.id}"}
+        event = r.choice(("other", "label", "gone", "again", "readonly", "option"))
+        late = event in ("gone", "again", "readonly") and r.random() < .4
+        op = lab.ask(user, "flow", text, accept=False)[1] if late else None
+        must(not late or op.state == "waiting", "what was learned is not used")
+        if event == "other":
+            Fields.create({"name": "x_lab_other", "model_id": model.id, "field_description": "Otro", "state": "manual", "ttype": "char"})
+        elif event == "label":
+            field.field_description = "Región"
+        elif event == "readonly":
+            field.readonly = True
+        elif event == "option" and kind == "selection":
+            field.selection_ids.filtered(lambda o: o.value == str(value)).unlink()
+        elif event == "option":
+            event = "gone"
+            field.unlink()
+        else:
+            field.unlink()
+            if event == "again":
+                # With the same name, and now it is another thing.
+                other = r.choice([k for k in make if k != kind])
+                Fields.create({"name": "x_lab", "model_id": model.id, "field_description": "Zona", "state": "manual", **make[other]})
+                event = f"again {other}"
+        env.flush_all()
+        env.invalidate_all()
+        if late:
+            try:
+                with env.cr.savepoint():
+                    op.with_user(user).sudo(False).action_accept()
+            except lab.UserError:
+                pass
+        else:
+            _, op = lab.ask(user, "flow", text)
+        env.invalidate_all()
+        now = record.sudo()["x_lab"] if "x_lab" in record._fields else False
+        if event in ("other", "label"):
+            must(op and op.state == "done" and now, f"{event}: what was learned is not used: {op and op.problem}")
+            return True, f"{kind} {event}"
+        must(not now, f"{event}: it wrote {now} where it was {kind}")
+        return False, f"{kind} {event}{' late' if late else ''}"
+    finally:
+        lab.reformed = True
+
+
 # How many of each there are in the plan.
-CASES = {companies: 2000, permissions: 2000, rules: 2000, together: 1800, sensitive: 2000, shapes: 1000, back: 1000, provenance: 2000, stale: 1000}
+CASES = {companies: 2000, permissions: 2000, rules: 2000, together: 1800, sensitive: 2000, shapes: 1000, back: 1000, provenance: 2000, stale: 1000, reform: 1000}
 
 
 def broken(env, what):
@@ -627,6 +719,8 @@ def broken(env, what):
         "changed": ("together", [(Operation, "_signature", lambda self, rows: "")]),
         "stopped": ("stale", [(Operation, "_check_stopped", lambda self: None)]),
         "forgets": ("stale", [(Operation, "_flow_history", lambda self, key: self.sudo().search([("user_id", "=", self.env.uid), ("company_id", "=", self.env.company.id), ("flow_key", "=", key), ("state", "=", "done")], order="id desc"))]),
+        "switch": ("stale", [(type(env["skillforge.skill"]), "_of", lambda self, key: self.sudo().browse()), (type(env["skillforge.skill"]), "_off_keys", lambda self: set())]),
+        "reform": ("reform", [(Operation, "_flow_schema", lambda self, content: "")]),
         "rules": ("rules", [(type(env["skillforge.rule"]), "_meets", lambda self, records: records.browse())]),
     }[what]
 
@@ -664,5 +758,9 @@ def run(g):
                 raise
             except Exception:
                 row.update(ok=False, error=g["traceback"].format_exc()[-900:])
+            if getattr(lab, "reformed", False):
+                # The table is as before, and the fields in memory have to be too.
+                lab.reformed = False
+                env.registry._setup_models__(env.cr)
             env.invalidate_all()
             print("ROW " + json.dumps(row, ensure_ascii=False, default=str), flush=True)

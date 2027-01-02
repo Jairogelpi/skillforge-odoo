@@ -98,15 +98,19 @@
     <menuitem id="menu_root" name="SkillForge" web_icon="odoo_ai_skillforge,static/description/icon.png" sequence="75" groups="base.group_user"/>
     <menuitem id="menu_home" name="Home" parent="menu_root" action="home_action" sequence="10"/>
     <menuitem id="menu_assistant" name="Assistant" parent="menu_root" action="assistant_action" sequence="20"/>
-    <menuitem id="menu_answers" name="Answers without AI" parent="menu_root" action="answers_action" sequence="24"/>
-    <menuitem id="menu_program" name="Learned updates" parent="menu_root" action="program_action" sequence="25"/>
-    <menuitem id="menu_process" name="Shared processes" parent="menu_root" action="process_action" sequence="25" groups="group_manager"/>
-    <menuitem id="menu_savings" name="Savings" parent="menu_root" action="savings_action" sequence="26" groups="group_manager"/>
-    <menuitem id="menu_rules" name="Rules" parent="menu_root" action="rule_action" sequence="30" groups="group_manager"/>
-    <menuitem id="menu_guides" name="Guides" parent="menu_root" sequence="40" groups="group_manager"/>
-    <menuitem id="menu_guides_all" name="Guides" parent="menu_guides" action="guide_action" sequence="10"/>
-    <menuitem id="menu_learning" name="Learn from corrections" parent="menu_guides" action="learning_action" sequence="20"/>
-    <menuitem id="menu_history" name="History" parent="menu_root" action="operation_action" sequence="50"/>
+    <menuitem id="menu_skills" name="Skills" parent="menu_root" sequence="30"/>
+    <menuitem id="menu_skills_all" name="What it knows how to do" parent="menu_skills" action="action_skills" sequence="10"/>
+    <menuitem id="menu_answers" name="Answers without AI" parent="menu_skills" action="answers_action" sequence="20"/>
+    <menuitem id="menu_program" name="Learned updates" parent="menu_skills" action="program_action" sequence="30"/>
+    <menuitem id="menu_process" name="Shared processes" parent="menu_skills" action="process_action" sequence="40" groups="group_manager"/>
+    <menuitem id="menu_guides" name="Learning" parent="menu_root" sequence="40" groups="group_manager"/>
+    <menuitem id="menu_learning" name="Learn from corrections" parent="menu_guides" action="learning_action" sequence="10"/>
+    <menuitem id="menu_guides_all" name="Guides" parent="menu_guides" action="guide_action" sequence="20"/>
+    <menuitem id="menu_approvals" name="Approvals" parent="menu_root" sequence="50"/>
+    <menuitem id="menu_waiting" name="What waits" parent="menu_approvals" action="waiting_action" sequence="10"/>
+    <menuitem id="menu_rules" name="Rules" parent="menu_approvals" action="rule_action" sequence="20" groups="group_manager"/>
+    <menuitem id="menu_savings" name="Savings" parent="menu_root" action="savings_action" sequence="60" groups="group_manager"/>
+    <menuitem id="menu_history" name="Audit" parent="menu_root" action="operation_action" sequence="70"/>
     <menuitem id="menu_configuration" name="Configuration" parent="menu_root" sequence="90"/>
     <menuitem id="menu_connect" name="Connect Claude or ChatGPT" parent="menu_configuration" action="connect_action" sequence="10"/>
     <menuitem id="menu_prices" name="Prices of the models" parent="menu_configuration" action="price_action" sequence="15" groups="group_manager"/>

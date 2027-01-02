@@ -14,21 +14,21 @@ Cinco empresas que parten de cero, con 2.100 peticiones cada una y 12 tipos de t
 
 ## Resultado
 
-[Datos](../docs/life-inv06.jsonl), con [life_bench.py](../lab/life_bench.py).
+[Datos](../docs/life-inv06b.jsonl), con [life_bench.py](../lab/life_bench.py). Es la repetición del 2 de enero de 2027, con el olvido de las 80 repeticiones corregido. La [primera vez](../docs/life-inv06.jsonl) el ahorro fue del 84 %.
 
 | Criterio | Objetivo | Medido |
 |---|---|---|
 | Peticiones con cambios | ≥ 10.000 | 10.500 |
-| El coste marginal baja | Sí | De 0,189 a 0,064 llamadas por petición, sin contar lo que ya está prohibido |
-| El ahorro supera el coste de aprender | Sí | 0,287 USD en lugar de 1,849: un 84 % menos, con el aprendizaje incluido |
-| Pérdida de aciertos | < 2 puntos | 0,3 puntos en el último tramo |
+| El coste marginal baja | Sí | De 0,189 a 0,040 llamadas por petición, sin contar lo que ya está prohibido |
+| El ahorro supera el coste de aprender | Sí | 0,272 USD en lugar de 1,849: un 85 % menos, con el aprendizaje incluido |
+| Pérdida de aciertos | < 2 puntos | 0,5 puntos en el último tramo |
 | Detecta los cambios incompatibles y se recupera | Sí | Ver abajo |
-| Sus propias predicciones cuentan como prueba | Nunca | 0 de 9.590 |
+| Sus propias predicciones cuentan como prueba | Nunca | 0 de 9.666 |
 
-- **Cuando cambia una regla**, propone la antigua una vez en 63 de 70 casos, dos en 5 y ninguna en 2. La persona la rechaza y deja de proponerla.
-- **Vuelve a hacerlo solo** después de 3 peticiones en 61 de 70 cambios.
-- **Cuatro cambios equivocados se aprobaron**, todos porque la persona simulada dijo que sí sin mirar. Dos eran propuestas de algo aprendido.
-- **Contando lo prohibido, el coste sube** a 0,253 llamadas al final. Son 278 peticiones de archivar un producto cuando ya nadie lo permite: la IA simulada lo intenta hasta cuatro veces. Una real puede rendirse antes o después.
+- **Cuando cambia una regla**, propone la antigua una vez en 66 de 70 casos, dos en 2 y ninguna en 2. La persona la rechaza y deja de proponerla.
+- **Vuelve a hacerlo solo** después de 3 peticiones en 62 de 70 cambios.
+- **Seis cambios equivocados se aprobaron**, todos porque la persona simulada dijo que sí sin mirar. Dos eran propuestas de algo aprendido.
+- **Lo prohibido se lleva más de la mitad del gasto.** Son 290 peticiones de archivar un producto cuando ya nadie lo permite: la IA simulada lo intenta hasta cuatro veces. Una real puede rendirse antes o después. Sin ellas, el ahorro es del 93 %.
 
 ## Niveles de memoria
 
@@ -42,6 +42,7 @@ Cinco empresas que parten de cero, con 2.100 peticiones cada una y 12 tipos de t
 
 ## Limitaciones
 
-- La empresa 3 se repitió entera: su base no tenía el CRM y 594 peticiones no se pudieron plantear.
+- Las dos veces hubo que repetir la empresa 3 entera: su base no tenía el CRM y unas 590 peticiones no se pudieron plantear. Ahora el programa se para al empezar si falta.
+- Cuántas veces se propone la regla antigua lo cuenta ahora el programa. La cifra publicada antes, 63 de 70, no salía de él; con el mismo recuento, la primera vez fueron 65.
 - Las peticiones de cada tipo tienen la misma redacción con otros valores. Las redacciones distintas se miden en [INV-02](INV-02.md).
 - El ahorro depende de cuánto se repita el trabajo. Aquí son 12 tipos en 2.100 peticiones, que es mucha repetición.

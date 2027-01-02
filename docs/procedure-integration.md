@@ -20,7 +20,7 @@ Ejemplo de demostración para la herramienta propia, con identificadores de prue
 
 El esquema nativo puede solicitar `values` como cadena JSON. Para reutilizar se envía solo `text`. En el chat se escribe directamente la solicitud. Cada cláusula requiere un identificador explícito y valores entre comillas o enteros. La herramienta admite hasta cinco registros distintos y cinco campos por registro. Si intervienen varios modelos, deben estar conectados por relaciones visibles admitidas. La vista previa se revisa como una operación única incluso con confirmación automática.
 
-El sistema recupera evidencias del usuario y la compañía activos de los últimos 30 días. Usa tres registros para ajustar las expresiones y tres distintos para contrastarlas. Comprueba el esquema y los permisos, y vuelve a calcular la propuesta al aprobar. Una secuencia aprendida en bloque solo permite reutilizar esa secuencia completa. También se pueden combinar pasos aprobados de forma individual. Los rechazos y las reversiones interrumpen la serie de evidencias. Las propias predicciones acertadas no cuentan como demostraciones. El parámetro `skillforge.no_saving` desactiva el aprendizaje y la reutilización.
+El sistema recupera evidencias del usuario y la compañía activos del último año (30 días hasta la versión 20.0.2.8.0). Usa tres registros para ajustar las expresiones y tres distintos para contrastarlas. Comprueba el esquema y los permisos, y vuelve a calcular la propuesta al aprobar. Una secuencia aprendida en bloque solo permite reutilizar esa secuencia completa. También se pueden combinar pasos aprobados de forma individual. Los rechazos y las reversiones interrumpen la serie de evidencias. Las propias predicciones acertadas no cuentan como demostraciones. El parámetro `skillforge.no_saving` desactiva el aprendizaje y la reutilización.
 
 No se aprende código ejecutable. El espacio de expresiones comprende copia, suma, producto y diferencia. Los valores numéricos deben estar dentro del intervalo aprendido. Se excluyen relaciones editables, campos calculados, estados y cambios de compañía. La comprobación de efectos cubre los cambios registrados por SkillForge. No garantiza reversibilidad de sistemas externos.
 
@@ -98,7 +98,7 @@ La propuesta vuelve siempre a revisión. Si los datos cambian entre la propuesta
 
 **Prueba reservada: no aprobada.** 1.263 de 1.500 casos correctos (84,2 %) y 42 de 50 familias, frente al 95 % y las 50 exigidas. No hubo cambios erróneos. [Protocolo, resultado y causas](protocol-inv02.md).
 
-Límites: la redacción debe repetirse, salvo los valores. Los textos van entre comillas. La evidencia dura 30 días. Las familias y sus soluciones las escribió la misma IA que el motor.
+Límites: la redacción debe repetirse, salvo los valores. Los textos van entre comillas. La evidencia dura un año (30 días hasta la versión 20.0.2.8.0). Las familias y sus soluciones las escribió la misma IA que el motor.
 
 ## Verificación y límites
 

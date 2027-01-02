@@ -90,7 +90,7 @@ Es lo que hace hoy el producto, salvo inyectar las correcciones en cada petició
 - Son versiones pequeñas escritas aquí. Un mal resultado no dice nada de los trabajos originales.
 - Con 36 peticiones solo se ven efectos grandes. «Sin demostrar» no quiere decir que no sirva.
 - Las tres rondas repiten las mismas 36 formas con otros datos, así que los intervalos de 108 son optimistas.
-- Son muchas comparaciones a la vez: alguna que roza el cero puede ser azar.
+- Son muchas comparaciones a la vez. Corrigiéndolo, solo resisten tres, todas de coste: la caché de instrucciones sola y quitar del conjunto una de las dos compilaciones ([INV-11](INV-11.md)). El conjunto frente a nada también resiste.
 - Las reglas de la prueba son las que TellOnce recibe ya escritas por la persona, lo que le favorece.
 - Solo se han probado dos modelos. El tiempo no se compara, porque la máquina estaba ocupada.
 - Estas 36 peticiones ya son de desarrollo.

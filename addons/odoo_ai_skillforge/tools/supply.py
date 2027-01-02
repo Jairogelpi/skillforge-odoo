@@ -56,6 +56,9 @@ def _moves(env, products):
 
 def misfits(env, touched):
     """Plain facts about the documents in `touched`, {(model, id)}. Of the others it only takes what they bring and need."""
+    if "stock.move" not in env:
+        # Without an inventory there is nothing to fit, and maybe no products at all.
+        return []
     env = env(context={**env.context, "lang": "en_US", "tz": "UTC"})
     mine = {model: env[model].browse([i for m, i in touched if m == model]).exists() for model in MODELS if model in env}
     products = env["product.product"]
@@ -63,7 +66,7 @@ def misfits(env, touched):
         products |= {"sale.order": lambda r: r.order_line, "purchase.order": lambda r: r.order_line, "mrp.production": lambda r: r.move_raw_ids}[model](records).product_id
         if model == "mrp.production":
             products |= records.product_id
-    products = products.filtered("is_storable") if "is_storable" in products else products.browse()
+    products = products.filtered("is_storable")
     if not products:
         return []
     ins, outs = _moves(env, products)

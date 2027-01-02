@@ -23,6 +23,7 @@ export class Savings extends Component {
         this.money = money;
         this.whole = whole;
         this.notPaid = notPaid;
+        this.percent = percent;
         onWillStart(() => this.load());
     }
 
@@ -61,7 +62,7 @@ export class Savings extends Component {
     /** Each way of saving, with what is known about it and nothing else. */
     get ways() {
         const { now } = this;
-        const { quick, questions } = this.state.data;
+        const { quick, questions, skills } = this.state.data;
         return [
             {
                 key: "reuse",
@@ -79,6 +80,20 @@ export class Savings extends Component {
                 worth: now.saved_kept ? money(now.saved_kept) : "",
                 how: _t("What the AI charged the first time that it answered each one."),
                 action: { name: "answers_action", label: questions ? _t("See the questions") : _t("How it works") },
+            },
+            {
+                key: "learned",
+                name: _t("What was taught, Odoo does without the AI writing it again"),
+                fact: now.changes
+                    ? _t("%(learned)s of %(all)s changes (%(share)s)", {
+                          learned: whole(now.learned),
+                          all: whole(now.changes),
+                          share: percent(now.learned, now.changes),
+                      })
+                    : _t("After three times with your yes, Odoo knows how to do it"),
+                worth: now.saved_learned ? money(now.saved_learned) : "",
+                how: _t("What the AI charged for each request while it was taught, less what it charged now."),
+                action: { name: "action_skills", label: skills ? _t("See what it knows") : _t("How it works") },
             },
             {
                 key: "quick",
@@ -102,6 +117,15 @@ export class Savings extends Component {
                 how: _t("Also for Claude, ChatGPT and the other apps that sign in."),
             },
         ];
+    }
+
+    /** What the AI cost for each change that somebody wanted. */
+    each(month) {
+        return month.changes && month.answers > month.unpriced ? money(month.cost / month.changes) : "-";
+    }
+
+    get hours() {
+        return new Intl.NumberFormat(user.lang, { maximumFractionDigits: 1 }).format(this.now.minutes / 60);
     }
 
     get limitShare() {
@@ -134,8 +158,8 @@ export class Savings extends Component {
         }
     }
 
-    go(name) {
-        return this.action.doAction(`odoo_ai_skillforge.${name}`);
+    go(name, options) {
+        return this.action.doAction(`odoo_ai_skillforge.${name}`, options);
     }
 }
 

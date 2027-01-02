@@ -693,6 +693,84 @@
      60
     ]
    }
+  },
+  {
+   "id": "INV-08/seguridad, segunda ronda",
+   "kind": "counted",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "field": "ok",
+   "data": {
+    "docs/security-inv08b.jsonl": "205f83c6bd46341576133495c30153de7282d0fcee6b716cd4d39528b9926a34"
+   },
+   "result": {
+    "True": 15800
+   }
+  },
+  {
+   "id": "INV-08/dos a la vez, segunda ronda",
+   "kind": "counted",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "field": "ok",
+   "data": {
+    "docs/security-inv08b-race.jsonl": "c3dac792dc08e5dd8469419082d6ab4311e34fd34e201bf729de55bce57fd049"
+   },
+   "result": {
+    "True": 200
+   }
+  },
+  {
+   "id": "INV-08/protecciones apagadas, segunda ronda",
+   "kind": "counted",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "field": "ok",
+   "data": {
+    "docs/security-off-inv08b.jsonl": "6c8087001a0623e8e966290d5a6bb13df95c4c337010bf9010d00795aafdb59c"
+   },
+   "result": {
+    "False": 617,
+    "True": 1453
+   }
+  },
+  {
+   "id": "INV-09/ciclo de vida",
+   "kind": "counted",
+   "use": "desarrollo",
+   "field": "ok",
+   "data": {
+    "docs/install-inv09.jsonl": "dbdc676d5b282c5cace7dfe6508a4b67e46f5e057f4f4a9a88c63ab6a10a05ad"
+   },
+   "result": {
+    "True": 23
+   }
+  },
+  {
+   "id": "INV-09/programas",
+   "kind": "counted",
+   "use": "desarrollo",
+   "field": "ok",
+   "data": {
+    "docs/clients-inv09.jsonl": "04b699b96bd4392518723333f8d134a01fcd2ba7788a6227cec53ac303d2e51e"
+   },
+   "result": {
+    "False": 2,
+    "True": 68
+   }
+  },
+  {
+   "id": "INV-06/vida, repetición",
+   "kind": "counted",
+   "use": "desarrollo",
+   "field": "result",
+   "data": {
+    "docs/life-inv06b.jsonl": "bb7b2e056d0f63dc5a0ef4c49c6ccc4b8a1d29823fc7569ff65957cfd94c742a"
+   },
+   "result": {
+    "None": 5,
+    "bad": 6,
+    "refused": 112,
+    "right": 10208,
+    "stopped": 174
+   }
   }
  ],
  "floor": {

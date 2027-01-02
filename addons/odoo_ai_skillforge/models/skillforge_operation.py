@@ -19,6 +19,8 @@ _logger = logging.getLogger(__name__)
 
 # For how long something can be undone, and a correction of a person teaches something.
 KEPT_DAYS = 30
+# What people approved teaches for longer: a job of each month needs three of them.
+TAUGHT_DAYS = 365
 MAX_WAITING = 100
 MAX_ROWS = 300
 PARAM_STOPPED = "skillforge.stopped"
@@ -196,6 +198,7 @@ class SkillforgeOperation(models.Model):
             "effects": effects,
             "signature": signature,
             "hits": hits,
+            "said": self._said(tool, arguments),
         }
 
     @api.model
@@ -300,13 +303,18 @@ class SkillforgeOperation(models.Model):
             )
 
     @api.model
+    def _said(self, tool, arguments):
+        return tool.name in ("flow", "procedure") and arguments.get("text")
+
+    @api.model
     def _seen_values(self, tool, seen):
         """What is kept of a rehearsal."""
         first = next((row for row in seen["rows"] if row["kind"] == "changed"), None)
         effect = next(iter(seen["effects"]), None)
         title = self.env._(tool.title)
         return {
-            "name": f"{title}: {effect['name']}"[:200] if effect and effect["name"] else title,
+            # What the person asked for says more than the name of the tool.
+            "name": (seen.get("said") or (f"{title}: {effect['name']}" if effect and effect["name"] else title))[:200],
             "effects": seen["effects"],
             "signature": seen["signature"],
             "rules": seen["hits"],
@@ -389,7 +397,7 @@ class SkillforgeOperation(models.Model):
         if any(row["kind"] == "created" for row in rows):
             # Somebody can have taken the number that was shown.
             mine = self.with_context(lang=self.user_id.lang or "en_US")
-            seen = {"rows": rows, "effects": effects, "signature": {}, "hits": self.rules or []}
+            seen = {"rows": rows, "effects": effects, "signature": {}, "hits": self.rules or [], "said": self._said(tool, self.arguments)}
             self.name = mine._seen_values(tool, seen)["name"]
         self.write(
             {

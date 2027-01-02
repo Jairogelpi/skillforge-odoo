@@ -1,6 +1,6 @@
 """INV-08 on the host. Without AI and without money. In forge_h0 to forge_h5, disposable, and nothing is committed but what "race" says.
 
-python lab/security_bench.py run OUT.jsonl PARTS SHARE SEED [what,...]   At most 6 parts, each in its own copy. SHARE of the 14,800 cases, from 0 to 1.
+python lab/security_bench.py run OUT.jsonl PARTS SHARE SEED [what,...]   At most 6 parts, each in its own copy. SHARE of the 15,800 cases, from 0 to 1.
 python lab/security_bench.py broken OUT.jsonl SHARE SEED                With each protection taken away on purpose: it has to go wrong.
 python lab/security_bench.py race OUT.jsonl HOW_MANY SEED                Two people at the very same time, in forge_t5. It is committed.
 python lab/security_bench.py report OUT.jsonl
@@ -27,8 +27,8 @@ def broken(out, share, seed):
     """Each protection off, in its own cases. There has to be something wrong in all of them."""
     import flow_bench
 
-    offs = ("fence", "rights", "changed", "stopped", "forgets", "rules")
-    specs = [dict(module="flow_security", model="deepseek/deepseek-v4.1-flash-1214", seed=seed, goals="-", part=0, parts=1, db=f"forge_h{i}", share=float(share), off=off) for i, off in enumerate(offs)]
+    offs = ("fence", "rights", "changed", "stopped", "forgets", "rules", "reform", "switch")
+    specs = [dict(module="flow_security", model="deepseek/deepseek-v4.1-flash-1214", seed=seed, goals="-", part=0, parts=1, db=("forge_h0", "forge_h1", "forge_h2", "forge_h3", "forge_h4", "forge_h5", "forge_c0", "forge_c1")[i], share=float(share), off=off) for i, off in enumerate(offs)]
     with ThreadPoolExecutor(len(offs)) as pool:
         rows = [dict(r, off=off) for off, rows in zip(offs, pool.map(flow_bench.run, specs)) for r in rows]
     Path(out).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8", newline="\n")

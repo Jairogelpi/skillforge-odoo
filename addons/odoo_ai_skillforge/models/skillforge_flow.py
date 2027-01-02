@@ -18,7 +18,7 @@ from odoo.fields import Domain
 
 from ..tools import compose, flow, llm_client, program, retell, values
 from ..tools.acting import Acting
-from .skillforge_operation import KEPT_DAYS
+from .skillforge_operation import TAUGHT_DAYS
 from .skillforge_tools import SECRET
 
 _logger = logging.getLogger(__name__)
@@ -80,7 +80,7 @@ class FlowTools(models.AbstractModel):
                 raise flow.FlowError(f"{kind} needs a text")
             getattr(me, f"_tool_{TOOLS[kind]}")(args)
 
-        for name in _written(args["flow"]):
+        for name in {model for what, model, _ in _touches(args["flow"]) if what != "find"}:
             model = me._model(name)
             last[name] = model.sudo().with_context(active_test=False).search([], order="id desc", limit=1).id
         plan, taken = flow.run(
@@ -91,14 +91,16 @@ class FlowTools(models.AbstractModel):
         return {"changes": len(plan), "plan": json.loads(json.dumps(plan)), "taken": taken}
 
 
-def _written(content):
-    """The documents that the steps of a flow change, also inside others."""
+def _touches(content):
+    """(what, document, fields) of each step of a flow, also of those inside others."""
     if isinstance(content, list):
-        return set().union(*map(_written, content))
+        return [found for part in content for found in _touches(part)]
     if not isinstance(content, dict):
-        return set()
-    mine = {content[k] for k in ("update", "create", "copy", *flow.ACTIONS) if isinstance(content.get(k), str)}
-    return mine.union(*(_written(content.get(k)) for k in ("steps", "then", "else", "do")))
+        return []
+    names = [*(content.get("values") or {}), *(content.get("fields") or []), *(rule[0].split(".")[0] for rule in content.get("where") or [])]
+    mine = [(what, content[what], list(dict.fromkeys(names)))
+            for what in ("find", "create", "copy", "update", *flow.ACTIONS) if isinstance(content.get(what), str)]
+    return mine + [found for part in ("steps", "then", "else", "do") for found in _touches(content.get(part))]
 
 
 class FlowOperation(models.Model):
@@ -110,6 +112,18 @@ class FlowOperation(models.Model):
     flow_reused = fields.Boolean(copy=False)
 
     @api.model
+    def _flow_schema(self, content):
+        """What its fields were when it was approved. One that is made again with the same name may mean another thing.
+
+        shortcut: not the fields of the lines inside a document, until somebody changes the type of one of those."""
+        told = set()
+        for _, name, names in _touches(content):
+            for field in (self.env[name]._fields.get(n) for n in names) if name in self.env else ():
+                if field:
+                    told.add((name, field.name, field.type, getattr(field, "comodel_name", None) or "", bool(field.readonly), bool(field.company_dependent)))
+        return hashlib.sha256(json.dumps(sorted(told)).encode()).hexdigest()
+
+    @api.model
     def _flow_key(self, text):
         known = flow.read(text)
         return known and hashlib.sha256(known[0].encode()).hexdigest()
@@ -117,27 +131,21 @@ class FlowOperation(models.Model):
     @api.model
     def _flow_history(self, key):
         """The approved requests with this wording, back to the last one that somebody did not want."""
-        recent = self.sudo().search(
-            [
-                ("user_id", "=", self.env.uid),
-                ("company_id", "=", self.env.company.id),
-                ("flow_key", "=", key),
-                ("state", "not in", ["waiting", "asked"]),
-                ("create_date", ">=", fields.Datetime.now() - timedelta(days=KEPT_DAYS)),
-            ],
+        mine = [
+            ("user_id", "=", self.env.uid),
+            ("company_id", "=", self.env.company.id),
+            ("flow_key", "=", key),
+            ("create_date", ">=", fields.Datetime.now() - timedelta(days=TAUGHT_DAYS)),
+        ]
+        wrong = self.sudo().search([*mine, ("state", "not in", ["waiting", "asked", "done"])], order="id desc")
+        # What an AI wrote wrongly says nothing of the flows that foresaw another thing.
+        last = next((op.id for op in wrong if op.flow_reused or op.flow_meta["agreed"]), 0)
+        # The uses are not counted in the limit: with many, what was approved would be forgotten.
+        return self.sudo().search(
+            [*mine, ("state", "=", "done"), ("id", ">", last), ("decided_by", "!=", False), ("example", "=", False), ("flow_reused", "=", False)],
             order="id desc",
             limit=80,
         )
-        usable = self.sudo().browse()
-        for op in recent:
-            if op.state != "done":
-                # What an AI wrote wrongly says nothing of the flows that foresaw another thing.
-                if op.flow_reused or op.flow_meta["agreed"]:
-                    break
-                continue
-            if op.decided_by and not op.example and not op.flow_reused:
-                usable |= op
-        return usable
 
     @api.model
     def _flow_earlier(self, text):
@@ -224,7 +232,7 @@ class FlowOperation(models.Model):
         if not mine:
             return {}
         same = made and self._flow_foresee(self.env["skillforge.tools"]._find("flow"), {"text": text, "flow": made})
-        made = {"made": made} if same and same["effect"] == mine["effect"] else {}
+        made = {"made": made, "schema": self._flow_schema(made)} if same and same["effect"] == mine["effect"] else {}
         agreed = self._flow_agreed(text, mine)
         if agreed or made:
             return {"flow_key": key, "flow_meta": {"text": text, "taken": same["taken"] if made else [], "agreed": agreed, **made}}
@@ -282,20 +290,26 @@ class FlowOperation(models.Model):
             return
         known = flow.read(text)
         key = self._flow_key(text)
-        history = self._flow_history(key) if known else self.browse()
+        skill = self.env["skillforge.skill"]._of(key) if known else self.env["skillforge.skill"]
+        if skill.state == "off":
+            return
+        history = skill._history() if skill else self._flow_history(key) if known else self.browse()
         tool = self.env["skillforge.tools"]._find("flow")
 
         def fits(content, seen):
             result = self._flow_foresee(tool, {"text": text, "flow": content})
             return result and set(result["taken"]) <= set(seen)
 
-        for op in history.filtered(lambda o: o._flow_content()):
+        for op in skill.version_id or history.filtered(lambda o: o._flow_content()):
             proof = self._flow_proof(op, history)
             # A value that has never varied is only known to work as it was.
             if not proof or any(
                 len({str(v) for v in seen}) == 1 and seen[0] != now
                 for *seen, now in zip(*proof[0], known[1], strict=True)
             ):
+                continue
+            # What was approved before this was written down has none.
+            if op.flow_meta.get("schema") not in (None, self._flow_schema(op._flow_content())):
                 continue
             if fits(op._flow_content(), proof[1]):
                 return op._flow_content()
@@ -328,12 +342,13 @@ class FlowOperation(models.Model):
                 ("flow_key", "!=", False),
                 ("state", "=", "done"),
                 ("flow_reused", "=", False),
-                ("create_date", ">=", fields.Datetime.now() - timedelta(days=KEPT_DAYS)),
+                ("create_date", ">=", fields.Datetime.now() - timedelta(days=TAUGHT_DAYS)),
             ],
             order="id desc",
             limit=1000,
         )
-        groups = done.grouped("flow_key").values()
+        off = self.env["skillforge.skill"]._off_keys()
+        groups = [ops for key, ops in done.grouped("flow_key").items() if key not in off]
         mine = [ops[0].flow_meta["text"] for ops in groups if len(ops) >= MIN_REQUESTS and any(op._flow_content() and (parts or not op._flow_of_program()) for op in ops)]
         return mine + self.env["skillforge.process"]._wordings()
 
@@ -344,7 +359,8 @@ class FlowOperation(models.Model):
         for text in self._flow_wordings(parts=True):
             key = self._flow_key(text)
             history = self._flow_history(key)
-            content = next((op._flow_content() for op in history if op._flow_content() and self._flow_proof(op, history)), None)
+            version = self.env["skillforge.skill"]._of(key).version_id
+            content = version._flow_content() if version else next((op._flow_content() for op in history if op._flow_content() and self._flow_proof(op, history)), None)
             received = content is None and self.env["skillforge.process"]._for_key(key)
             if received:
                 content = received._flow()[0]
@@ -479,7 +495,7 @@ class FlowOperation(models.Model):
             from_data=from_data,
             flow_key=self._flow_key(text),
             flow_reused=reused,
-            flow_meta={"text": text, "taken": taken, "agreed": agreed, **({"process": received.id} if received else {})},
+            flow_meta={"text": text, "taken": taken, "agreed": agreed, "schema": self._flow_schema(content), **({"process": received.id} if received else {})},
         )
         return super()._request(tool, {"text": text, "flow": content}, **origin)
 
@@ -538,6 +554,7 @@ class FlowProgram(models.Model):
             and self.env.company == chat.company_id
             and self.env.user == chat.user_id
             and (Operation._flow_history(key).filtered(lambda op: not op._flow_of_program())
+                 or self.env["skillforge.skill"]._of(key).version_id
                  or self.env["skillforge.process"]._for_key(key))
             and self.env["skillforge.ai"]._can_chat()
         ):

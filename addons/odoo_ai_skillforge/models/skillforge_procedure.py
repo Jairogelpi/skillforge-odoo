@@ -15,7 +15,7 @@ from odoo.exceptions import UserError
 from odoo.fields import Domain
 
 from ..tools import intent, orders, retell, trace_plan
-from .skillforge_operation import KEPT_DAYS
+from .skillforge_operation import KEPT_DAYS, TAUGHT_DAYS
 
 _logger = logging.getLogger(__name__)
 MAX_NAMED = 5
@@ -74,7 +74,7 @@ class ProcedureTools(models.AbstractModel):
                 ("state", "=", "done"),
                 ("procedure_keys", "!=", False),
                 ("procedure_reused", "=", False),
-                ("create_date", ">=", fields.Datetime.now() - timedelta(days=KEPT_DAYS)),
+                ("create_date", ">=", fields.Datetime.now() - timedelta(days=TAUGHT_DAYS)),
             ],
             order="id desc",
             limit=500,
@@ -176,7 +176,8 @@ class ProcedureTools(models.AbstractModel):
         if not parts or not self.env["skillforge.usage"]._is_saving():
             return
         keys = [intent.key(part) for part in parts]
-        if len(set(keys)) != len(keys):
+        # Turned off as a whole, or some of its parts.
+        if len(set(keys)) != len(keys) or self.env["skillforge.skill"]._off_keys() & {f"|{'|'.join(keys)}|", *(f"|{key}|" for key in keys)}:
             return
         history = [self.env["skillforge.operation"]._procedure_history(key) for key in keys]
         # Joint approval only teaches the entire ordered sequence. If there is
@@ -306,7 +307,7 @@ class ProcedureOperation(models.Model):
                 ("procedure_reused", "=", False),
                 ("state", "!=", "done"),
                 ("procedure_retired", "=", True),
-                ("create_date", ">=", fields.Datetime.now() - timedelta(days=KEPT_DAYS)),
+                ("create_date", ">=", fields.Datetime.now() - timedelta(days=TAUGHT_DAYS)),
             ],
             order="id desc",
             limit=80,
@@ -318,7 +319,7 @@ class ProcedureOperation(models.Model):
                 continue
             if op.procedure_retired or op.state != "done":
                 break
-            if op.decided_by and not op.example and op._can_undo() and not op.procedure_reused:
+            if op.decided_by and not op.example and (op._can_undo() or not op.row_ids) and not op.procedure_reused:
                 usable.append(op.id)
         return recent.browse(usable)
 
@@ -387,6 +388,14 @@ class ProcedureOperation(models.Model):
             ):
                 return {"ok": False, "error": self._changed_text()}, rows
         return outcome, rows
+
+    @api.autovacuum
+    def _gc_rows(self):
+        # Without its rows nobody can tell any more that it had no way back, and that teaches nothing.
+        self.sudo().search([
+            ("procedure_keys", "!=", False), ("row_ids.can_undo", "=", False), ("create_date", "<", fields.Datetime.now() - timedelta(days=KEPT_DAYS)),
+        ]).procedure_keys = False
+        return super()._gc_rows()
 
     def _negative_feedback(self):
         if self.tool == "procedure" and not self.procedure_meta.get("told"):

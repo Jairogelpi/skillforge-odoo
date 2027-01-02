@@ -1,0 +1,12 @@
+{"load": "look", "at the same time": 1, "asked": 52, "right": 52, "written": null, "each second": 13.6, "half under ms": 75, "95 % under ms": 114, "wrong": []}
+{"load": "look", "at the same time": 4, "asked": 176, "right": 176, "written": null, "each second": 46.3, "half under ms": 82, "95 % under ms": 107, "wrong": []}
+{"load": "look", "at the same time": 8, "asked": 192, "right": 192, "written": null, "each second": 48.1, "half under ms": 154, "95 % under ms": 205, "wrong": []}
+{"load": "look", "at the same time": 16, "asked": 256, "right": 256, "written": null, "each second": 51.1, "half under ms": 293, "95 % under ms": 391, "wrong": []}
+{"load": "change and yes", "at the same time": 1, "asked": 20, "right": 20, "written": 20, "each second": 4.6, "half under ms": 193, "95 % under ms": 544, "wrong": []}
+{"load": "change and yes", "at the same time": 4, "asked": 64, "right": 64, "written": 64, "each second": 14.0, "half under ms": 277, "95 % under ms": 390, "wrong": []}
+{"load": "change and yes", "at the same time": 8, "asked": 64, "right": 64, "written": 64, "each second": 12.7, "half under ms": 593, "95 % under ms": 777, "wrong": []}
+{"load": "change and yes", "at the same time": 16, "asked": 64, "right": 64, "written": 64, "each second": 12.5, "half under ms": 1180, "95 % under ms": 1529, "wrong": []}
+{"load": "learned and yes", "at the same time": 1, "asked": 16, "right": 16, "written": 16, "each second": 4.0, "half under ms": 236, "95 % under ms": 412, "wrong": []}
+{"load": "learned and yes", "at the same time": 4, "asked": 48, "right": 48, "written": 48, "each second": 9.7, "half under ms": 400, "95 % under ms": 494, "wrong": []}
+{"load": "learned and yes", "at the same time": 8, "asked": 64, "right": 64, "written": 64, "each second": 10.0, "half under ms": 788, "95 % under ms": 837, "wrong": []}
+{"load": "learned and yes", "at the same time": 16, "asked": 64, "right": 64, "written": 64, "each second": 9.6, "half under ms": 1640, "95 % under ms": 1764, "wrong": []}

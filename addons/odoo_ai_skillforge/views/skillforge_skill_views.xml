@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="skill_view_list" model="ir.ui.view">
+        <field name="name">skillforge.skill.list</field>
+        <field name="model">skillforge.skill</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-muted="state == 'off'" decoration-danger="saved &lt; 0">
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="runs" sum="Times done"/>
+                <field name="failures" sum="Times wrong"/>
+                <field name="saved" sum="Not paid" invisible="not saved"/>
+                <field name="minutes_saved" sum="Minutes of work avoided" optional="show" invisible="not minutes_saved"/>
+                <field name="last_run" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'on'" decoration-info="state == 'learning'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="skill_view_form" model="ir.ui.view">
+        <field name="name">skillforge.skill.form</field>
+        <field name="model">skillforge.skill</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_on" type="object" string="Turn it on" class="btn-primary" invisible="state != 'off'"/>
+                    <button name="action_off" type="object" string="Turn it off" invisible="state == 'off'"/>
+                    <button name="action_newest" type="object" string="Use the newest version" invisible="not version_id"/>
+                    <button name="action_operations" type="object" string="See each time"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h2><field name="name"/></h2></div>
+                    <group>
+                        <group string="What it is">
+                            <field name="about"/>
+                            <field name="conditions"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="How it goes">
+                            <field name="runs"/>
+                            <field name="last_run" invisible="not last_run"/>
+                            <field name="failures"/>
+                            <field name="last_failure" invisible="not last_failure"/>
+                        </group>
+                    </group>
+                    <group string="What it is worth">
+                        <group>
+                            <field name="saved" invisible="not usual_cost"/>
+                            <field name="usual_cost" invisible="not usual_cost"/>
+                            <field name="learn_cost" invisible="not learn_cost"/>
+                            <label for="pays_after" invisible="not pays_after"/>
+                            <div invisible="not pays_after"><field name="pays_after" class="oe_inline"/> uses</div>
+                            <div colspan="2" class="text-muted" invisible="usual_cost">It is not told in money: nobody knows what the AI charged when it was taught.</div>
+                        </group>
+                        <group>
+                            <field name="minutes" groups="odoo_ai_skillforge.group_manager"/>
+                            <field name="minutes_saved"/>
+                        </group>
+                    </group>
+                    <separator string="Versions" invisible="kind != 'flow'"/>
+                    <field name="version_id" invisible="not version_id"/>
+                    <field name="version_ids" readonly="1" invisible="kind != 'flow'">
+                        <list>
+                            <field name="decided_date" string="Since"/>
+                            <field name="name"/>
+                            <field name="decided_by" string="Who said yes"/>
+                            <button name="action_use_version" type="object" string="Use this one" confirm="Use this version from now on? It goes on asking for your yes."/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="skill_view_search" model="ir.ui.view">
+        <field name="name">skillforge.skill.search</field>
+        <field name="model">skillforge.skill</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <filter name="on" string="In use" domain="[('state', '=', 'on')]"/>
+                <filter name="off" string="Turned off" domain="[('state', '=', 'off')]"/>
+                <separator/>
+                <filter name="wrong" string="It has gone wrong" domain="[('failures', '>', 0)]"/>
+                <filter name="losing" string="Costs more than it saves" domain="[('saved', '&lt;', 0)]"/>
+                <group>
+                    <filter name="by_user" string="Who taught it" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="skill_action" model="ir.actions.act_window">
+        <field name="name">What it knows how to do</field>
+        <field name="res_model">skillforge.skill</field>
+        <field name="path">skillforge-skills</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">It has not learned anything yet</p>
+            <p>Ask the assistant for the same thing three times with other data, and say yes to what it does. From then on Odoo knows how to do it, and it appears here.</p>
+        </field>
+    </record>
+
+    <record id="action_skills" model="ir.actions.server">
+        <field name="name">What it knows how to do</field>
+        <field name="model_id" ref="model_skillforge_skill"/>
+        <field name="group_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+    </record>
+</odoo>

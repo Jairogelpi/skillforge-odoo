@@ -29,3 +29,6 @@ access_process_manager,skillforge.process manager,skillforge.process,odoo_ai_ski
 access_process_line_manager,skillforge.process.line manager,skillforge.process.line,odoo_ai_skillforge.group_manager,crud,
 rule_process_company,skillforge.process: multi-company,skillforge.process,,crud,"[('company_id', 'in', company_ids)]"
 rule_process_line_company,skillforge.process.line: multi-company,skillforge.process.line,,crud,"[('process_id.company_id', 'in', company_ids)]"
+access_skill_user,skillforge.skill own,skillforge.skill,base.group_user,r,"[('user_id', '=', user.id)]"
+access_skill_manager,skillforge.skill manager,skillforge.skill,odoo_ai_skillforge.group_manager,ru,
+rule_skill_company,skillforge.skill: multi-company,skillforge.skill,,crud,"[('company_id', 'in', company_ids)]"
