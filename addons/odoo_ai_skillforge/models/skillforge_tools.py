@@ -4,6 +4,8 @@ import ast
 import json
 import logging
 import re
+from difflib import get_close_matches
+from importlib.util import find_spec
 
 import psycopg2
 from lxml import etree
@@ -16,7 +18,7 @@ from odoo.tools import html2plaintext, plaintext2html
 from odoo.tools.safe_eval import safe_eval
 from odoo.tools.translate import LazyTranslate
 
-from ..tools import compact, schema, values
+from ..tools import compact, program, schema, values
 from ..tools.acting import RuleStop
 from ..tools.ai_tool import Tool
 from .skillforge_rule import MANAGER
@@ -52,6 +54,8 @@ MAX_FOUND = 80
 MAX_FIELDS = 90
 SEARCH_TIMEOUT_MS = 15000
 MAX_GROUPS = 100
+MAX_PRINTED = 8000
+MAX_WINDOW = 6000
 MODEL = "The technical name of the kind of document, such as sale.order or res.partner"
 DOMAIN = (
     "An Odoo domain written as JSON, such as "
@@ -139,6 +143,19 @@ class SkillforgeTools(models.AbstractModel):
                 ),
                 reads=True,
             ),
+            # Without Monty it would be a tool that always fails.
+            *([
+                Tool(
+                    "calculate",
+                    _lt("Calculate"),
+                    "Run a short Python program, without imports, and get what it prints. It cannot see Odoo: "
+                    "write the data that you have read inside it. Use it instead of working it out yourself when "
+                    "there are many figures, limits or dates, or to find the cheapest or best plan by trying all "
+                    "the combinations. It stops after 5 seconds.",
+                    schema.shape({"code": schema.text("The program")}, ["code"]),
+                    reads=True,
+                ),
+            ] if find_spec("pydantic_monty") else []),
             Tool(
                 "read",
                 _lt("Open a record"),
@@ -182,12 +199,16 @@ class SkillforgeTools(models.AbstractModel):
                 "press_button",
                 _lt("Press a button"),
                 "Press a button of a record, such as confirm a sale or post an invoice. Get the "
-                "technical names of the buttons from read.",
+                "technical names of the buttons from read. If it opens a window, it tells what to fill in.",
                 schema.shape(
                     {
                         "model": model,
                         "ids": numbers,
                         "button": schema.text("The technical name of the button"),
+                        "window": schema.shape({
+                            "values": schema.free(VALUES),
+                            "button": schema.text("The technical name of the button of the window"),
+                        }),
                     },
                     ["model", "ids", "button"],
                 ),
@@ -529,6 +550,18 @@ class SkillforgeTools(models.AbstractModel):
         )
 
     @api.model
+    def _no_field(self, model, *names):
+        """The problem, with the fields of that document that look like it: an AI guesses names again and again."""
+        said = self.env._("%(model)s has no field %(names)s.", model=model._name, names=", ".join(names))
+        words = {word for name in names for word in re.split(r"[_.]", name) if len(word) > 3}
+        mine = [n for n, f in model._fields.items() if not f.inherited and self._readable(model, n)]
+        like = {n for name in names for n in get_close_matches(name, mine, 3)}
+        like.update(n for n in mine if any(word in f"{n} {model._fields[n].string}".lower() for word in words))
+        if words & {"note", "notes", "comment", "comments", "description"}:
+            like.update(n for n in mine if model._fields[n].type in ("html", "text"))
+        return UserError(f"{said} {self.env._('Like it: %s.', ', '.join(sorted(like)[:12]))}" if like else said)
+
+    @api.model
     def _is_closed(self, name):
         # The name of a user is not a secret.
         return name.startswith(CLOSED) and name not in OPEN and name != "res.users"
@@ -549,13 +582,80 @@ class SkillforgeTools(models.AbstractModel):
 
     @api.model
     def _buttons(self, model):
-        return {
-            node.get("name"): {
-                "label": node.get("string") or "".join(node.itertext()).strip() or node.get("name"),
-                "invisible": node.get("invisible") or "",
-            }
-            for node in self._form(model).xpath("//button[@type='object'][not(ancestor::field)]")
-        }
+        buttons = {}
+        for node in self._form(model).xpath("//button[@type='object' or @type='action'][not(ancestor::field)]"):
+            name, hidden = node.get("name"), node.get("invisible") or ""
+            if node.get("type") == "action" and self._window_model(self._window_action(name)) is None:
+                continue
+            if name in buttons:
+                # Odoo puts the same one twice, each for some states: it is there if one of them is seen.
+                other = buttons[name]["invisible"]
+                buttons[name]["invisible"] = f"({other}) and ({hidden})" if other and hidden else ""
+                continue
+            label = node.get("string") or "".join(node.itertext()).strip() or name
+            buttons[name] = {"label": label, "invisible": hidden}
+        return buttons
+
+    @api.model
+    def _window_action(self, number):
+        """What a button that is not a method opens, if this person may open it."""
+        action = self.env["ir.actions.act_window"].sudo().browse(int(number) if str(number).isdigit() else 0).exists()
+        if not action or action.group_ids and not action.group_ids & self.env.user.all_group_ids:
+            return {}
+        return {"res_model": action.res_model, "context": action.context, "target": action.target}
+
+    @api.model
+    def _window_model(self, action):
+        """The model of a window to fill in, or nothing if an AI cannot use it."""
+        model = self.env.get(action.get("res_model") or "")
+        if action.get("target") == "new" and model is not None and model._transient and not model._name.startswith(CLOSED):
+            return model if model.has_access("create") else None
+
+    @api.model
+    def _in_window(self, records, action, given):
+        """Fill in the window that a button opens and press one of its buttons, all in the same change."""
+        model = self._window_model(action)
+        if model is None:
+            raise UserError(
+                self.env._("This opens a window with something to fill in: a person has to do it in Odoo.")
+            )
+        active = {"active_model": records._name, "active_id": records[:1].id, "active_ids": records.ids}
+        context = action.get("context") or {}
+        if isinstance(context, str):
+            context = safe_eval(context, {**active, "uid": self.env.uid, "context": dict(self.env.context)})
+        # Whose data it can see is not for a window to say.
+        context = {k: v for k, v in context.items() if k not in ("allowed_company_ids", "uid", "su")}
+        model = model.with_context(**context, **active)
+        if not given:
+            names = [n for n in self._form_fields(model) if self._readable(model, n)]
+            usual = model.default_get(names)
+            known = [
+                {"field": name, "label": of["string"], "type": of["type"],
+                 **({"options": dict(of["selection"])} if of["type"] == "selection" else {}),
+                 **({"now": usual[name]} if usual.get(name) else {})}
+                for name, of in (model.fields_get(names) if names else {}).items()
+            ]
+            buttons = {name: button["label"] for name, button in self._buttons(model).items()}
+            raise UserError(self.env._(
+                "This opens a window to fill in. Press it again with window: the values that are not as they are now, "
+                "and its button. Fields: %(fields)s. Buttons: %(buttons)s",
+                fields=json.dumps(known, ensure_ascii=False, default=str)[:MAX_WINDOW], buttons=json.dumps(buttons, ensure_ascii=False),
+            ))
+        written = self._to_write(model, given.get("values") or {})
+        window = model.browse(action.get("res_id") or []).exists()
+        if window:
+            window.write(written)
+        else:
+            window = model.create(written)
+        button = self._buttons(window).get(given.get("button"))
+        if not button or not self._can_press(window, button["invisible"]):
+            raise UserError(self.env._("That window has no such button now. Press it without window to see it."))
+        result = get_public_method(window, given["button"])(window)
+        if isinstance(result, dict) and result.get("target") == "new":
+            raise UserError(
+                self.env._("This opens a window with something to fill in: a person has to do it in Odoo.")
+            )
+        return button["label"]
 
     @api.model
     def _can_press(self, record, condition):
@@ -639,6 +739,14 @@ class SkillforgeTools(models.AbstractModel):
             ],
         }
 
+    def _tool_calculate(self, args):
+        from pydantic_monty import MontyError
+
+        try:
+            return {"printed": program.calculate(args["code"])[:MAX_PRINTED]}
+        except MontyError as err:
+            raise UserError(self.env._("The program does not work: %s", str(err)[:500])) from err
+
     @api.model
     def _found(self, args):
         """What a search finds: the records, the fields to tell, how many there are and where."""
@@ -646,9 +754,7 @@ class SkillforgeTools(models.AbstractModel):
         names = args.get("fields") or self._short_fields(model)
         wrong = [name for name in names if not self._readable(model, name)]
         if wrong:
-            raise UserError(
-                self.env._("%(model)s has no field %(names)s.", model=model._name, names=", ".join(wrong))
-            )
+            raise self._no_field(model, *wrong)
         domain = self._domain(args.get("domain"))
         if args.get("text"):
             domain &= Domain("display_name", "ilike", args["text"])
@@ -705,7 +811,7 @@ class SkillforgeTools(models.AbstractModel):
         sums = args.get("sum") or []
         for name in [*groups, *sums]:
             if not self._readable(model, name.split(":")[0]):
-                raise UserError(self.env._("%(model)s has no field %(names)s.", model=model._name, names=name))
+                raise self._no_field(model, name)
         found = model.formatted_read_group(
             self._domain(args.get("domain")), groups, ["__count", *(f"{name}:sum" for name in sums)],
             limit=args.get("limit") or MAX_GROUPS, order=args.get("order") or None,
@@ -760,9 +866,7 @@ class SkillforgeTools(models.AbstractModel):
         for name, value in given.items():
             field = model._fields.get(name)
             if not field or SECRET.search(name) or field.type in ("json", "properties", "properties_definition"):
-                raise UserError(
-                    self.env._("%(model)s has no field %(names)s.", model=model._name, names=name)
-                )
+                raise self._no_field(model, name)
             if field.readonly and not field.inverse and field.compute:
                 raise UserError(
                     self.env._("«%s» is worked out by Odoo and cannot be written.", field._description_string(self.env))
@@ -801,7 +905,8 @@ class SkillforgeTools(models.AbstractModel):
             value = compact.link_number(value) or value
         if isinstance(value, int) or str(value).isdigit():
             record = model.browse(int(value)).exists()
-            if record:
+            # Odoo would refuse it later, and would say the name of what this person may not see.
+            if record and record.has_access("read"):
                 return record.id
             raise UserError(self.env._("%(model)s has no record %(ids)s.", model=model_name, ids=value))
         found = model.name_search(str(value), operator="=", limit=2) or model.name_search(str(value), limit=6)
@@ -886,11 +991,13 @@ class SkillforgeTools(models.AbstractModel):
             raise UserError(
                 self.env._("This button cannot be pressed now. Look at the record again with read.")
             )
-        result = get_public_method(records, args["button"])(records)
+        if args["button"].isdigit():
+            result = self._window_action(args["button"])
+        else:
+            result = get_public_method(records, args["button"])(records)
         if isinstance(result, dict) and result.get("target") == "new":
-            raise UserError(
-                self.env._("This opens a window with something to fill in: a person has to do it in Odoo.")
-            )
+            label = self._in_window(records, result, args.get("window"))
+            return {"pressed": f"{button['label']}: {label}", "records": records.ids}
         return {"pressed": button["label"], "records": records.ids}
 
     @api.model

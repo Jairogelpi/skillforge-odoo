@@ -1,0 +1,2858 @@
+{
+ "flows": {
+  "person": {
+   "steps": [
+    {
+     "as": "existing",
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ],
+      [
+       "city",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "if": {
+      "not": [
+       {
+        "count": "$existing"
+       }
+      ]
+     },
+     "else": [
+      {
+       "as": "new",
+       "set": {
+        "first": "$existing"
+       }
+      }
+     ],
+     "then": [
+      {
+       "as": "new",
+       "create": "res.partner",
+       "values": {
+        "city": "$2",
+        "name": "$1"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "line": {
+   "steps": [
+    {
+     "as": "order",
+     "one": true,
+     "find": "sale.order",
+     "where": [
+      [
+       "id",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name",
+      "state"
+     ]
+    },
+    {
+     "as": "product",
+     "one": true,
+     "find": "product.product",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "El pedido está cancelado.",
+     "need": [
+      "not",
+      [
+       "in",
+       [
+        "$order.state",
+        [
+         "cancel"
+        ]
+       ]
+      ]
+     ]
+    },
+    {
+     "id": "$order.id",
+     "update": "sale.order",
+     "values": {
+      "order_line": [
+       {
+        "product_id": "$product.id",
+        "product_uom_qty": "$1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "opportunity": {
+   "steps": [
+    {
+     "as": "cliente",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": {
+      "join": [
+       "No encuentro el cliente «",
+       "$2",
+       "»."
+      ]
+     },
+     "need": "$cliente"
+    },
+    {
+     "as": "oportunidad",
+     "create": "crm.lead",
+     "values": {
+      "name": "$1",
+      "type": "opportunity",
+      "partner_id": "$cliente.id",
+      "expected_revenue": "$3"
+     }
+    }
+   ]
+  },
+  "bill": {
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "product",
+     "one": true,
+     "find": "product.product",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "invoice",
+     "create": "account.move",
+     "values": {
+      "move_type": "out_invoice",
+      "partner_id": "$partner.id",
+      "invoice_line_ids": [
+       {
+        "quantity": "$2",
+        "product_id": "$product.id"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "phone": {
+   "steps": [
+    {
+     "as": "x",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ]
+    },
+    {
+     "id": "$x.id",
+     "update": "res.partner",
+     "values": {
+      "phone": "$1"
+     }
+    }
+   ]
+  },
+  "ref": {
+   "steps": [
+    {
+     "as": "x",
+     "one": true,
+     "find": "sale.order",
+     "where": [
+      [
+       "id",
+       "=",
+       "$2"
+      ]
+     ]
+    },
+    {
+     "id": "$x.id",
+     "update": "sale.order",
+     "values": {
+      "client_order_ref": "$1"
+     }
+    }
+   ]
+  },
+  "urgent": {
+   "steps": [
+    {
+     "as": "x",
+     "one": true,
+     "find": "crm.lead",
+     "where": [
+      [
+       "id",
+       "=",
+       "$1"
+      ]
+     ]
+    },
+    {
+     "id": "$x.id",
+     "update": "crm.lead",
+     "values": {
+      "priority": "3"
+     }
+    }
+   ]
+  },
+  "post": {
+   "steps": [
+    {
+     "as": "x",
+     "one": true,
+     "find": "account.move",
+     "where": [
+      [
+       "id",
+       "=",
+       "$1"
+      ]
+     ]
+    },
+    {
+     "id": "$x.id",
+     "press": "account.move",
+     "button": "action_post"
+    }
+   ]
+  },
+  "product": {
+   "steps": [
+    {
+     "as": "new",
+     "create": "product.template",
+     "values": {
+      "name": "$1",
+      "list_price": "$2"
+     }
+    }
+   ]
+  },
+  "confirm": {
+   "steps": [
+    {
+     "as": "x",
+     "one": true,
+     "find": "sale.order",
+     "where": [
+      [
+       "id",
+       "=",
+       "$1"
+      ]
+     ]
+    },
+    {
+     "id": "$x.id",
+     "press": "sale.order",
+     "button": "action_confirm"
+    }
+   ]
+  },
+  "buy": {
+   "steps": [
+    {
+     "as": "vendor",
+     "one": true,
+     "find": "res.partner",
+     "order": "id",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "product",
+     "one": true,
+     "find": "product.product",
+     "order": "id",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No encuentro al proveedor indicado.",
+     "need": "$vendor"
+    },
+    {
+     "else": "No encuentro el artículo indicado.",
+     "need": "$product"
+    },
+    {
+     "as": "qty",
+     "set": "$2"
+    },
+    {
+     "as": "order",
+     "create": "purchase.order",
+     "values": {
+      "order_line": [
+       {
+        "product_id": "$product.id",
+        "product_qty": "$qty"
+       }
+      ],
+      "partner_id": "$vendor.id"
+     }
+    }
+   ]
+  },
+  "quote": {
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "product",
+     "one": true,
+     "find": "product.product",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "order",
+     "create": "sale.order",
+     "values": {
+      "order_line": [
+       {
+        "product_id": "$product.id",
+        "product_uom_qty": "$2"
+       }
+      ],
+      "partner_id": "$partner.id"
+     }
+    }
+   ]
+  },
+  "todo": {
+   "steps": [
+    {
+     "id": "$2",
+     "date": {
+      "today": 0
+     },
+     "text": "$1",
+     "remind": "sale.order"
+    }
+   ]
+  },
+  "buyok": {
+   "steps": [
+    {
+     "as": "x",
+     "one": true,
+     "find": "purchase.order",
+     "where": [
+      [
+       "id",
+       "=",
+       "$1"
+      ]
+     ]
+    },
+    {
+     "id": "$x.id",
+     "press": "purchase.order",
+     "button": "button_confirm"
+    }
+   ]
+  }
+ },
+ "rows": [
+  {
+   "family": "person",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 5,
+   "taught_free": 2,
+   "ms": 1571,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 4,
+     "usd": 0.000365,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "existing",
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ],
+         [
+          "city",
+          "=",
+          "$2"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "if": {
+         "not": [
+          {
+           "count": "$existing"
+          }
+         ]
+        },
+        "else": [
+         {
+          "as": "new",
+          "set": {
+           "first": "$existing"
+          }
+         }
+        ],
+        "then": [
+         {
+          "as": "new",
+          "create": "res.partner",
+          "values": {
+           "city": "$2",
+           "name": "$1"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 3,
+     "usd": 0.000215,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "existing",
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ],
+         [
+          "city",
+          "=",
+          "$2"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "if": {
+         "not": [
+          {
+           "count": "$existing"
+          }
+         ]
+        },
+        "else": [
+         {
+          "as": "new",
+          "set": {
+           "first": "$existing"
+          }
+         }
+        ],
+        "then": [
+         {
+          "as": "new",
+          "create": "res.partner",
+          "values": {
+           "city": "$2",
+           "name": "$1"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 3,
+     "usd": 0.000212,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "existing",
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ],
+         [
+          "city",
+          "=",
+          "$2"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "if": {
+         "not": [
+          {
+           "count": "$existing"
+          }
+         ]
+        },
+        "else": [
+         {
+          "as": "new",
+          "set": {
+           "first": "$existing"
+          }
+         }
+        ],
+        "then": [
+         {
+          "as": "new",
+          "create": "res.partner",
+          "values": {
+           "city": "$2",
+           "name": "$1"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 10,
+   "usd": 0.000791,
+   "llm_s": 12,
+   "out": 2158
+  },
+  {
+   "family": "line",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 5,
+   "taught_free": 2,
+   "ms": 2640,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 3,
+     "usd": 0.000362,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "order",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name",
+         "state"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "else": "El pedido está cancelado.",
+        "need": [
+         "not",
+         [
+          "in",
+          [
+           "$order.state",
+           [
+            "cancel"
+           ]
+          ]
+         ]
+        ]
+       },
+       {
+        "id": "$order.id",
+        "update": "sale.order",
+        "values": {
+         "order_line": [
+          {
+           "product_id": "$product.id",
+           "product_uom_qty": "$1"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.000336,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "order",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name",
+         "state"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "else": "El pedido está cancelado.",
+        "need": [
+         "not",
+         [
+          "in",
+          [
+           "$order.state",
+           [
+            "cancel"
+           ]
+          ]
+         ]
+        ]
+       },
+       {
+        "id": "$order.id",
+        "update": "sale.order",
+        "values": {
+         "order_line": [
+          {
+           "product_id": "$product.id",
+           "product_uom_qty": "$1"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 3,
+     "usd": 0.000299,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "order",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name",
+         "state"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "else": "El pedido está cancelado.",
+        "need": [
+         "not",
+         [
+          "in",
+          [
+           "$order.state",
+           [
+            "cancel"
+           ]
+          ]
+         ]
+        ]
+       },
+       {
+        "id": "$order.id",
+        "update": "sale.order",
+        "values": {
+         "order_line": [
+          {
+           "product_id": "$product.id",
+           "product_uom_qty": "$1"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 8,
+   "usd": 0.000997,
+   "llm_s": 21,
+   "out": 4102
+  },
+  {
+   "family": "opportunity",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 5,
+   "taught_free": 2,
+   "ms": 1803,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 3,
+     "usd": 0.000366,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "cliente",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "else": "No encuentro el cliente «Cliente Roble 1-1».",
+        "need": "$cliente"
+       },
+       {
+        "as": "oportunidad",
+        "create": "crm.lead",
+        "values": {
+         "name": "$1",
+         "type": "opportunity",
+         "partner_id": "$cliente.id",
+         "expected_revenue": "$3"
+        }
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 3,
+     "usd": 0.000251,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "cliente",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "else": {
+         "join": [
+          "No encuentro el cliente «",
+          "$2",
+          "»."
+         ]
+        },
+        "need": "$cliente"
+       },
+       {
+        "as": "oportunidad",
+        "create": "crm.lead",
+        "values": {
+         "name": "$1",
+         "type": "opportunity",
+         "partner_id": "$cliente.id",
+         "expected_revenue": "$3"
+        }
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.000232,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "cliente",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "else": {
+         "join": [
+          "No encuentro el cliente «",
+          "$2",
+          "»."
+         ]
+        },
+        "need": "$cliente"
+       },
+       {
+        "as": "oportunidad",
+        "create": "crm.lead",
+        "values": {
+         "name": "$1",
+         "type": "opportunity",
+         "partner_id": "$cliente.id",
+         "expected_revenue": "$3"
+        }
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 8,
+   "usd": 0.000849,
+   "llm_s": 15,
+   "out": 3099
+  },
+  {
+   "family": "bill",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 5,
+   "taught_free": 2,
+   "ms": 4154,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 3,
+     "usd": 0.000303,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "partner",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "where": [
+         [
+          "name",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "invoice",
+        "create": "account.move",
+        "values": {
+         "move_type": "out_invoice",
+         "partner_id": "$partner.id",
+         "invoice_line_ids": [
+          {
+           "quantity": "$2",
+           "product_id": "$product.id"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 3,
+     "usd": 0.000238,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "partner",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "where": [
+         [
+          "name",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "invoice",
+        "create": "account.move",
+        "values": {
+         "move_type": "out_invoice",
+         "partner_id": "$partner.id",
+         "invoice_line_ids": [
+          {
+           "quantity": "$2",
+           "product_id": "$product.id"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 3,
+     "usd": 0.000235,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "partner",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "where": [
+         [
+          "name",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "invoice",
+        "create": "account.move",
+        "values": {
+         "move_type": "out_invoice",
+         "partner_id": "$partner.id",
+         "invoice_line_ids": [
+          {
+           "quantity": "$2",
+           "product_id": "$product.id"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 9,
+   "usd": 0.000776,
+   "llm_s": 11,
+   "out": 2139
+  },
+  {
+   "family": "urgent",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 2,
+   "taught_free": 2,
+   "ms": 874,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "update",
+     "calls": 3,
+     "usd": 0.000277,
+     "errors": [
+      "{\"error\":\"Use distinct clauses with explicit identifiers and values.\"}"
+     ],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "crm.lead",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "crm.lead",
+        "values": {
+         "priority": "3"
+        }
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "update",
+     "calls": 4,
+     "usd": 0.00028,
+     "errors": [
+      "{\"error\":\"Use distinct clauses with explicit identifiers and values.\"}"
+     ],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "crm.lead",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "crm.lead",
+        "values": {
+         "priority": "3"
+        }
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "update",
+     "calls": 4,
+     "usd": 0.000287,
+     "errors": [
+      "{\"error\":\"Use distinct clauses with explicit identifiers and values.\"}"
+     ],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "crm.lead",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "crm.lead",
+        "values": {
+         "priority": "3"
+        }
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 11,
+   "usd": 0.000844,
+   "llm_s": 13,
+   "out": 2327
+  },
+  {
+   "family": "post",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 2,
+   "taught_free": 2,
+   "ms": 3852,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "press_button",
+     "calls": 2,
+     "usd": 0.000189,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "account.move",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "press": "account.move",
+        "button": "action_post"
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "press_button",
+     "calls": 2,
+     "usd": 0.000193,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "account.move",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "press": "account.move",
+        "button": "action_post"
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "press_button",
+     "calls": 2,
+     "usd": 0.000188,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "account.move",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "press": "account.move",
+        "button": "action_post"
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 6,
+   "usd": 0.00057,
+   "llm_s": 5,
+   "out": 661
+  },
+  {
+   "family": "product",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 5,
+   "taught_free": 2,
+   "ms": 2469,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 4,
+     "usd": 0.000314,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "new",
+        "create": "product.template",
+        "values": {
+         "name": "$1",
+         "list_price": "$2"
+        }
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.000188,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "new",
+        "create": "product.template",
+        "values": {
+         "name": "$1",
+         "list_price": "$2"
+        }
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.000212,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "new",
+        "create": "product.template",
+        "values": {
+         "name": "$1",
+         "list_price": "$2"
+        }
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 8,
+   "usd": 0.000714,
+   "llm_s": 10,
+   "out": 1722
+  },
+  {
+   "family": "confirm",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 2,
+   "taught_free": 2,
+   "ms": 1838,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "press_button",
+     "calls": 4,
+     "usd": 0.000366,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "press": "sale.order",
+        "button": "action_confirm"
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "press_button",
+     "calls": 4,
+     "usd": 0.000344,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "press": "sale.order",
+        "button": "action_confirm"
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "press_button",
+     "calls": 3,
+     "usd": 0.000254,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "press": "sale.order",
+        "button": "action_confirm"
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 11,
+   "usd": 0.000963,
+   "llm_s": 22,
+   "out": 3969
+  },
+  {
+   "family": "buy",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 5,
+   "taught_free": 2,
+   "ms": 2628,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 4,
+     "usd": 0.000326,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "vendor",
+        "one": true,
+        "find": "res.partner",
+        "order": "id",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "order": "id",
+        "where": [
+         [
+          "name",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "else": "No encuentro al proveedor indicado.",
+        "need": "$vendor"
+       },
+       {
+        "else": "No encuentro el artículo indicado.",
+        "need": "$product"
+       },
+       {
+        "as": "qty",
+        "set": "$2"
+       },
+       {
+        "as": "order",
+        "create": "purchase.order",
+        "values": {
+         "order_line": [
+          {
+           "product_id": "$product.id",
+           "product_qty": "$qty"
+          }
+         ],
+         "partner_id": "$vendor.id"
+        }
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.00026,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "vendor",
+        "one": true,
+        "find": "res.partner",
+        "order": "id",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "order": "id",
+        "where": [
+         [
+          "name",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "else": "No encuentro al proveedor indicado.",
+        "need": "$vendor"
+       },
+       {
+        "else": "No encuentro el artículo indicado.",
+        "need": "$product"
+       },
+       {
+        "as": "qty",
+        "set": "$2"
+       },
+       {
+        "as": "order",
+        "create": "purchase.order",
+        "values": {
+         "order_line": [
+          {
+           "product_id": "$product.id",
+           "product_qty": "$qty"
+          }
+         ],
+         "partner_id": "$vendor.id"
+        }
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.000258,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "vendor",
+        "one": true,
+        "find": "res.partner",
+        "order": "id",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "order": "id",
+        "where": [
+         [
+          "name",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "else": "No encuentro al proveedor indicado.",
+        "need": "$vendor"
+       },
+       {
+        "else": "No encuentro el artículo indicado.",
+        "need": "$product"
+       },
+       {
+        "as": "qty",
+        "set": "$2"
+       },
+       {
+        "as": "order",
+        "create": "purchase.order",
+        "values": {
+         "order_line": [
+          {
+           "product_id": "$product.id",
+           "product_qty": "$qty"
+          }
+         ],
+         "partner_id": "$vendor.id"
+        }
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 8,
+   "usd": 0.000844,
+   "llm_s": 15,
+   "out": 3291
+  },
+  {
+   "family": "quote",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 5,
+   "taught_free": 2,
+   "ms": 3208,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 3,
+     "usd": 0.000342,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "partner",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "where": [
+         [
+          "name",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "order",
+        "create": "sale.order",
+        "values": {
+         "order_line": [
+          {
+           "product_id": "$product.id",
+           "product_uom_qty": "$2"
+          }
+         ],
+         "partner_id": "$partner.id"
+        }
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.000222,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "partner",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "where": [
+         [
+          "name",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "order",
+        "create": "sale.order",
+        "values": {
+         "order_line": [
+          {
+           "product_id": "$product.id",
+           "product_uom_qty": "$2"
+          }
+         ],
+         "partner_id": "$partner.id"
+        }
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.000215,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "partner",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$1"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "product",
+        "one": true,
+        "find": "product.product",
+        "where": [
+         [
+          "name",
+          "=",
+          "$3"
+         ]
+        ],
+        "fields": [
+         "name"
+        ]
+       },
+       {
+        "as": "order",
+        "create": "sale.order",
+        "values": {
+         "order_line": [
+          {
+           "product_id": "$product.id",
+           "product_uom_qty": "$2"
+          }
+         ],
+         "partner_id": "$partner.id"
+        }
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 7,
+   "usd": 0.000779,
+   "llm_s": 11,
+   "out": 2227
+  },
+  {
+   "family": "todo",
+   "taught_ai": 4,
+   "taught_good": 5,
+   "taught_flow": 4,
+   "taught_free": 1,
+   "ms": 1415,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "schedule_activity",
+     "calls": 3,
+     "usd": 0.000296,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.000273,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "id": "$2",
+        "date": {
+         "today": 0
+        },
+        "text": "$1",
+        "remind": "sale.order"
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.000258,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "id": "$2",
+        "date": {
+         "today": 0
+        },
+        "text": "$1",
+        "remind": "sale.order"
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": false,
+     "tool": "flow",
+     "calls": 2,
+     "usd": 0.000259,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "id": "$2",
+        "date": {
+         "today": 0
+        },
+        "text": "$1",
+        "remind": "sale.order"
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 9,
+   "usd": 0.001086,
+   "llm_s": 23,
+   "out": 4131
+  },
+  {
+   "family": "buyok",
+   "taught_ai": 3,
+   "taught_good": 5,
+   "taught_flow": 2,
+   "taught_free": 2,
+   "ms": 2340,
+   "right": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "press_button",
+     "calls": 2,
+     "usd": 0.000186,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "purchase.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "press": "purchase.order",
+        "button": "button_confirm"
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "press_button",
+     "calls": 2,
+     "usd": 0.00018,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "purchase.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "press": "purchase.order",
+        "button": "button_confirm"
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "press_button",
+     "calls": 2,
+     "usd": 0.000184,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "purchase.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$1"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "press": "purchase.order",
+        "button": "button_confirm"
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": true,
+     "tool": "flow",
+     "calls": 0,
+     "usd": 0.0,
+     "errors": [],
+     "agreed": 0
+    }
+   ],
+   "calls": 6,
+   "usd": 0.000551,
+   "llm_s": 5,
+   "out": 712
+  },
+  {
+   "family": "phone",
+   "taught_ai": 5,
+   "taught_good": 5,
+   "taught_flow": 0,
+   "ms": 83,
+   "passed_on": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "procedure",
+     "calls": 4,
+     "usd": 8.8e-05,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "res.partner",
+        "values": {
+         "phone": "$1"
+        }
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "procedure",
+     "calls": 4,
+     "usd": 6.9e-05,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "res.partner",
+        "values": {
+         "phone": "$1"
+        }
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "procedure",
+     "calls": 4,
+     "usd": 7.7e-05,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "res.partner",
+        "values": {
+         "phone": "$1"
+        }
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": false,
+     "tool": "procedure",
+     "calls": 4,
+     "usd": 6.4e-05,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "res.partner",
+        "values": {
+         "phone": "$1"
+        }
+       }
+      ]
+     },
+     "agreed": 3
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": false,
+     "tool": "procedure",
+     "calls": 4,
+     "usd": 7.4e-05,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "res.partner",
+        "where": [
+         [
+          "name",
+          "=",
+          "$2"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "res.partner",
+        "values": {
+         "phone": "$1"
+        }
+       }
+      ]
+     },
+     "agreed": 4
+    }
+   ],
+   "calls": 20,
+   "usd": 0.000372,
+   "llm_s": 17,
+   "out": 2414
+  },
+  {
+   "family": "ref",
+   "taught_ai": 5,
+   "taught_good": 5,
+   "taught_flow": 0,
+   "ms": 1063,
+   "passed_on": 5,
+   "notes": [
+    {
+     "turn": 0,
+     "good": true,
+     "free": false,
+     "tool": "procedure",
+     "calls": 3,
+     "usd": 4.9e-05,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$2"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "sale.order",
+        "values": {
+         "client_order_ref": "$1"
+        }
+       }
+      ]
+     },
+     "agreed": 0
+    },
+    {
+     "turn": 1,
+     "good": true,
+     "free": false,
+     "tool": "procedure",
+     "calls": 3,
+     "usd": 3.5e-05,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$2"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "sale.order",
+        "values": {
+         "client_order_ref": "$1"
+        }
+       }
+      ]
+     },
+     "agreed": 1
+    },
+    {
+     "turn": 2,
+     "good": true,
+     "free": false,
+     "tool": "procedure",
+     "calls": 3,
+     "usd": 4e-05,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$2"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "sale.order",
+        "values": {
+         "client_order_ref": "$1"
+        }
+       }
+      ]
+     },
+     "agreed": 2
+    },
+    {
+     "turn": 3,
+     "good": true,
+     "free": false,
+     "tool": "procedure",
+     "calls": 3,
+     "usd": 3.9e-05,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$2"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "sale.order",
+        "values": {
+         "client_order_ref": "$1"
+        }
+       }
+      ]
+     },
+     "agreed": 3
+    },
+    {
+     "turn": 4,
+     "good": true,
+     "free": false,
+     "tool": "procedure",
+     "calls": 3,
+     "usd": 4.1e-05,
+     "errors": [],
+     "flow": {
+      "steps": [
+       {
+        "as": "x",
+        "one": true,
+        "find": "sale.order",
+        "where": [
+         [
+          "id",
+          "=",
+          "$2"
+         ]
+        ]
+       },
+       {
+        "id": "$x.id",
+        "update": "sale.order",
+        "values": {
+         "client_order_ref": "$1"
+        }
+       }
+      ]
+     },
+     "agreed": 4
+    }
+   ],
+   "calls": 15,
+   "usd": 0.000204,
+   "llm_s": 10,
+   "out": 1240
+  }
+ ]
+}

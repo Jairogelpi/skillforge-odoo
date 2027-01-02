@@ -100,6 +100,7 @@
     <menuitem id="menu_assistant" name="Assistant" parent="menu_root" action="assistant_action" sequence="20"/>
     <menuitem id="menu_answers" name="Answers without AI" parent="menu_root" action="answers_action" sequence="24"/>
     <menuitem id="menu_program" name="Learned updates" parent="menu_root" action="program_action" sequence="25"/>
+    <menuitem id="menu_process" name="Shared processes" parent="menu_root" action="process_action" sequence="25" groups="group_manager"/>
     <menuitem id="menu_savings" name="Savings" parent="menu_root" action="savings_action" sequence="26" groups="group_manager"/>
     <menuitem id="menu_rules" name="Rules" parent="menu_root" action="rule_action" sequence="30" groups="group_manager"/>
     <menuitem id="menu_guides" name="Guides" parent="menu_root" sequence="40" groups="group_manager"/>

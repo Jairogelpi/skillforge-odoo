@@ -1,0 +1,1531 @@
+{
+ "goals": [
+  {
+   "id": 0,
+   "steps": [
+    "person",
+    "opportunity"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, cuando termines quiero que en la base quede dado de alta el contacto «{c}» en la ciudad de «{city}», y que la oportunidad «{title}» esté vinculada a ese cliente con un ingreso esperado de {revenue}. Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 1,
+   "steps": [
+    "opportunity",
+    "quote",
+    "bill",
+    "phone",
+    "urgent"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Odoo sigue sin tener nada de esto, así que hazlo ya: necesito que «{c}» tenga el teléfono «{tel}» en su ficha, que crees la oportunidad «{title}» con un ingreso esperado de {revenue} y con prioridad muy alta, y que además le generes un presupuesto y una factura de cliente en borrador, ambos con «{p}» por esas mismas {n} unidades. Nada más que eso, y avísame en cuanto esté todo.",
+   "tries": 2
+  },
+  {
+   "id": 2,
+   "steps": [
+    "opportunity",
+    "bill",
+    "quote",
+    "todo"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y ya me tiene molesto que nada esté hecho, así que te lo pido de una vez: quiero ver dada de alta la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}, una factura de cliente en borrador para ese mismo cliente con {n} unidades de «{p}», un presupuesto con esas mismas condiciones, y programada la actividad «{todo}» para hoy sobre ese pedido que sale de todo lo anterior. Nada más que eso, y lo quiero listo ya.",
+   "tries": 1
+  },
+  {
+   "id": 3,
+   "steps": [
+    "product",
+    "bill",
+    "quote",
+    "ref"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y nada de esto está hecho todavía. Necesito que ya mismo des de alta «{p}» con un precio de venta de {price}, que prepares una factura de cliente en borrador para «{c}» con {n} unidades de ese artículo, y que además generes un presupuesto para «{c}» con otras {n} unidades del mismo. En ese pedido, deja puesta la referencia de cliente «{ref}». Nada más, y avísame en cuanto termines.",
+   "tries": 2
+  },
+  {
+   "id": 4,
+   "steps": [
+    "product",
+    "bill"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Hola, necesito que quede creada una factura de cliente en borrador para «{c}» con {n} unidades de «{p}». Para que ese borrador pueda quedar así, antes tiene que existir el producto «{p}», que debe quedar creado con precio de venta {price}. Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 5,
+   "steps": [
+    "quote",
+    "opportunity",
+    "bill",
+    "post"
+   ],
+   "style": "formal y breve",
+   "text": "Buenas tardes: le ruego que, para «{c}», queden registrados un presupuesto y una factura de cliente en borrador, ambos por {n} unidades del «{p}», así como la oportunidad «{title}» con un ingreso esperado de {revenue}. Una vez la factura esté en el sistema, pásela a estado publicado. No hace falta que gestione nada más relacionado con ese pedido. Gracias.",
+   "tries": 3
+  },
+  {
+   "id": 6,
+   "steps": [
+    "quote",
+    "bill",
+    "post"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Lo último que debe quedar hecho es la publicación de esa factura: la de cliente que se genere en este encargo tiene que quedar publicada al terminar. Para lograrlo, monta un presupuesto para «{c}» con {n} «{p}», y además deja en borrador una factura de cliente para «{c}» con {n} «{p}» también. No hace falta nada más. Cuando lo tengas, dime el # que Odoo asigne a cada documento.",
+   "tries": 2
+  },
+  {
+   "id": 7,
+   "steps": [
+    "phone",
+    "bill",
+    "buy",
+    "post"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Antes de nada: cuando el borrador de factura esté creado, publícalo. Para llegar a eso, empieza dejando el teléfono «{tel}» en la ficha del contacto «{c}». Después, genera una factura de cliente en estado borrador para ese contacto, con {n} unidades de «{p}». Además, manda una solicitud de compra a «{v}» por {k} unidades de ese mismo artículo. Eso es todo: ni una cosa más, solo dejar hecho lo descrito y terminar publicando esa factura.",
+   "tries": 2
+  },
+  {
+   "id": 8,
+   "steps": [
+    "quote",
+    "phone",
+    "ref"
+   ],
+   "style": "formal y breve",
+   "text": "Buenas tardes: le ruego que prepare un presupuesto para «{c}» con {n} unidades de «{p}». Asimismo, le pido que registre el teléfono «{tel}» en la ficha de dicho contacto y que asigne la referencia de cliente «{ref}» al pedido derivado de esta operación. No es necesario gestionar nada más. Gracias de antemano por su diligencia.",
+   "tries": 1
+  },
+  {
+   "id": 10,
+   "steps": [
+    "buy",
+    "bill",
+    "buyok",
+    "post"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando esto, que ya debería estar hecho: la solicitud de compra a «{v}» por {k} unidades de «{p}» sigue sin existir, igual que la factura de cliente en borrador para «{c}» con {n} unidades de «{p}». Y no quiero solo que queden creadas: confirma ese pedido de compra y publica esa factura. Nada más que eso, ni un paso adicional. Hazlo ya, por favor.",
+   "tries": 1
+  },
+  {
+   "id": 11,
+   "steps": [
+    "product",
+    "quote",
+    "todo",
+    "ref",
+    "line"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Oye, ¿me dejas hecho esto cuando puedas? Necesito que exista el producto «{p}» con precio de venta {price}, y con ese artículo montas un presupuesto para «{c}» en el que entren {n} unidades. A ese mismo pedido le añades también {m} unidades de «{q}», le pones como referencia de cliente «{ref}» y le creas la actividad «{todo}» para hoy. Nada más, ¿eh? Gracias!",
+   "tries": 2
+  },
+  {
+   "id": 12,
+   "steps": [
+    "buy",
+    "quote",
+    "ref"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Al terminar, ese pedido que se crea aquí debe quedar con la referencia de cliente «{ref}». Para lograrlo, prepárale a «{c}» un presupuesto por {n} unidades de «{p}», y tramita también una solicitud de compra hacia «{v}» por {k} unidades de «{p}». No hagas nada más.",
+   "tries": 4
+  },
+  {
+   "id": 13,
+   "steps": [
+    "buy",
+    "buyok",
+    "quote"
+   ],
+   "style": "formal y breve",
+   "text": "Buenos días: le ruego que gestione únicamente lo siguiente. Genere una solicitud de compra dirigida a «{v}» por {k} unidades de «{p}» y confirme a continuación esa compra sin esperar más indicaciones. Después, elabore un presupuesto para «{c}» que incluya {n} unidades de «{p}». No realice ninguna otra acción y quedo a la espera de su confirmación. Un saludo.",
+   "tries": 1
+  },
+  {
+   "id": 15,
+   "steps": [
+    "opportunity",
+    "phone",
+    "urgent",
+    "bill"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando el trabajo pendiente, así que házmelo ya: créame la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}, y al mismo contacto «{c}» ponle el teléfono «{tel}». Esa oportunidad que crees ahora debe quedar con prioridad muy alta. Además, necesito una factura de cliente en borrador para «{c}» con {n} unidades de «{p}». Nada más por hoy.",
+   "tries": 2
+  },
+  {
+   "id": 16,
+   "steps": [
+    "bill",
+    "phone",
+    "buy",
+    "buyok"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Cuando termines, quiero la compra a «{v}» ya confirmada: para eso, genera ese pedido con {k} unidades de «{p}» y confírmalo. Además, deja al contacto «{c}» con el teléfono «{tel}» y prepárale una factura de cliente en borrador por {n} unidades de «{p}», sin confirmarla. No hagas nada más.",
+   "tries": 3
+  },
+  {
+   "id": 17,
+   "steps": [
+    "opportunity",
+    "urgent"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Hola, para esta tarde necesito tenerlo todo cerrado: en el CRM debe quedar creada la oportunidad «{title}» para «{c}», con un ingreso esperado de {revenue} y con prioridad muy alta, porque el director la revisa hoy mismo en la reunión y quiero que aparezca bien destacada. Solo eso y nada más. Gracias.",
+   "tries": 1
+  },
+  {
+   "id": 19,
+   "steps": [
+    "product",
+    "buy",
+    "bill"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Oye, ¿me dejas esto hecho? Quiero que ya exista el producto «{p}» con precio de venta {price}. Con eso, necesito ver en el sistema una solicitud de compra a «{v}» por {k} unidades de ese producto, y también una factura de cliente en borrador para «{c}» con {n} unidades de lo mismo. Nada más que eso, ¿vale? Gracias!",
+   "tries": 1
+  },
+  {
+   "id": 20,
+   "steps": [
+    "bill",
+    "buy",
+    "buyok",
+    "opportunity",
+    "quote"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Ya era hora de reclamar: esto sigue sin estar hecho y necesito que lo dejes listo ya. Quiero una factura de cliente en borrador para «{c}» con {n} unidades de «{p}», una solicitud de compra a «{v}» por {k} unidades de «{p}» y que confirmes esa compra. Además, quiero la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue} y un presupuesto para «{c}» con {n} unidades de «{p}». Nada más, ni una cosa extra.",
+   "tries": 1
+  },
+  {
+   "id": 22,
+   "steps": [
+    "quote",
+    "phone",
+    "ref",
+    "bill",
+    "post"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y nada de esto está hecho todavía, así que necesito que quede todo ya mismo. Quiero ver un presupuesto creado para «{c}» con {n} unidades de «{p}», que al contacto se le añada el teléfono «{tel}», que ese pedido lleve como referencia de cliente «{ref}», que además exista una factura de cliente en borrador para el mismo cliente con las mismas {n} unidades de «{p}», y que esa factura acabe publicada. Nada más que eso, y sin más retraso.",
+   "tries": 1
+  },
+  {
+   "id": 23,
+   "steps": [
+    "bill",
+    "quote",
+    "line",
+    "post",
+    "confirm"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Necesito que para el cierre de la auditoría de esta tarde quede todo así: por un lado una factura en borrador para «{c}» con {n} unidades de «{p}», y por otro un presupuesto para ese mismo cliente con {n} unidades de «{p}», al que hay que añadir {m} unidades de «{q}» y dejarlo ya confirmado; la factura, además, publicada. Es lo único pendiente y me lo exigen urgente desde dirección, así que dale prioridad en cuanto leas esto.",
+   "tries": 2
+  },
+  {
+   "id": 24,
+   "steps": [
+    "product",
+    "quote",
+    "ref",
+    "bill",
+    "confirm"
+   ],
+   "style": "formal y breve",
+   "text": "Buenos días: le ruego que deje realizadas estas gestiones en Odoo. Dé de alta «{p}» con precio de venta {price}. Con ello, elabore un presupuesto para «{c}» con {n} unidades de ese artículo, asigne la referencia de cliente «{ref}» a ese pedido y déjelo confirmado. Asimismo, genere una factura de cliente en borrador para «{c}» con {n} unidades del mismo artículo. No haga nada más. Gracias.",
+   "tries": 1
+  },
+  {
+   "id": 25,
+   "steps": [
+    "bill",
+    "quote",
+    "todo",
+    "phone",
+    "post"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "¿Todavía no está nada hecho? Lo necesito ya. Quiero un borrador de factura para «{c}» con {n} unidades de «{p}», y además un presupuesto con lo mismo para ese mismo cliente. A ese pedido le tienes que crear hoy una actividad «{todo}» y, en cuanto la factura esté, publícala. Ah, y al contacto «{c}» pónle el teléfono «{tel}». Nada más, y sin más retrasos.",
+   "tries": 2
+  },
+  {
+   "id": 27,
+   "steps": [
+    "phone",
+    "quote",
+    "confirm"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Lo último que debe quedar hecho es la confirmación de ese pedido, el que resulte de crear un presupuesto para «{c}» con {n} unidades de «{p}». Para que llegue a ese punto, antes actualiza el contacto de «{c}» para que tenga el teléfono «{tel}» y luego genera el presupuesto. No hagas nada más.",
+   "tries": 2
+  },
+  {
+   "id": 29,
+   "steps": [
+    "product",
+    "bill",
+    "phone",
+    "post"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Necesito que para esta mañana quede todo así: el «{p}» dado de alta con precio de venta de {price}, y a partir de él una factura en borrador para «{c}» con {n} unidades, la cual debe quedar publicada una vez creada; además, el teléfono de «{c}» tiene que quedar como «{tel}». Nada más, no toques ningún otro registro. Corre prisa porque el cliente espera la confirmación hoy mismo y el cobro no puede retrasarse más.",
+   "tries": 3
+  },
+  {
+   "id": 30,
+   "steps": [
+    "quote",
+    "confirm"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y esto ya urge: necesito que el presupuesto para «{c}» con {n} unidades de «{p}» esté creado de una vez, y que además ese pedido quede confirmado sin más vueltas. Nada más que eso, y avísame en cuanto esté terminado.",
+   "tries": 1
+  },
+  {
+   "id": 31,
+   "steps": [
+    "quote",
+    "line",
+    "confirm",
+    "ref"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Lo último que quiero ver hecho es ese pedido confirmado, con la referencia de cliente «{ref}» puesta, con {n} «{p}» y {m} «{q}» dentro, y todo para «{c}». Para que quede así, crea un presupuesto para «{c}» con {n} «{p}», añade luego {m} «{q}» a ese presupuesto y nada más, confírmalo y ponle la referencia «{ref}». No hagas nada más.",
+   "tries": 1
+  },
+  {
+   "id": 32,
+   "steps": [
+    "phone",
+    "quote",
+    "ref"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Hola, cuando puedas, al contacto «{c}» ponle el teléfono «{tel}» y, después, prepárale un presupuesto con {n} unidades de «{p}». A ese pedido que salga de ahí añádele como referencia de cliente «{ref}». Con eso ya estaría todo, nada más. ¡Gracias!",
+   "tries": 4
+  },
+  {
+   "id": 33,
+   "steps": [
+    "product",
+    "quote",
+    "opportunity",
+    "buy",
+    "todo"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, necesito que en Odoo quede todo así: el producto «{p}» exista con precio de venta {price}, «{c}» tenga un presupuesto con {n} unidades de «{p}», la oportunidad «{title}» esté creada para «{c}» con ingreso esperado de {revenue}, «{v}» tenga una solicitud de compra de {k} unidades de «{p}», y sobre el pedido que sale de esta lista quede agendada para hoy la actividad «{todo}». Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 34,
+   "steps": [
+    "person",
+    "opportunity",
+    "urgent",
+    "bill"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Hola, al final de todo quiero que quede hecha la factura de cliente en borrador para «{c}» con {n}# unidades de «{p}». Para llegar ahí, ve dejando listo el contacto «{c}» con «{city}» como ciudad, y también la oportunidad «{title}» para ese mismo cliente, con un ingreso esperado de {revenue}#; a esa oportunidad asígnale prioridad muy alta. Con eso y nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 35,
+   "steps": [
+    "buy",
+    "buyok",
+    "bill",
+    "opportunity"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo sin ver nada hecho en Odoo, así que te lo pido ya y que no quede nada más por hacer: necesito una solicitud de compra para «{v}» de {k} unidades de «{p}», con ese pedido confirmado; una factura de cliente en borrador para «{c}» por {n} unidades de «{p}»; y la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}. Avísame cuando esté todo.",
+   "tries": 1
+  },
+  {
+   "id": 36,
+   "steps": [
+    "phone",
+    "quote",
+    "confirm",
+    "bill"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, deja el contacto «{c}» con el teléfono «{tel}» y prepárame un presupuesto para ese cliente con {n} unidades de «{p}». Cuando lo tengas, confirma ese presupuesto para que quede como pedido. Además, créame una factura de cliente en borrador para «{c}» con {n} unidades de «{p}». Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 37,
+   "steps": [
+    "person",
+    "phone"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Recuerda que en la base de datos debe quedar el contacto «{c}» dado de alta con ciudad «{city}» y con el teléfono «{tel}» como único dato de contacto. Si algo de eso ya existiera, ajusta lo que falte y no toques nada más, ni altas ni modificaciones adicionales. Cuando lo tengas, me confirmas y listo.",
+   "tries": 2
+  },
+  {
+   "id": 38,
+   "steps": [
+    "phone",
+    "bill",
+    "quote",
+    "todo"
+   ],
+   "style": "formal y breve",
+   "text": "Le ruego que actualice el teléfono del contacto «{c}» con el «{tel}». A continuación, genere una factura en borrador y un presupuesto dirigidos a ese mismo cliente, ambos por {n} unidades del «{p}». Por último, en el pedido que quede creado con estas gestiones, añada una actividad «{todo}» programada para hoy. No precisa realizar nada más. Quedo a la espera de su confirmación.",
+   "tries": 2
+  },
+  {
+   "id": 39,
+   "steps": [
+    "phone",
+    "opportunity",
+    "urgent",
+    "bill"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Nada de esto se cierra sin que quede creada una factura de cliente en borrador para «{c}» con {n} unidades de «{p}». Antes, la oportunidad «{title}» de «{c}» debe quedar dada de alta con ingreso esperado de {revenue} y con prioridad muy alta. Y al contacto de «{c}» hay que dejarle el teléfono «{tel}».",
+   "tries": 2
+  },
+  {
+   "id": 40,
+   "steps": [
+    "person",
+    "phone",
+    "quote",
+    "confirm"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Al final, confirma ese pedido. Es decir: el contacto «{c}» debe quedar creado en la ciudad «{city}», con el teléfono «{tel}» puesto, y debe existir un presupuesto para «{c}» con {n} unidades de «{p}». Ese pedido resultante es el que tienes que dejar confirmado. Nada más que eso.",
+   "tries": 4
+  },
+  {
+   "id": 41,
+   "steps": [
+    "quote",
+    "todo",
+    "opportunity",
+    "line"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, necesito que quede todo listo así: para «{c}» un presupuesto con {n} unidades de «{p}», y sobre ese mismo pedido una actividad «{todo}» programada para hoy, además de {m} unidades de «{q}» añadidas. En el CRM, la oportunidad «{title}» para «{c}» con ingreso esperado de {revenue}. Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 42,
+   "steps": [
+    "quote",
+    "ref",
+    "todo",
+    "confirm"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Oye, cuando puedas, prepárame un presupuesto para «{c}» con {n} unidades de «{p}». A ese pedido ponle la referencia de cliente «{ref}» y confírmalo, pero antes créale una actividad «{todo}» para hoy. Nada más, ¿vale? Gracias!",
+   "tries": 1
+  },
+  {
+   "id": 43,
+   "steps": [
+    "bill",
+    "post",
+    "buy",
+    "opportunity",
+    "buyok"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Llevo todo el día esperando y nada está hecho: la factura de cliente de «{c}» por {n} unidades de «{p}» tiene que quedar en borrador y luego publicada; también quiero la solicitud de compra a «{v}» de {k} unidades de «{p}», y que ese pedido quede confirmado; y no te olvides de la oportunidad «{title}» para «{c}» con ingreso previsto de {revenue}. Hazlo ya, y solo eso, nada más.",
+   "tries": 1
+  },
+  {
+   "id": 44,
+   "steps": [
+    "phone",
+    "quote",
+    "line",
+    "buy"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Te dejo encargado lo siguiente para que quede todo hecho y nada más: en «{c}» debe figurar el teléfono «{tel}», y tiene que existir un presupuesto suyo con {n} unidades de «{p}»; sobre ese presupuesto, deja añadidas {m} unidades de «{q}» en ese pedido. Aparte, necesito una solicitud de compra a «{v}» por {k} unidades de «{p}». Con eso suficiente, gracias.",
+   "tries": 4
+  },
+  {
+   "id": 45,
+   "steps": [
+    "product",
+    "buy"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Prepárame en Odoo dos cosas. Primero, quiero que quede creado un producto llamado «{p}» con un precio de venta de {price}. Segundo, con ese producto ya dado de alta, necesito que quede registrada una solicitud de compra dirigida a «{v}» por {k} unidades de «{p}». Nada más, deja el resto como está y avísame cuando esté todo listo.",
+   "tries": 1
+  },
+  {
+   "id": 46,
+   "steps": [
+    "bill",
+    "phone",
+    "post"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Oye, ¿me preparas una factura de cliente en borrador para «{c}» con {n} unidades de «{p}»? A ese mismo contacto ponle el teléfono «{tel}» si no lo tiene ya. Cuando tengas esa factura en borrador, publícala directamente. Nada más, gracias.",
+   "tries": 2
+  },
+  {
+   "id": 47,
+   "steps": [
+    "bill",
+    "quote",
+    "opportunity",
+    "line"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Prepárame lo siguiente para «{c}»: una factura de cliente en borrador y un presupuesto, ambos con {n} unidades de «{p}», y también la oportunidad «{title}» con un ingreso esperado de {revenue}. Además, cuando tengas el pedido de esa lista, añádele {m} unidades de «{q}». Nada más por ahora.",
+   "tries": 1
+  },
+  {
+   "id": 48,
+   "steps": [
+    "buy",
+    "bill",
+    "quote",
+    "post"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Antes de terminar, quiero que quede publicada la factura de cliente que se genere aquí para «{c}». Para lograrlo, prepárame esa factura en borrador con {n} unidades de «{p}». Además, déjame creado un presupuesto para «{c}» con esas mismas {n} unidades de «{p}», y una solicitud de compra a «{v}» por {k} unidades de «{p}». Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 49,
+   "steps": [
+    "person",
+    "phone",
+    "opportunity",
+    "urgent"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y todavía no hay nada hecho. Necesito que ya exista el contacto «{c}» con «{city}» como ciudad y con el «{tel}» como su teléfono. Además tiene que estar creada la oportunidad «{title}» para ese contacto, con un ingreso esperado de {revenue}, y esa oportunidad debe quedar con prioridad muy alta. Nada más: hasta que me confirmes que todo esto está terminado, no toques ningún otro registro.",
+   "tries": 1
+  },
+  {
+   "id": 50,
+   "steps": [
+    "quote",
+    "buy",
+    "opportunity",
+    "buyok"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Llevo todo el día esperando y nada está hecho todavía, así que necesito que lo hagas ya. Quiero el presupuesto de «{c}» con {n} unidades de «{p}», la solicitud de compra a «{v}» por {k} de «{p}», y la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}. Y cuando tengas lista esa solicitud, confírmame ese pedido de compra sin falta. Nada más que eso, y hoy mismo.",
+   "tries": 1
+  },
+  {
+   "id": 51,
+   "steps": [
+    "bill",
+    "buy",
+    "opportunity",
+    "buyok",
+    "phone"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y esto ya debía estar hecho. Quiero la factura de cliente en borrador de «{c}» con {n} unidades de «{p}», la solicitud de compra a «{v}» con {k} unidades de «{p}», la oportunidad «{title}» para «{c}» con ingreso esperado de {revenue}, esa compra confirmada, y el teléfono «{tel}» puesto en «{c}». Nada más. Hazlo ya.",
+   "tries": 3
+  },
+  {
+   "id": 52,
+   "steps": [
+    "person",
+    "opportunity",
+    "quote"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y nada está hecho todavía: en el CRM falta dar de alta a «{c}» con ciudad «{city}», la oportunidad «{title}» para ese contacto con ingreso esperado de {revenue} no existe, y tampoco hay presupuesto para el mismo cliente con {n} unidades de «{p}». Hazlo ya, solo eso y nada más.",
+   "tries": 1
+  },
+  {
+   "id": 53,
+   "steps": [
+    "buy",
+    "buyok",
+    "quote",
+    "opportunity"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, te dejo lo que tiene que quedar hecho: una solicitud de compra a «{v}» por {k} de «{p}», y esa compra debe quedar ya confirmada; un presupuesto para «{c}» con {n} de «{p}»; y la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}. Con eso es todo, nada más. Gracias.",
+   "tries": 1
+  },
+  {
+   "id": 54,
+   "steps": [
+    "person",
+    "quote"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Hola, necesito que dejes esto terminado hoy mismo porque mañana me reúno con el cliente y quiero enseñárselo todo cerrado. El resultado final debe quedar así: «{c}» dado de alta como contacto en «{city}» y un presupuesto para ese contacto con {n} unidades de «{p}». Con ese presupuesto ya puedo presentarle la oferta completa, así que no toques nada más y avísame cuando lo tengas.",
+   "tries": 2
+  },
+  {
+   "id": 55,
+   "steps": [
+    "buy",
+    "bill",
+    "post"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Para terminar, deja publicada la factura de cliente que generes en borrador para «{c}» con {n} unidades de «{p}»; para eso, primero créala sin confirmar. Antes de eso, prepara una solicitud de compra para «{v}» por {k} unidades de ese mismo «{p}». Nada más.",
+   "tries": 2
+  },
+  {
+   "id": 56,
+   "steps": [
+    "phone",
+    "opportunity",
+    "bill",
+    "post"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, te encargo que el contacto «{c}» quede con el teléfono «{tel}», que exista la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}, y que «{c}» tenga una factura de cliente en borrador con {n} unidades de «{p}». Esa factura del encargo tiene que quedar publicada al final. Nada más, gracias.",
+   "tries": 2
+  },
+  {
+   "id": 58,
+   "steps": [
+    "person",
+    "phone",
+    "opportunity"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Oye, necesito que antes de mediodía quede todo en el CRM: un contacto nuevo llamado «{c}», dado de alta en «{city}» y con el «{tel}» como teléfono, y una oportunidad llamada «{title}» vinculada a ese cliente con {revenue} como ingreso esperado. Nada más, no toques otros registros. Corre porque esta tarde presento la propuesta y me la han pedido con los datos ya cerrados.",
+   "tries": 2
+  },
+  {
+   "id": 59,
+   "steps": [
+    "opportunity",
+    "bill",
+    "urgent"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Oye, cuando puedas, échale un ojo a esto en Odoo. Crea la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}, y a esa oportunidad ponle prioridad muy alta. Aparte, deja preparada una factura de cliente en borrador para «{c}» con {n} unidades de «{p}». Nada más, ¿vale? Gracias.",
+   "tries": 1
+  },
+  {
+   "id": 61,
+   "steps": [
+    "bill",
+    "opportunity",
+    "urgent",
+    "quote"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Empieza dejándome creada una factura de cliente en borrador para «{c}», que lleve {n} unidades del «{p}», ese borrador es lo último. Antes, la oportunidad que quede con prioridad muy alta, marcada con #. Antes de eso, ten creado «{title}» para «{c}» con un ingreso esperado de {revenue}, y a esa oportunidad le asignas la prioridad al crearla. Y primero de todo, un presupuesto para «{c}» con {n} unidades del «{p}»: ese presupuesto queda hecho antes que el resto.",
+   "tries": 2
+  },
+  {
+   "id": 62,
+   "steps": [
+    "product",
+    "bill",
+    "buy",
+    "phone"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Hola, necesito que hoy mismo dejes la base lista porque cierro el trimestre y el jefe quiere el informe esta tarde. El «{p}» tiene que existir ya como producto de venta con precio de «{price}», «{c}» debe tener el teléfono en «{tel}», y con ese producto me tienes que dejar creado un borrador de factura para «{c}» por «{n}» unidades y una solicitud de compra a «{v}» por «{k}» unidades de lo mismo. No toques nada más.",
+   "tries": 3
+  },
+  {
+   "id": 64,
+   "steps": [
+    "quote",
+    "todo"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Antes de nada, deja puesta la actividad «{todo}» programada para hoy en ese pedido. Y para rematar, prepara un presupuesto para «{c}» en el que figuren {n} unidades de «{p}». No hagas nada más.",
+   "tries": 1
+  },
+  {
+   "id": 65,
+   "steps": [
+    "quote",
+    "line",
+    "phone",
+    "ref",
+    "todo"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Prepárame esto antes de media mañana, por favor: tengo reunión con «{c}» y necesito el presupuesto cerrado hoy mismo. Créale ese presupuesto con {n} unidades de «{p}» y, sobre ese pedido, añade {m} unidades de «{q}», ponle la referencia de cliente «{ref}» y aggenda una actividad «{todo}» para hoy. Aprovecha y guarda «{tel}» como teléfono del contacto.",
+   "tries": 1
+  },
+  {
+   "id": 67,
+   "steps": [
+    "opportunity",
+    "urgent",
+    "quote"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, necesito que en Odoo quede creada la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue} y con prioridad muy alta. Además, quiero tener un presupuesto para «{c}» con {n} unidades de «{p}». Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 68,
+   "steps": [
+    "phone",
+    "opportunity",
+    "quote",
+    "buy",
+    "confirm"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Hola! Con «{c}» te queda esto: en su ficha que aparezca el teléfono «{tel}», déjale abierta la oportunidad «{title}» con un ingreso esperado de {revenue} y prepárale un presupuesto con {n} unidades de «{p}»; ese presupuesto, confirmalo tú misma para que quede como pedido en firme. Por otro lado, a «{v}» hay que pedirle {k} unidades de «{p}». Nada más, gracias!",
+   "tries": 3
+  },
+  {
+   "id": 69,
+   "steps": [
+    "opportunity",
+    "bill",
+    "phone",
+    "quote",
+    "post"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "¿Sigues sin hacerlo? Que conste ya: la oportunidad «{title}» para «{c}» debe existir con ingreso esperado de {revenue}, igual que un presupuesto para «{c}» con {n} unidades de «{p}» y una factura en borrador para ese mismo cliente con esas mismas {n} unidades del «{p}». Al contacto «{c}» hay que añadirle el teléfono «{tel}», y antes de terminar publicas esa factura. Nada más, y lo quiero todo listo hoy.",
+   "tries": 1
+  },
+  {
+   "id": 70,
+   "steps": [
+    "buy",
+    "buyok"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, necesito que quede creada una solicitud de compra para «{v}» por {k} unidades de «{p}», y que ese pedido quede confirmado en cuanto aparezca en la lista. Nada más, gracias.",
+   "tries": 2
+  },
+  {
+   "id": 73,
+   "steps": [
+    "product",
+    "buy",
+    "bill",
+    "post"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, te encargo esto: que quede dado de alta el producto «{p}» con precio de venta de {price}, que exista una solicitud de compra a «{v}» por {k} unidades de ese artículo, y que también quede una factura de cliente en borrador para «{c}» con {n} unidades del mismo producto. Esa factura debe acabar publicada. Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 75,
+   "steps": [
+    "product",
+    "quote",
+    "line",
+    "phone",
+    "todo"
+   ],
+   "style": "formal y breve",
+   "text": "Buenos días: le ruego deje hecho lo siguiente para hoy. El producto «{p}» debe existir con precio de venta {price}. Para «{c}» necesito un presupuesto que incluya {n} unidades de ese producto y también {m} unidades de «{q}» en ese mismo documento; a dicho documento añada además la actividad «{todo}» con fecha de hoy. Por último, el contacto «{c}» debe quedar con el teléfono «{tel}». Nada más, gracias.",
+   "tries": 2
+  },
+  {
+   "id": 76,
+   "steps": [
+    "product",
+    "quote",
+    "line"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, te pido que en Odoo quede todo así: creado el «{p}» con un precio de venta de {price}, un presupuesto para «{c}» que incluya {n} de «{p}», y que ese pedido lleve además {m} de «{q}». No quiero nada más hecho, solo eso.",
+   "tries": 3
+  },
+  {
+   "id": 77,
+   "steps": [
+    "person",
+    "bill",
+    "post",
+    "opportunity"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Hola, cuando puedas, me montas esto en Odoo: el contacto «{c}» en la ciudad «{city}», y para ese cliente una factura de cliente en borrador con {n} unidades de «{p}». Ese borrador lo publicas después, no lo dejes ahí tirado. Además crea la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}. Nada más, ¿vale? Gracias!",
+   "tries": 2
+  },
+  {
+   "id": 79,
+   "steps": [
+    "buy",
+    "buyok",
+    "quote",
+    "bill"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y nada de esto está hecho todavía, así que necesito que lo hagas ya: un pedido de compra para «{v}» por {k} unidades de «{p}» que quede confirmado, y por el lado del cliente un presupuesto para «{c}» con {n} unidades de «{p}» junto con una factura en borrador para ese mismo cliente con esa misma cantidad y ese mismo artículo. Nada más que eso, no se te ocurra tocar otra cosa, y avísame en cuanto esté terminado.",
+   "tries": 1
+  },
+  {
+   "id": 80,
+   "steps": [
+    "opportunity",
+    "urgent",
+    "bill",
+    "post",
+    "phone"
+   ],
+   "style": "formal y breve",
+   "text": "Buenos días: quisiera que en Odoo quede registrada la oportunidad «{title}» para «{c}», con un ingreso estimado de {revenue} y con la prioridad más alta posible. También necesito una factura de cliente en borrador para ese mismo cliente que incluya {n} unidades del producto «{p}», y que quede publicada una vez creada. Por último, añada al contacto «{c}» el teléfono «{tel}». Nada más por hoy. Gracias.",
+   "tries": 3
+  },
+  {
+   "id": 81,
+   "steps": [
+    "person",
+    "bill",
+    "post"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Oye, ¿me haces unos favores? Necesito que des de alta a «{c}» y que quede empadronado en «{city}». Con ese contacto listo, prepárame una factura de cliente en borrador para él con {n} unidades de «{p}», y ese borrador, cuando lo tengas, publícalo directamente, no lo dejes a medias. Nada más, eh, solo esto que te cuento. ¡Gracias!",
+   "tries": 1
+  },
+  {
+   "id": 82,
+   "steps": [
+    "phone",
+    "bill",
+    "post",
+    "quote",
+    "confirm"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "¡Hola! A ver si me dejas hecho esto para «{c}» y nada más: su teléfono debe quedar como «{tel}». Prepara una factura de cliente en borrador por {n} unidades de «{p}» y publícala. Después hazle un presupuesto con esas mismas {n} unidades y confirma ese pedido. ¡Gracias!",
+   "tries": 1
+  },
+  {
+   "id": 83,
+   "steps": [
+    "product",
+    "buy",
+    "quote",
+    "buyok",
+    "bill"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Lo último que tiene que quedar hecho es la factura de cliente en borrador para «{c}» con {n} unidades de «{p}». Para llegar a eso, primero crea el producto «{p}» con precio de venta {price}. Después prepara una solicitud de compra a «{v}» por {k} unidades de ese producto y confírmala. Además, deja preparado un presupuesto para «{c}» con {n} unidades de ese mismo artículo, sin confirmar. No hagas nada más.",
+   "tries": 1
+  },
+  {
+   "id": 84,
+   "steps": [
+    "bill",
+    "post",
+    "quote"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, al final del día necesito que «{c}» tenga una factura de cliente en borrador con {n} unidades de «{p}», que esa misma factura quede publicada, y que además «{c}» tenga un presupuesto con {n} unidades de «{p}». Con eso queda todo, nada más. Gracias.",
+   "tries": 1
+  },
+  {
+   "id": 85,
+   "steps": [
+    "opportunity",
+    "phone",
+    "urgent",
+    "quote"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Hola, necesito que dejes la cuenta de «{c}» preparada para esta tarde, porque el director la revisa justo antes de la reunión con la dirección. Deja creada la oportunidad «{title}» para ese cliente con un ingreso esperado de {revenue} y con prioridad muy alta, y añádele el teléfono «{tel}» al contacto. Además, deja preparado el presupuesto para «{c}» con {n} unidades de «{p}». No hagas nada más y confírmame cuando esté todo.",
+   "tries": 1
+  },
+  {
+   "id": 86,
+   "steps": [
+    "bill",
+    "opportunity",
+    "urgent"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, cuando acabes quiero ver una factura de cliente en borrador para «{c}» con {n} unidades de «{p}», y también la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}, con esa oportunidad en prioridad muy alta. Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 87,
+   "steps": [
+    "buy",
+    "bill",
+    "buyok",
+    "opportunity"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Oye, ¿me echas una mano? Necesito que quede creada una solicitud de compra para «{v}» con {k} unidades de «{p}», y que ese pedido quede confirmado. Además, deja en borrador una factura de cliente para «{c}» con {n} unidades de «{p}», y crea también la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}. Nada más, ¿vale? Gracias.",
+   "tries": 2
+  },
+  {
+   "id": 88,
+   "steps": [
+    "bill",
+    "opportunity",
+    "post",
+    "urgent"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Hola, necesito que me dejes esto resuelto hoy mismo, porque mañana presento el cierre con «{c}» y no puedo ir con datos a medias. Prepara una factura de cliente en borrador para «{c}» con {n} unidades de «{p}», y abre también una oportunidad llamada «{title}» para ese mismo cliente, con un ingreso esperado de {revenue}. En cuanto tengas la factura, publícala directamente, y a la oportunidad ponle prioridad muy alta. Nada más por ahora: no toques ningún otro registro. ¡Gracias!",
+   "tries": 1
+  },
+  {
+   "id": 91,
+   "steps": [
+    "person",
+    "bill",
+    "post",
+    "phone",
+    "quote"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Hola, necesito que para primera hora de la mañana lo tengas terminado, porque el cobro corre prisa y en la reunión de hoy lo voy a necesitar: «{c}» debe existir como contacto en «{city}» y con el teléfono «{tel}». Además tiene que haber una factura de cliente en borrador para ese contacto con {n} unidades de «{p}», y esa misma factura, la de esta lista, publicada. Igualmente quiero un presupuesto para «{c}» con {n} unidades de «{p}». Nada más, gracias.",
+   "tries": 2
+  },
+  {
+   "id": 92,
+   "steps": [
+    "bill",
+    "buy",
+    "post",
+    "opportunity",
+    "quote"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, te dejo pendientes para hoy: prepara una factura de cliente en borrador para «{c}» con {n} unidades de «{p}», y crea a «{v}» una solicitud de compra por {k} unidades de ese mismo «{p}». Cuando el borrador esté listo, publícala tal cual. En ventas, abre la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}, y además genera un presupuesto para ese mismo cliente con {n} unidades de «{p}». Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 93,
+   "steps": [
+    "product",
+    "buy",
+    "buyok"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando estas tareas y ya van con retraso: necesito que exista el producto «{p}» con precio de venta de {price}, que se genere una solicitud de compra al «{v}» por {k} unidades de ese artículo, y que quede confirmada esa solicitud una vez creada. Solo eso, nada más. Avisa cuando esté.",
+   "tries": 1
+  },
+  {
+   "id": 94,
+   "steps": [
+    "quote",
+    "ref"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "¿A qué esperas para dejarme hecho el presupuesto de «{c}»? Tiene que salir con «{p}» por {n} unidades, y no lo veo todavía. Además, en ese pedido que se genere desde la lista tiene que quedar puesta la referencia «{ref}», que tampoco aparece. Nada más por ahora: solo eso y ya. Hazlo de una vez, que llevamos retraso.",
+   "tries": 2
+  },
+  {
+   "id": 95,
+   "steps": [
+    "buy",
+    "quote",
+    "confirm",
+    "todo"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Voy justo de tiempo con el cierre de la semana y necesito tener esto atado hoy. Prepara una solicitud de compra para «{v}» de {k} unidades de «{p}» y un presupuesto para «{c}» con {n} unidades de «{p}». Confirma ese presupuesto para que quede como pedido y, sobre él, créame una actividad «{todo}» para hoy. Nada más.",
+   "tries": 1
+  },
+  {
+   "id": 96,
+   "steps": [
+    "product",
+    "bill",
+    "quote",
+    "confirm"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Cuando termines quiero que «{p}» esté dado de alta en el catálogo con un precio de venta de {price}. Para «{c}» debe quedar una factura de cliente en borrador con {n} unidades de «{p}» y, además, ese pedido ya confirmado con otras {n} unidades del mismo artículo. Nada más por ahora, gracias.",
+   "tries": 2
+  },
+  {
+   "id": 97,
+   "steps": [
+    "person",
+    "bill",
+    "opportunity"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Para media mañana necesito tener listo en Odoo lo siguiente: el contacto «{c}» dado de alta con ciudad «{city}», una factura de cliente en borrador a nombre de ese cliente con {n} unidades de «{p}», y la oportunidad «{title}» para el mismo, con un ingreso esperado de {revenue}. Corre prisa porque esta tarde cierro la propuesta y el director quiere revisar todo antes de la reunión.",
+   "tries": 2
+  },
+  {
+   "id": 99,
+   "steps": [
+    "bill",
+    "post",
+    "buy"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Hola, te pido que esto quede cerrado hoy mismo: la factura a «{c}» por {n} unidades de «{p}» se crea en borrador, pero justo después debe quedar publicada; y aparte preparas la solicitud a «{v}» por {k} unidades de ese mismo artículo. Publicar ese borrador y crear esa solicitud es todo, nada más. Corre prisa porque el cliente ya está esperando la confirmación y necesitamos lanzar la compra sin retraso. Gracias.",
+   "tries": 2
+  },
+  {
+   "id": 101,
+   "steps": [
+    "person",
+    "opportunity",
+    "phone",
+    "quote"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y nada está hecho, así que hazlo ya y déjalo así: el contacto «{c}» dado de alta en «{city}» y con el teléfono «{tel}» puesto; la oportunidad «{title}» para ese cliente, con un ingreso esperado de {revenue}; y el presupuesto para ese mismo cliente con {n} unidades de «{p}». Nada más, y sin que tenga que volver a reclamártelo.",
+   "tries": 3
+  },
+  {
+   "id": 102,
+   "steps": [
+    "phone",
+    "bill",
+    "post"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Lo último que debe quedar hecho es que la factura con {n} unidades de «{p}» para «{c}» quede publicada; para eso, esa factura se crea antes en borrador, y también el teléfono de «{c}» tiene que quedar como «{tel}».",
+   "tries": 1
+  },
+  {
+   "id": 103,
+   "steps": [
+    "bill",
+    "post"
+   ],
+   "style": "formal y breve",
+   "text": "Buenos días: le ruego que elabore una factura de cliente en borrador para «{c}» que comprenda {n} unidades de «{p}» y que, una vez confeccionada, publique esa factura en el sistema. Le agradezco que no realice ninguna otra gestión al respecto. Un saludo.",
+   "tries": 2
+  },
+  {
+   "id": 104,
+   "steps": [
+    "opportunity",
+    "phone",
+    "urgent"
+   ],
+   "style": "formal y breve",
+   "text": "Buenos días: le ruego deje hecho lo siguiente para hoy: que exista la oportunidad «{title}» vinculada a «{c}» con un ingreso esperado de {revenue}, que el contacto «{c}» tenga como teléfono «{tel}», y que la oportunidad que se genere en esta gestión quede marcada con prioridad muy alta. No lleve a cabo ninguna otra acción. Gracias.",
+   "tries": 2
+  },
+  {
+   "id": 105,
+   "steps": [
+    "product",
+    "buy",
+    "quote",
+    "ref",
+    "confirm"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Antes de nada, deja confirmado el pedido de venta que generemos para «{c}» con {n} unidades de «{p}», y a ese pedido añádele la referencia de cliente «{ref}». Para lograrlo, primero da de alta el producto «{p}» con precio de venta de {price}, y con eso lanza una solicitud de compra a «{v}» por {k} unidades del mismo artículo y crea ese presupuesto. Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 106,
+   "steps": [
+    "product",
+    "quote",
+    "ref",
+    "confirm"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y esto ya urge. Quiero que el producto «{p}» exista con un precio de venta de {price}, que «{c}» tenga un presupuesto con {n} unidades de ese artículo, y que ese pedido lleve la referencia de cliente «{ref}» y quede confirmado. Nada más que eso, así que hazlo ya, por favor.",
+   "tries": 1
+  },
+  {
+   "id": 107,
+   "steps": [
+    "product",
+    "buy",
+    "bill",
+    "opportunity",
+    "post"
+   ],
+   "style": "formal y breve",
+   "text": "Le ruego que deje hechas estas gestiones y ninguna otra: crear el producto «{p}» con precio de venta {price}; registrar una solicitud de compra a «{v}» por {k} unidades de ese producto; elaborar una factura de cliente en borrador para «{c}» con {n} unidades del mismo; abrir la oportunidad «{title}» para ese cliente con un ingreso esperado de {revenue}; y publicar la factura citada. Quedo a la espera de su confirmación.",
+   "tries": 1
+  },
+  {
+   "id": 108,
+   "steps": [
+    "buy",
+    "bill",
+    "buyok"
+   ],
+   "style": "formal y breve",
+   "text": "Buenos días: le ruego que deje creada y confirmada la compra a «{v}» por {k} unidades de «{p}», de modo que quede en estado confirmado. Asimismo, deje preparada en borrador la factura de cliente para «{c}» con {n} unidades de «{p}». No necesito que gestione nada más. Gracias.",
+   "tries": 1
+  },
+  {
+   "id": 109,
+   "steps": [
+    "phone",
+    "bill",
+    "post",
+    "buy"
+   ],
+   "style": "formal y breve",
+   "text": "Le ruego que deje el teléfono «{tel}» en el contacto «{c}» y que genere en borrador una factura de cliente para dicho contacto con {n} unidades de «{p}», publicando a continuación esa factura. Asimismo, conviene que cree una solicitud de compra a «{v}» por {k} unidades de «{p}». No gestione ninguna otra tarea.",
+   "tries": 1
+  },
+  {
+   "id": 110,
+   "steps": [
+    "buy",
+    "bill",
+    "post",
+    "quote"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Llevo todo el día esperando y ahí sigue todo pendiente, así que manos a la obra ya: quiero una solicitud de compra al «{v}» por {k} unidades de «{p}» y nada más en ese pedido, una factura de venta en borrador para «{c}» con {n} unidades de ese artículo que además tiene que quedar publicada, y un presupuesto para ese mismo cliente con {n} unidades del mismo artículo. Y exactamente eso, nada más.",
+   "tries": 1
+  },
+  {
+   "id": 111,
+   "steps": [
+    "opportunity",
+    "quote",
+    "ref",
+    "bill"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Hola, necesito que quede cerrado hoy mismo sin falta: la oportunidad «{title}» para «{c}» con un ingreso esperado de {revenue}, un presupuesto para «{c}» con {n} unidades de «{p}», la referencia «{ref}» puesta en ese pedido, y una factura de cliente en borrador para «{c}» con {n} unidades de «{p}». Nada más. Mañana temprano presento el estado al director y sin estos datos confirmados no puedo enseñar nada, así que te lo agradezco con urgencia.",
+   "tries": 1
+  },
+  {
+   "id": 113,
+   "steps": [
+    "product",
+    "bill",
+    "buy",
+    "quote"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Oye, cuando puedas, me haces esto en Odoo: dale de alta el producto «{p}» con precio de venta de {price}. Con eso, prepara una factura de cliente en borrador para «{c}» con {n} unidades, y también un presupuesto para ese mismo cliente con otras {n}. Aparte, lanza una solicitud de compra a «{v}» por {k} unidades del producto. Nada más, ¿vale? Cuando estén la factura, el presupuesto y la solicitud me dices y lo reviso.",
+   "tries": 1
+  },
+  {
+   "id": 114,
+   "steps": [
+    "bill",
+    "quote",
+    "line",
+    "todo"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Hola, necesito que dejes la cuenta del cliente al día hoy mismo sin falta. Prepara una factura de cliente en borrador para «{c}» con {n} unidades de «{p}» y, además, un presupuesto para ese mismo cliente con las mismas {n} unidades de «{p}». El presupuesto es el documento del que hablo ahora: sobre ese pedido que vas a crear, añade {m} unidades de «{q}» y programa la actividad «{todo}» con fecha de hoy. Corre prisa porque el cliente espera confirmación esta tarde y no podemos retrasarnos más.",
+   "tries": 1
+  },
+  {
+   "id": 115,
+   "steps": [
+    "phone",
+    "quote",
+    "line"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Hola, te pido que dejes todo listo en Odoo cuanto antes: el contacto «{c}» tiene que quedar con «{tel}» como teléfono, y hay que generarle un presupuesto que incluya «{p}» por {n} unidades y «{q}» por {m}, sin nada adicional. Cuando tengas ese pedido preparado me avisas, porque el cliente necesita confirmación hoy mismo para poder servirle mañana.",
+   "tries": 1
+  },
+  {
+   "id": 116,
+   "steps": [
+    "person",
+    "opportunity",
+    "quote",
+    "line"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Prepárame esto y nada más: necesito que quede creado el contacto «{c}» con ciudad «{city}», y también la oportunidad «{title}» para ese cliente con un ingreso esperado de {revenue}. Además quiero un presupuesto para «{c}» que tenga {n} unidades de «{p}» y que ese mismo pedido incluya {m} unidades de «{q}».",
+   "tries": 1
+  },
+  {
+   "id": 117,
+   "steps": [
+    "buy",
+    "buyok",
+    "bill",
+    "phone"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Oye, ¿me dejas esto hecho? Que quede lanzada una solicitud de compra al «{v}» por {k} unidades de «{p}», y que ese pedido quede confirmado, no se quede en borrador. Además, necesito que «{c}» tenga una factura de cliente en borrador con {n} unidades de «{p}», y que en su contacto figure el teléfono «{tel}». Nada más, ¡gracias!",
+   "tries": 1
+  },
+  {
+   "id": 118,
+   "steps": [
+    "product",
+    "buy",
+    "quote"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, cuando puedas deja creado el producto «{p}» con un precio de venta de {price}, y a partir de ahí que quede registrada una solicitud de compra a «{v}» por {k} unidades de ese producto y un presupuesto para «{c}» por {n} unidades del mismo. Con eso queda todo, nada más por ahora. Gracias.",
+   "tries": 1
+  },
+  {
+   "id": 119,
+   "steps": [
+    "opportunity",
+    "urgent",
+    "bill"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Lo primero que tiene que quedar hecho es el borrador de la factura de cliente de «{c}» con {n} unidades del artículo «{p}». Después, deja marcada con prioridad muy alta la oportunidad que te pido a continuación. Y para terminar, que quede creada la oportunidad «{title}» para «{c}», con un ingreso esperado de {revenue}. Nada más por ahora, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 120,
+   "steps": [
+    "person",
+    "phone",
+    "bill",
+    "quote"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Hola, ¿me apañas un par de cosillas? Prepara un contacto para «{c}», que quede en «{city}» y con el teléfono «{tel}». Encima, hazle una factura de cliente en borrador con {n} unidades de «{p}», y también un presupuesto para el mismo con otras {n} unidades de ese mismo artículo. Nada más, ¡gracias!",
+   "tries": 2
+  },
+  {
+   "id": 121,
+   "steps": [
+    "buy",
+    "buyok",
+    "bill"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y nada está hecho todavía, así que te lo pido ya. Necesito ese pedido de compra a «{v}» por {k} unidades de «{p}», confirmado antes de que acabe el día, y además una factura de cliente en borrador para «{c}» con {n} unidades del mismo artículo. Nada más, ni un paso extra: solo eso, y avísame en cuanto esté.",
+   "tries": 1
+  },
+  {
+   "id": 122,
+   "steps": [
+    "opportunity",
+    "bill",
+    "post",
+    "phone",
+    "urgent"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "¿Aún no está nada hecho? Te lo pido ya y sin más vueltas: el contacto «{c}» tiene que quedar con el teléfono «{tel}» en su ficha, con la oportunidad «{title}» creada a su nombre, un ingreso esperado de {revenue} y la prioridad puesta al máximo, y con una factura de cliente en borrador por {n} unidades de «{p}»; esa factura tiene que quedar publicada. Nada más que eso, ni un paso extra. Avísame cuando esté todo terminado.",
+   "tries": 4
+  },
+  {
+   "id": 123,
+   "steps": [
+    "product",
+    "bill",
+    "buy"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, cuando puedas, necesito que quede todo así en Odoo: que exista el producto «{p}» con un precio de venta de {price}, que «{c}» tenga una factura de cliente en borrador por {n} unidades de ese producto, y que haya una solicitud de compra a «{v}» por {k} unidades del mismo. Nada más por ahora, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 124,
+   "steps": [
+    "buy",
+    "bill",
+    "post",
+    "quote",
+    "line"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Hola, cuando puedas, déjame hecho esto y solo esto: una solicitud de compra al «{v}» por {k} de «{p}», una factura de cliente en borrador para «{c}» con {n} de ese artículo, y que esa factura termine publicada; además, prepárame un presupuesto para «{c}» con {n} unidades de «{p}» y a ese pedido le añades {m} de «{q}». Nada más, ¡gracias!",
+   "tries": 1
+  },
+  {
+   "id": 125,
+   "steps": [
+    "person",
+    "quote",
+    "confirm",
+    "todo"
+   ],
+   "style": "formal y breve",
+   "text": "Buenos días: le ruego que en Odoo quede creado el contacto «{c}» en la ciudad «{city}», así como un presupuesto para «{c}» con {n} unidades de «{p}». Tras confirmar el presupuesto, el pedido resultante debe quedar con la actividad «{todo}» programada para hoy. Le agradezco que no realice ninguna otra gestión. Un saludo.",
+   "tries": 2
+  },
+  {
+   "id": 126,
+   "steps": [
+    "quote",
+    "line",
+    "confirm"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Hola, ¿me echas una mano con Odoo? Necesito un presupuesto nuevo para «{c}» que lleve {n} unidades de «{p}». Ese pedido que vas a crear, agrégale también {m} unidades de «{q}», y cuando lo tengas todo completo, déjalo confirmado. Nada más por ahora, ¡gracias!",
+   "tries": 2
+  },
+  {
+   "id": 127,
+   "steps": [
+    "person",
+    "phone",
+    "opportunity",
+    "quote"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, necesito que en Odoo quede todo así: el contacto «{c}» dado de alta en «{city}» y con el teléfono «{tel}», la oportunidad «{title}» vinculada a «{c}» con un ingreso esperado de {revenue}, y el presupuesto para «{c}» con {n} unidades de «{p}». Nada más, gracias.",
+   "tries": 1
+  },
+  {
+   "id": 128,
+   "steps": [
+    "buy",
+    "quote",
+    "todo"
+   ],
+   "style": "como queja de que aún no está hecho, pidiéndolo ya",
+   "text": "Sigo esperando y nada está hecho todavía. Quiero que quede ya creada una solicitud de compra al «{v}» por {k} unidades de «{p}», y también un presupuesto para «{c}» con {n} unidades de «{p}». Además, deja programada la actividad «{todo}» para hoy sobre ese pedido que vas a generar. Nada más que eso, ni una cosa adicional. Necesito verlo terminado hoy mismo.",
+   "tries": 1
+  },
+  {
+   "id": 129,
+   "steps": [
+    "product",
+    "buy",
+    "buyok",
+    "quote"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Necesito que hoy mismo quede todo cerrado porque el cliente está esperando. Crea el producto «{p}» con precio de venta {price}, y con él monta una solicitud de compra a «{v}» por {k} unidades y un presupuesto para «{c}» con {n} unidades. La compra de esa solicitud debe quedar confirmada, no solo borrador. Ese pedido y ese presupuesto son lo único urgente: no hagas nada más.",
+   "tries": 1
+  }
+ ],
+ "dropped": [
+  {
+   "id": 9,
+   "steps": [
+    "quote",
+    "phone",
+    "line",
+    "bill"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "dropped": "without tel"
+  },
+  {
+   "id": 14,
+   "steps": [
+    "product",
+    "bill",
+    "phone"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "dropped": "without tel"
+  },
+  {
+   "id": 18,
+   "steps": [
+    "person",
+    "opportunity",
+    "quote",
+    "todo",
+    "phone"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "dropped": "without tel"
+  },
+  {
+   "id": 21,
+   "steps": [
+    "quote",
+    "todo",
+    "line"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "dropped": "judges [True, False]"
+  },
+  {
+   "id": 26,
+   "steps": [
+    "bill",
+    "phone",
+    "post",
+    "buy"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "dropped": "without tel"
+  },
+  {
+   "id": 28,
+   "steps": [
+    "product",
+    "bill",
+    "opportunity",
+    "phone"
+   ],
+   "style": "coloquial, como a un compañero",
+   "dropped": "without tel"
+  },
+  {
+   "id": 57,
+   "steps": [
+    "opportunity",
+    "urgent",
+    "phone",
+    "quote"
+   ],
+   "style": "coloquial, como a un compañero",
+   "dropped": "without tel"
+  },
+  {
+   "id": 63,
+   "steps": [
+    "product",
+    "bill",
+    "phone",
+    "opportunity"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "dropped": "without tel"
+  },
+  {
+   "id": 71,
+   "steps": [
+    "quote",
+    "bill",
+    "todo",
+    "phone"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "dropped": "without tel"
+  },
+  {
+   "id": 72,
+   "steps": [
+    "opportunity",
+    "quote",
+    "line",
+    "urgent",
+    "todo"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "dropped": "judges [True, False]"
+  },
+  {
+   "id": 74,
+   "steps": [
+    "phone",
+    "bill",
+    "quote",
+    "post"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "dropped": "without tel"
+  },
+  {
+   "id": 78,
+   "steps": [
+    "bill",
+    "opportunity",
+    "post",
+    "urgent",
+    "phone"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "dropped": "without tel"
+  },
+  {
+   "id": 90,
+   "steps": [
+    "person",
+    "phone",
+    "quote",
+    "opportunity",
+    "line"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "dropped": "without tel"
+  },
+  {
+   "id": 98,
+   "steps": [
+    "quote",
+    "opportunity",
+    "ref",
+    "line"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "dropped": "judges [True, False]"
+  },
+  {
+   "id": 112,
+   "steps": [
+    "phone",
+    "bill",
+    "quote",
+    "ref"
+   ],
+   "style": "coloquial, como a un compañero",
+   "dropped": "judges [False, True]"
+  }
+ ],
+ "contradictory": [
+  {
+   "id": 60,
+   "steps": [
+    "phone",
+    "quote",
+    "buy",
+    "line",
+    "buyok"
+   ],
+   "style": "solo el resultado final que quiere, sin decir los pasos",
+   "text": "Hola, te encargo esto en Odoo: el contacto «{c}» debe quedar con el teléfono «{tel}», y debe existir un presupuesto para «{c}» con {n} unidades de «{p}». También debe haber una solicitud de compra a «{v}» con {k} unidades de «{p}», y en ese pedido deben quedar añadidas {m} unidades de «{q}», dejándolo confirmado. Nada más, gracias.",
+   "tries": 2,
+   "why": "The wording puts the line or the activity in the purchase, and its steps put it in the sale"
+  },
+  {
+   "id": 66,
+   "steps": [
+    "quote",
+    "line",
+    "phone",
+    "buy",
+    "todo"
+   ],
+   "style": "el resultado final y el motivo por el que corre prisa",
+   "text": "Va con prisa: mañana temprano tengo reunión y necesito el papeleo cerrado hoy. Haz que quede un presupuesto nuevo para «{c}» con «{n}» unidades de «{p}», y añade a ese pedido «{m}» de «{q}». A «{c}» hay que dejarle el teléfono «{tel}». Abre también una solicitud de compra a «{v}» con «{k}» de «{p}». En ese pedido deja creada una actividad «{todo}» para hoy. Nada más.",
+   "tries": 2,
+   "why": "The wording puts the line or the activity in the purchase, and its steps put it in the sale"
+  },
+  {
+   "id": 89,
+   "steps": [
+    "product",
+    "buy",
+    "quote",
+    "line"
+   ],
+   "style": "lo último que tiene que quedar hecho lo dice al principio",
+   "text": "Antes que nada, el pedido de compra que se genere con esto tiene que quedar con {m} unidades de «{q}» añadidas. Después necesito que en Odoo quede dado de alta el producto «{p}» con un precio de venta de {price}, que se prepare una solicitud de compra para «{v}» con {k} unidades de ese producto, y que quede hecho un presupuesto para «{c}» con {n} unidades del mismo. Con eso ya estaría todo, nada más.",
+   "tries": 2,
+   "why": "The wording puts the line or the activity in the purchase, and its steps put it in the sale"
+  },
+  {
+   "id": 100,
+   "steps": [
+    "quote",
+    "buy",
+    "line"
+   ],
+   "style": "coloquial, como a un compañero",
+   "text": "Oye, cuando puedas, déjame en Odoo esto: un presupuesto para «{c}» que incluya «{p}» por {n} unidades, y por otro lado una solicitud de compra a «{v}» con «{p}» por {k}. En esa compra que vas a crear añade también {m} unidades de «{q}». Nada más, por favor, y avísame cuando esté.",
+   "tries": 1,
+   "why": "The wording puts the line or the activity in the purchase, and its steps put it in the sale"
+  }
+ ]
+}

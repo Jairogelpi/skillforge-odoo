@@ -1,0 +1,180 @@
+diff --git a/addons/odoo_ai_skillforge/models/skillforge_chat.py b/addons/odoo_ai_skillforge/models/skillforge_chat.py
+index f0bb8ba..425e286 100644
+--- a/addons/odoo_ai_skillforge/models/skillforge_chat.py
++++ b/addons/odoo_ai_skillforge/models/skillforge_chat.py
+@@ -486,6 +486,7 @@ class SkillforgeChat(models.Model):
+                 "can be learned. Look at the names of the fields and documents first if you do not know "
+                 "them. No flow is learned yet, so send it written. If flow cannot do it, use normal tools. "
+                 f"{flow.GUIDE}\nIn this request: {flow.tell(known[1])}"
++                + tools.env["skillforge.operation"]._flow_earlier(request)
+             )
+         if self.level == "quick" and (
+             self._is_stuck() or not self.env["skillforge.usage"]._is_saving()
+diff --git a/addons/odoo_ai_skillforge/models/skillforge_flow.py b/addons/odoo_ai_skillforge/models/skillforge_flow.py
+index 8556ab3..3d83c7a 100644
+--- a/addons/odoo_ai_skillforge/models/skillforge_flow.py
++++ b/addons/odoo_ai_skillforge/models/skillforge_flow.py
+@@ -23,6 +23,7 @@ from .skillforge_tools import SECRET
+ _logger = logging.getLogger(__name__)
+ MIN_REQUESTS = 3
+ MAX_COMPARED = 5
++MAX_SHOWN = 6000
+ TOOLS = {
+     "press": "press_button", "archive": "archive", "delete": "delete",
+     "remind": "schedule_activity", "note": "write_note",
+@@ -54,7 +55,7 @@ class FlowTools(models.AbstractModel):
+             model = me._model(name)
+             wrong = [n for n in [*names, *(rule[0] for rule in where)] if n != "id" and not me._readable(model, n)]
+             if wrong:
+-                raise flow.FlowError(f"{name} has no field {', '.join(wrong)}")
++                raise flow.FlowError(f"{name} has no field {', '.join(wrong)}. Use its own fields, and find other documents first")
+             # Two records that tie would come in any order, and the plan would not be the same.
+             order = order if order.split(",")[-1].split()[:1] == ["id"] else f"{order}, id"
+             records = model.search(Domain([tuple(rule) for rule in where]), limit=limit, order=order)
+@@ -133,6 +134,24 @@ class FlowOperation(models.Model):
+                 usable |= op
+         return usable
+ 
++    @api.model
++    def _flow_earlier(self, text):
++        """What people said of earlier flows with this wording, for the AI that writes the next one."""
++        mine = [("user_id", "=", self.env.uid), ("company_id", "=", self.env.company.id),
++                ("tool", "=", "flow"), ("flow_key", "=", self._flow_key(text))]
++        told = ""
++        good = self._flow_history(self._flow_key(text)).filtered(lambda op: op.tool == "flow")[:1]
++        bad = self.sudo().search([*mine, ("state", "=", "refused"), ("id", ">", good.id or 0)], order="id desc", limit=1)
++        for op, said in (
++            (good, "A person approved this flow for an earlier request with this wording. Send the same "
++                   "one if it does exactly what is asked now, and correct it if it does not"),
++            (bad, "A person did not want what this one did. Look for what it did beyond or against the request"),
++        ):
++            content = json.dumps(op.arguments["flow"], ensure_ascii=False) if op else ""
++            if content and len(content) <= MAX_SHOWN:
++                told += f"\n{said}{f' ({op.answer})' if op.answer else ''}: {content}"
++        return told
++
+     @api.model
+     def _flow_foresee(self, tool, arguments):
+         """What it would leave in Odoo, in a way that can be compared. Nothing of it stays."""
+diff --git a/addons/odoo_ai_skillforge/tests/test_flow.py b/addons/odoo_ai_skillforge/tests/test_flow.py
+index 969ca78..df1dd01 100644
+--- a/addons/odoo_ai_skillforge/tests/test_flow.py
++++ b/addons/odoo_ai_skillforge/tests/test_flow.py
+@@ -166,6 +166,25 @@ class TestFlow(ChatCase):
+         self.city("Avila")
+         self.assertTrue(self.ask(self.text("Avila"))[1])
+ 
++    def test_earlier_flows_are_told(self):
++        Operation = self.env["skillforge.operation"].with_user(self.marta)
++        text = self.text("Avila", 5)
++        self.assertFalse(Operation._flow_earlier(text))
++        self.teach("Lugo", 1)
++        self.assertIn('"need"', Operation._flow_earlier(text))
++        other = {"steps": [{"create": "res.partner", "values": {"name": "$1", "color": "$2"}}]}
++        self.ask(text, other)[1].with_user(self.marta).action_refuse("Sobra el contacto")
++        told = Operation._flow_earlier(text)
++        self.assertIn('"need"', told)
++        self.assertIn("Sobra el contacto", told)
++        self.assertFalse(self.env["skillforge.operation"].with_user(self.ana)._flow_earlier(text))
++
++    def test_unknown_operation(self):
++        self.city("Lugo")
++        content = {"steps": [{"create": "res.partner", "values": {
++            "name": "$1", "color": {"round": [{"div": ["$2", 2]}]}}}]}
++        self.assertIn("div", self.ask(self.text("Lugo"), content)[0]["error"])
++
+     def test_refusal_forgets(self):
+         self.learn()
+         self.city("Avila")
+diff --git a/addons/odoo_ai_skillforge/tools/flow.py b/addons/odoo_ai_skillforge/tools/flow.py
+index 188294c..791ed29 100644
+--- a/addons/odoo_ai_skillforge/tools/flow.py
++++ b/addons/odoo_ai_skillforge/tools/flow.py
+@@ -37,7 +37,7 @@ $1, $2, $3… in the order in which they appear, and each one must be used. Step
+ every record that fits (it stops if there are more than 500). Add "one": true when there must be exactly one, \
+ which gives the record itself, or "top": NUMBER with "order" to keep the first ones. Each record has id and the fields asked for; a relation is its number
+ {"set": EXPR, "as": "name"}
+-{"need": CONDITION, "else": "why it stops"}: a CONDITION is a comparison, never a list or a number
++{"need": CONDITION, "else": "why it stops"}: a CONDITION is a comparison; an empty list, 0 and null count as false
+ {"if": CONDITION, "then": [steps], "else": [steps]}
+ {"for": "$rows", "as": "row", "do": [steps]}
+ {"create": "sale.order", "values": {"partner_id": "$c.id", "order_line": LIST OF RECORDS}, "as": "new"}
+@@ -52,7 +52,7 @@ An EXPR is a number, true, false, null, a text, "$name", "$name.field", or an ob
+ {"sum": "$rows", "of": EXPR with $it}, {"each": "$rows", "when": CONDITION with $it, "give": EXPR or {field: EXPR}}, \
+ {"group": "$rows", "by": EXPR with $it} (a list of records with key and rows), \
+ {"sort": "$rows", "by": EXPR with $it, "desc": true}, {"take": ["$rows", how many]}, {"range": N} (the list 1, 2… N, to repeat N times). \
+-The lines of a new document go inside its values, as a list of objects. A day is a text such as 2027-01-31. Records are not reached through a relation: find them. Never write the values of the request inside the flow, and write only the fields that the request asks for."""
++The lines of a new document go inside its values, as a list of objects. A day is a text such as 2027-01-31. Records are not reached through a relation: find them. A relation can be written with its number or its exact name. Never write the values of the request inside the flow. Write only the fields that the request names and the ones that Odoo needs: no date, origin, salesperson, team or note of your own."""
+ 
+ 
+ class FlowError(ValueError):
+@@ -188,7 +188,8 @@ class _Checker:
+             "not": (1, 1), "if": (3, 3), "in": (2, 2), "take": (2, 2)}.get(name, (2, 2) if name in COMPARE else (1, 12))
+         if not low <= len(args) <= high:
+             raise FlowError(f"{name} has another number of parts")
+-        self.expr(args, names, depth + 1)
++        for item in args:
++            self.expr(item, names, depth + 1)
+ 
+     def give(self, e, names, depth):
+         """An expression, or a whole record: only where a list of records can go."""
+@@ -419,9 +420,7 @@ class _Runner:
+ 
+     @staticmethod
+     def truth(x):
+-        if type(x) is not bool:
+-            raise FlowError("A condition has to be true or false")
+-        return x
++        return bool(x)
+ 
+     def values(self, given, names):
+         return {field: self.expr(e, names) for field, e in given.items()}
+diff --git a/lab/flow_odoo.py b/lab/flow_odoo.py
+index fa94a1f..e684a5c 100644
+--- a/lab/flow_odoo.py
++++ b/lab/flow_odoo.py
+@@ -40,6 +40,7 @@ KEEP = {
+     "product.supplierinfo": "partner_id product_tmpl_id price",
+     "mail.activity": "res_model res_id summary date_deadline user_id",
+ }
++MIRRORED = {"default_code", "barcode", "standard_price", "weight", "volume"}
+ IGNORED = {"write_date", "date_order", "access_token", "last_seen", "name"}
+ params = env["ir.config_parameter"].sudo()
+ params.set_str("skillforge.ai_url", "https://ai-gateway.vercel.sh/v1")
+@@ -68,10 +69,27 @@ def paid(provider, path, method="POST", **kw):
+         return data
+ 
+ 
++def one_variant(rows):
++    """A product with one variant keeps these values in both places. They are told in the variant."""
++    out, changed = [], {}
++    for r in rows:
++        if r["kind"] != "changed":
++            out.append(r)
++            continue
++        template = env["product.template"].browse(r["id"]) if r["model"] == "product.template" else None
++        for name, value in r["after"].items():
++            where = (r["model"], r["id"])
++            if template and name in MIRRORED and len(template.product_variant_ids) == 1:
++                where = ("product.product", template.product_variant_ids.id)
++            changed.setdefault(where, {})[name] = value
++    return out + [dict(model=m, id=i, kind="changed", after=after) for (m, i), after in changed.items()]
++
++
+ def fingerprint(rows):
+     """What changed, without the numbers of the new records."""
+     rows = [r for r in rows if values.is_worth_telling(env[r["model"]])]
+     new = {(r["model"], r["id"]) for r in rows if r["kind"] == "created"}
++    rows = one_variant(rows)
+     out = []
+     for r in rows:
+         model, told = env[r["model"]], {}
+@@ -130,7 +148,7 @@ def family(make):
+         # Only that the reference solutions work. The system is not asked anything.
+         made = [make(module.World(actor, random.Random(f"check{i}"), i)) for i in range(12)]
+         effects = [expected(solution) for _, solution in made]
+-        return {"family": make.__name__, "empty": sum(not e for e in effects), "text": made[0][0], "first": effects[0][:3]}
++        return {"family": make.__name__, "empty": sum(not e for e in effects), "texts": [text for text, _ in made], "first": effects[0][:6]}
+     notes = []
+     rng = random.Random(f"{SPEC['seed']}{make.__name__}")
+     chats = actor["skillforge.chat"]

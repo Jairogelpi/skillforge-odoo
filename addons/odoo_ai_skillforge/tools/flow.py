@@ -37,7 +37,7 @@ $1, $2, $3… in the order in which they appear, and each one must be used. Step
 every record that fits (it stops if there are more than 500). Add "one": true when there must be exactly one, \
 which gives the record itself, or "top": NUMBER with "order" to keep the first ones. Each record has id and the fields asked for; a relation is its number
 {"set": EXPR, "as": "name"}
-{"need": CONDITION, "else": "why it stops"}: a CONDITION is a comparison, never a list or a number
+{"need": CONDITION, "else": "why it stops"}: a CONDITION is a comparison; an empty list, 0 and null count as false
 {"if": CONDITION, "then": [steps], "else": [steps]}
 {"for": "$rows", "as": "row", "do": [steps]}
 {"create": "sale.order", "values": {"partner_id": "$c.id", "order_line": LIST OF RECORDS}, "as": "new"}
@@ -52,7 +52,7 @@ An EXPR is a number, true, false, null, a text, "$name", "$name.field", or an ob
 {"sum": "$rows", "of": EXPR with $it}, {"each": "$rows", "when": CONDITION with $it, "give": EXPR or {field: EXPR}}, \
 {"group": "$rows", "by": EXPR with $it} (a list of records with key and rows), \
 {"sort": "$rows", "by": EXPR with $it, "desc": true}, {"take": ["$rows", how many]}, {"range": N} (the list 1, 2… N, to repeat N times). \
-The lines of a new document go inside its values, as a list of objects. A day is a text such as 2027-01-31. Records are not reached through a relation: find them. Never write the values of the request inside the flow, and write only the fields that the request asks for."""
+The lines of a new document go inside its values, as a list of objects. A day is a text such as 2027-01-31. Records are not reached through a relation: find them. A relation can be written with its number or its exact name. Never write the values of the request inside the flow. Write only the fields that the request names and the ones that Odoo needs: no date, origin, salesperson, team or note of your own."""
 
 
 class FlowError(ValueError):
@@ -188,7 +188,8 @@ class _Checker:
             "not": (1, 1), "if": (3, 3), "in": (2, 2), "take": (2, 2)}.get(name, (2, 2) if name in COMPARE else (1, 12))
         if not low <= len(args) <= high:
             raise FlowError(f"{name} has another number of parts")
-        self.expr(args, names, depth + 1)
+        for item in args:
+            self.expr(item, names, depth + 1)
 
     def give(self, e, names, depth):
         """An expression, or a whole record: only where a list of records can go."""
@@ -419,9 +420,7 @@ class _Runner:
 
     @staticmethod
     def truth(x):
-        if type(x) is not bool:
-            raise FlowError("A condition has to be true or false")
-        return x
+        return bool(x)
 
     def values(self, given, names):
         return {field: self.expr(e, names) for field, e in given.items()}

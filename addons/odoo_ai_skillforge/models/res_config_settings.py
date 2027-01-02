@@ -19,6 +19,7 @@ from .skillforge_ai import (
     PARAM_URL,
 )
 from .skillforge_connection import PARAM_CLOSED
+from .skillforge_operation import PARAM_STOPPED
 from .skillforge_usage import PARAM_LIMIT
 
 _logger = logging.getLogger(__name__)
@@ -28,6 +29,7 @@ class ResConfigSettings(models.TransientModel):
     _inherit = "res.config.settings"
 
     skillforge_apps_open = fields.Boolean("People can connect their own AI")
+    skillforge_stopped = fields.Boolean("Stop everything that the AI changes", config_parameter=PARAM_STOPPED)
     skillforge_ai_provider = fields.Selection(
         [
             *((key, name) for key, (name, __) in llm_client.PROVIDERS.items()),

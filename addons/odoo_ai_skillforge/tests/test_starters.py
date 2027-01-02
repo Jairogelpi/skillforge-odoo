@@ -73,6 +73,37 @@ class TestStarters(SkillforgeCase):
             rule,
         )
 
+    def test_a_button_that_opens_a_window(self):
+        order = self.order(price=100)
+        order.order_line.product_id.invoice_policy = "order"
+        # Sent, it is confirmed with another button of the same name.
+        order.state = "sent"
+        self.assertDone(self.ask("press_button", model="sale.order", ids=order.ids, button="action_confirm"))
+        button = next(n for n, b in self.env["skillforge.tools"]._buttons(order).items() if n.isdigit())
+        press = {"model": "sale.order", "ids": order.ids, "button": button}
+        told = self.ask("press_button", **press)
+        outcome = told[0] if isinstance(told, tuple) else told
+        self.assertFalse(outcome["ok"])
+        self.assertIn("advance_payment_method", outcome["error"])
+        self.assertIn("create_invoices", outcome["error"])
+        self.assertFalse(order.invoice_ids)
+        # A wrong button leaves nothing behind.
+        self.ask("press_button", **press, window={"values": {}, "button": "unlink"})
+        self.assertFalse(order.invoice_ids)
+        fill = {"advance_payment_method": "percentage", "amount": 40}
+        self.assertDone(self.ask("press_button", **press, window={"values": fill, "button": "create_invoices"}))
+        self.assertEqual(order.invoice_ids.amount_untaxed, order.amount_untaxed * 0.4)
+
+    def test_windows_that_stay_closed(self):
+        tools = self.env["skillforge.tools"]
+        for model in ("mail.compose.message", "res.config.settings", "res.partner", "nothing"):
+            self.assertIsNone(tools._window_model({"target": "new", "res_model": model}))
+        action = self.env["ir.actions.act_window"].create({
+            "name": "x", "res_model": "sale.advance.payment.inv", "target": "new",
+            "group_ids": [(6, 0, self.env.ref("base.group_system").ids)],
+        })
+        self.assertEqual(tools.with_user(self.ana)._window_action(action.id), {})
+
     def test_big_order_and_loss(self):
         rule = self.on("big_order", 5000, "sale.order")
         order = self.order(price=9000, cost=1)

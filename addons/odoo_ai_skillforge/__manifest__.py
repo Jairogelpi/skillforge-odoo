@@ -3,7 +3,7 @@
 {
     "name": "SkillForge",
     "summary": "AI in your Odoo, for less money and with your OK",
-    "version": "20.0.2.7.0",
+    "version": "20.0.2.8.0",
     "category": "Productivity",
     "author": "jairogelpi",
     "website": "https://github.com/Jairogelpi/skillforge-odoo",
@@ -21,6 +21,7 @@
         "views/skillforge_usage_views.xml",
         "views/res_config_settings_views.xml",
         "views/res_users_views.xml",
+        "views/skillforge_process_views.xml",
         "views/skillforge_menus.xml",
     ],
     "assets": {

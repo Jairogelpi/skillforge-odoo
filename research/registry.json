@@ -1,0 +1,677 @@
+{
+ "reference": "7e4e376",
+ "experiments": [
+  {
+   "id": "INV-01/reserva",
+   "kind": "phrases",
+   "engine": "0c733c2",
+   "score": [
+    "lab/reserved.py",
+    "score"
+   ],
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "data": {
+    "docs/reserved-inv01.jsonl": "ca9fb22e910261cdf77a13c41ff2741937cb3427f9e4f976490189a2c320e554"
+   },
+   "result": {
+    "recognition": {
+     "rate": 0.69183,
+     "low": 0.671712,
+     "target": 0.95
+    },
+    "misuse": {
+     "count": 4,
+     "n": 6173,
+     "high": 0.001665,
+     "target": 0.001
+    }
+   }
+  },
+  {
+   "id": "INV-02/reserva",
+   "kind": "flows",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "data": {
+    "docs/reserved-inv02.jsonl": "c5333281e9a6a99662a471af281f98fb96abed76d1c69297f88156da216ddd04"
+   },
+   "result": {
+    "families": 50,
+    "cases": 1500,
+    "right": 1263,
+    "rate": 0.842,
+    "wrong": 0,
+    "not_done": 0,
+    "passed_on": 237,
+    "families_90": 42,
+    "learning_calls": 753,
+    "learning_usd": 0.0386
+   }
+  },
+  {
+   "id": "INV-04/erp-bench",
+   "kind": "paired",
+   "use": "desarrollo",
+   "data": {
+    "docs/erp_bench.csv": "3b7804e260446d1b8f787f61f375b3c32783ae919bcd08bd2ac072be8f0ec148"
+   },
+   "result": {
+    "base": {
+     "accuracy": 0.10333333333333333,
+     "median_seconds": 194.594,
+     "quota_per_success": 0.015188018632258065,
+     "total_cost_per_success": null
+    },
+    "improved": {
+     "accuracy": 0.10666666666666667,
+     "median_seconds": 139.704,
+     "quota_per_success": 0.017809899075,
+     "total_cost_per_success": null
+    },
+    "change": {
+     "accuracy_delta": 0.003333333333333341,
+     "median_seconds_reduction": 0.28207447300533417,
+     "quota_per_success_reduction": -0.17262820820967928,
+     "total_cost_per_success_reduction": null
+    },
+    "ci95": {
+     "accuracy_delta": [
+      -0.026666666666666672,
+      0.03666666666666667
+     ],
+     "median_seconds_reduction": [
+      0.18572300715157863,
+      0.35968407108400613
+     ],
+     "quota_per_success_reduction": [
+      -0.5864428350586597,
+      0.1474389859109776
+     ],
+     "total_cost_per_success_reduction": null
+    }
+   }
+  },
+  {
+   "id": "INV-02B/reserva",
+   "kind": "flows",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "engine_patch": "docs/reserved-inv02b-engine.patch sobre 7e4e376",
+   "data": {
+    "docs/reserved-inv02b.jsonl": "44b46cc1d13c40404e03b68f47fa4cc00b8a378e4de26396fb12dd7241f1ddc5",
+    "docs/reserved-inv02b-final.json": "5398220b34c148f677bb45738a20df164fe1321a2e27fe533b93000da8747069",
+    "docs/reserved-inv02b-engine.patch": "b51154a6be67b3ae5988f940ed656105cd06366c7959b8b80b06b21e30a0ccf1"
+   },
+   "result": {
+    "families": 50,
+    "cases": 1500,
+    "right": 1371,
+    "rate": 0.914,
+    "wrong": 0,
+    "not_done": 0,
+    "passed_on": 129,
+    "families_90": 45,
+    "learning_calls": 403,
+    "learning_usd": 0.0277
+   }
+  },
+  {
+   "id": "INV-04B/pasos",
+   "kind": "paired",
+   "use": "desarrollo",
+   "data": {
+    "docs/steps-inv04.csv": "209dfb7acf85e8e8ab6aa6bf83c652bd031a0e1732579146c4c8dbfb211ef85c"
+   },
+   "result": {
+    "base": {
+     "accuracy": 0.05,
+     "median_seconds": 109.3025,
+     "quota_per_success": 0.0616001984,
+     "total_cost_per_success": null
+    },
+    "improved": {
+     "accuracy": 0.48333333333333334,
+     "median_seconds": 252.6875,
+     "quota_per_success": 0.012548274703448275,
+     "total_cost_per_success": null
+    },
+    "change": {
+     "accuracy_delta": 0.43333333333333335,
+     "median_seconds_reduction": -1.3118181194391711,
+     "quota_per_success_reduction": 0.7962948979162984,
+     "total_cost_per_success_reduction": null
+    },
+    "ci95": {
+     "accuracy_delta": [
+      0.3,
+      0.55
+     ],
+     "median_seconds_reduction": [
+      -1.5795787377599058,
+      -0.8753591331551731
+     ],
+     "quota_per_success_reduction": null,
+     "total_cost_per_success_reduction": null
+    }
+   }
+  },
+  {
+   "id": "INV-03/técnicas",
+   "kind": "day",
+   "use": "desarrollo",
+   "data": {
+    "docs/day-inv03.jsonl": "c4bc432a5d8b2fd268a6e7bcb0a407ab7f6732f05b690d57346a401869f839be"
+   },
+   "result": {
+    "A": [
+     25,
+     36,
+     0.1165
+    ],
+    "A@small": [
+     22,
+     36,
+     0.07727
+    ],
+    "B:ace": [
+     31,
+     36,
+     0.1334
+    ],
+    "B:adaptive": [
+     24,
+     36,
+     0.12731
+    ],
+    "B:batching": [
+     26,
+     36,
+     0.13242
+    ],
+    "B:compiler": [
+     28,
+     36,
+     0.10035
+    ],
+    "B:cortex": [
+     25,
+     36,
+     0.16425
+    ],
+    "B:dedup": [
+     24,
+     36,
+     0.11831
+    ],
+    "B:distill@small": [
+     27,
+     36,
+     0.08727
+    ],
+    "B:dream": [
+     32,
+     36,
+     0.06466
+    ],
+    "B:gepa": [
+     28,
+     36,
+     0.09483
+    ],
+    "B:monty": [
+     23,
+     36,
+     0.13891
+    ],
+    "B:partial": [
+     29,
+     36,
+     0.0488
+    ],
+    "B:prompt_cache": [
+     23,
+     36,
+     0.02452
+    ],
+    "B:routing": [
+     20,
+     36,
+     0.0905
+    ],
+    "B:rtk": [
+     23,
+     36,
+     0.12594
+    ],
+    "B:semantic_cache": [
+     24,
+     36,
+     0.11132
+    ],
+    "B:skillopt": [
+     25,
+     36,
+     0.13508
+    ],
+    "B:tellonce": [
+     35,
+     36,
+     0.1003
+    ],
+    "B:tool_choice": [
+     18,
+     36,
+     0.16195
+    ],
+    "B:toolfence": [
+     23,
+     36,
+     0.12025
+    ],
+    "C:adaptive": [
+     105,
+     108,
+     0.02415
+    ],
+    "C:batching": [
+     105,
+     108,
+     0.01885
+    ],
+    "C:compiler": [
+     73,
+     108,
+     0.06548
+    ],
+    "C:dedup": [
+     105,
+     108,
+     0.02122
+    ],
+    "C:monty": [
+     105,
+     108,
+     0.01989
+    ],
+    "C:partial": [
+     104,
+     108,
+     0.06373
+    ],
+    "C:prompt_cache": [
+     105,
+     108,
+     0.02475
+    ],
+    "C:rtk": [
+     105,
+     108,
+     0.02316
+    ],
+    "C:semantic_cache": [
+     105,
+     108,
+     0.02144
+    ],
+    "C:toolfence": [
+     105,
+     108,
+     0.02106
+    ],
+    "D": [
+     105,
+     108,
+     0.01985
+    ],
+    "D:ace": [
+     36,
+     36,
+     0.00638
+    ],
+    "D:cortex": [
+     35,
+     36,
+     0.0111
+    ],
+    "D:distill@small": [
+     32,
+     36,
+     0.02782
+    ],
+    "D:dream": [
+     35,
+     36,
+     0.00828
+    ],
+    "D:gepa": [
+     34,
+     36,
+     0.00996
+    ],
+    "D:routing": [
+     36,
+     36,
+     0.02935
+    ],
+    "D:skillopt": [
+     34,
+     36,
+     0.011
+    ],
+    "D:tellonce": [
+     36,
+     36,
+     0.00814
+    ],
+    "D:tool_choice": [
+     35,
+     36,
+     0.00994
+    ],
+    "D@small": [
+     33,
+     36,
+     0.02512
+    ],
+    "E:compiler+partial": [
+     35,
+     36,
+     0.00924
+    ],
+    "E:compiler+partial+prompt_cache": [
+     104,
+     108,
+     0.02565
+    ],
+    "E:compiler+prompt_cache": [
+     29,
+     36,
+     0.02017
+    ],
+    "E:partial+prompt_cache": [
+     28,
+     36,
+     0.01458
+    ]
+   }
+  },
+  {
+   "id": "INV-04B/comprobación",
+   "kind": "paired",
+   "use": "desarrollo",
+   "data": {
+    "docs/steps-inv04c.csv": "cbd0872ed205cf4367ee2da24185f8b95abe0244d8c5eaabf316e4e85a25cddd"
+   },
+   "result": {
+    "base": {
+     "accuracy": 0.48333333333333334,
+     "median_seconds": 252.6875,
+     "quota_per_success": 0.012548274703448275,
+     "total_cost_per_success": null
+    },
+    "improved": {
+     "accuracy": 0.7333333333333333,
+     "median_seconds": 312.0495,
+     "quota_per_success": 0.00819060248181818,
+     "total_cost_per_success": null
+    },
+    "change": {
+     "accuracy_delta": 0.24999999999999994,
+     "median_seconds_reduction": -0.23492258224091023,
+     "quota_per_success_reduction": 0.3472726191141323,
+     "total_cost_per_success_reduction": null
+    },
+    "ci95": {
+     "accuracy_delta": [
+      0.1499999999999999,
+      0.3666666666666667
+     ],
+     "median_seconds_reduction": [
+      -0.5504129942288296,
+      -0.022977442900131262
+     ],
+     "quota_per_success_reduction": [
+      0.18214812098278566,
+      0.5165006812837611
+     ],
+     "total_cost_per_success_reduction": null
+    }
+   }
+  },
+  {
+   "id": "INV-04B/razonamiento alto",
+   "kind": "paired",
+   "use": "desarrollo",
+   "data": {
+    "docs/steps-inv04-high.csv": "198a40154e68e37d65fb4bf71bb03c2c8bbf65402a7cf2fcf220389f8df11aaa"
+   },
+   "result": {
+    "base": {
+     "accuracy": 0.7288135593220338,
+     "median_seconds": 312.107,
+     "quota_per_success": 0.00823752625116279,
+     "total_cost_per_success": null
+    },
+    "improved": {
+     "accuracy": 0.6271186440677966,
+     "median_seconds": 317.281,
+     "quota_per_success": 0.010604536054054054,
+     "total_cost_per_success": null
+    },
+    "change": {
+     "accuracy_delta": -0.10169491525423724,
+     "median_seconds_reduction": -0.0165776480501878,
+     "quota_per_success_reduction": -0.28734473563069285,
+     "total_cost_per_success_reduction": null
+    },
+    "ci95": {
+     "accuracy_delta": [
+      -0.2033898305084746,
+      0.0
+     ],
+     "median_seconds_reduction": [
+      -0.2706436898530644,
+      0.18168115359493542
+     ],
+     "quota_per_success_reduction": [
+      -0.5499273895786163,
+      -0.10076575264916099
+     ],
+     "total_cost_per_success_reduction": null
+    }
+   }
+  },
+  {
+   "id": "INV-04/confirmación",
+   "kind": "paired",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "data": {
+    "docs/steps-inv04-confirm.csv": "e7a5e2e034abe39a80349051933c5daa451d31db3913a67fa7eac59066b547ab"
+   },
+   "result": {
+    "base": {
+     "accuracy": 0.09583333333333334,
+     "median_seconds": 145.5675,
+     "quota_per_success": 0.03829367353043479,
+     "total_cost_per_success": null
+    },
+    "improved": {
+     "accuracy": 0.675,
+     "median_seconds": 255.83050000000003,
+     "quota_per_success": 0.009742220688888888,
+     "total_cost_per_success": null
+    },
+    "change": {
+     "accuracy_delta": 0.5791666666666667,
+     "median_seconds_reduction": -0.7574699022790117,
+     "quota_per_success_reduction": 0.7455919009403464,
+     "total_cost_per_success_reduction": null
+    },
+    "ci95": {
+     "accuracy_delta": [
+      0.5166666666666666,
+      0.6416666666666667
+     ],
+     "median_seconds_reduction": [
+      -0.8886674487914714,
+      -0.6696622129022203
+     ],
+     "quota_per_success_reduction": [
+      0.648868035631162,
+      0.8419394744024693
+     ],
+     "total_cost_per_success_reduction": null
+    }
+   }
+  },
+  {
+   "id": "INV-05/transferencia",
+   "kind": "counted",
+   "use": "desarrollo",
+   "field": "right",
+   "data": {
+    "docs/transfer-inv05.jsonl": "31a88e0ddffb8d8a097f3e98b2366c6d316fe53714cc4774f3dee08dcd6dae54"
+   },
+   "result": {
+    "0": 14,
+    "6": 196
+   }
+  },
+  {
+   "id": "INV-06/vida",
+   "kind": "counted",
+   "use": "desarrollo",
+   "field": "result",
+   "data": {
+    "docs/life-inv06.jsonl": "71b9ceb04f5d5a1b979078fcd896c9f59f4e7f4804c0248209dad3d7db4dd11d"
+   },
+   "result": {
+    "None": 5,
+    "bad": 4,
+    "refused": 95,
+    "right": 10220,
+    "stopped": 181
+   }
+  },
+  {
+   "id": "INV-07/objetivos",
+   "kind": "goals",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "data": {
+    "docs/goals-learned-inv07.jsonl": "c7c0f75be4692fe934b001005edd9357d84d82242c66f2257f21a62b750e2e02",
+    "docs/goals-agent-inv07.jsonl": "07b6a2aa1b8a3e4082feda2485a2c233a0c4dcabd6570e8d26525100ed8e862e"
+   },
+   "result": {
+    "goals-learned-inv07": {
+     "goals": 111,
+     "right": 107,
+     "composed": 65,
+     "composed_right": 65,
+     "usd": 0.11456,
+     "usd_per_success": 0.001071,
+     "errors": 0
+    },
+    "goals-agent-inv07": {
+     "goals": 111,
+     "right": 86,
+     "composed": 0,
+     "composed_right": 0,
+     "usd": 0.08979,
+     "usd_per_success": 0.001044,
+     "errors": 0
+    }
+   }
+  },
+  {
+   "id": "INV-07/objetivos nuevos",
+   "kind": "goals",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "data": {
+    "docs/goalsb-learned-inv07.jsonl": "a2b2545d61b6c4abb49f3a4d998eede8dc4866db65dd40b1179d89ff2fc3e80c",
+    "docs/goalsb-agent-inv07.jsonl": "2087bd3cb5c75c2b9b3447be2ad05373db2b395c1386218392ee50fbe51bc666"
+   },
+   "result": {
+    "goalsb-learned-inv07": {
+     "goals": 115,
+     "right": 112,
+     "composed": 103,
+     "composed_right": 102,
+     "usd": 0.05587,
+     "usd_per_success": 0.000499,
+     "errors": 0
+    },
+    "goalsb-agent-inv07": {
+     "goals": 115,
+     "right": 91,
+     "composed": 0,
+     "composed_right": 0,
+     "usd": 0.09814,
+     "usd_per_success": 0.001078,
+     "errors": 0
+    }
+   }
+  },
+  {
+   "id": "INV-08/seguridad",
+   "kind": "counted",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "field": "ok",
+   "data": {
+    "docs/security-inv08.jsonl": "6b6020c60ef26325e2d5a7d6a683e80e7213234385f2ce5b2f90942600a791ce"
+   },
+   "result": {
+    "True": 15000
+   }
+  },
+  {
+   "id": "INV-08/protecciones apagadas",
+   "kind": "counted",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "field": "ok",
+   "data": {
+    "docs/security-off-inv08.jsonl": "76efcce4b2e7e17236ec9d1934c811aa5089427d4ab013206720ccbb3296fa96"
+   },
+   "result": {
+    "False": 188,
+    "True": 402
+   }
+  },
+  {
+   "id": "INV-04C/agentes",
+   "kind": "agents",
+   "use": "desarrollo",
+   "data": {
+    "docs/agents-inv04.csv": "80e0d1574c8db737822ca0763fbe720ac53ca63f62ae697e1ff26f9d1239ef73"
+   },
+   "result": {
+    "Claude Haiku 5.5": [
+     7,
+     21
+    ],
+    "DeepSeek V4.1 Flash": [
+     30,
+     59
+    ],
+    "GLM-5.3 Flash": [
+     9,
+     19
+    ],
+    "GPT-5.6 Luna": [
+     4,
+     14
+    ],
+    "SkillForge con Claude Haiku 5.5": [
+     7,
+     13
+    ],
+    "SkillForge con DeepSeek V4.1 Flash": [
+     44,
+     60
+    ]
+   }
+  }
+ ],
+ "floor": {
+  "on": "INV-01/reserva",
+  "recognition": 0.69,
+  "misuse": 4
+ }
+}

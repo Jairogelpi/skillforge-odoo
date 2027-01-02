@@ -1,17 +1,22 @@
 # Copyright 2026 jairogelpi
 
+import re
 from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from ..tools import compact, fence, flow, llm_client, schema
+from ..tools import compact, fence, flow, llm_client, retell, schema
 from .skillforge_ai import PARAM_QUICK
 from .skillforge_rule import MANAGER
 from .skillforge_tools import INSTRUCTIONS
 
 KEPT_DAYS = 30
-MAX_STEPS = 16
+YES = re.compile(r"(?:s[ií]|yes|ok|okay|vale|claro|correcto|exacto|adelante|hazlo|de acuerdo)(?:[ ,]+(?:s[ií]|vale|hazlo|adelante|por favor|porfa|gracias|please))*[.! ]*", re.I)
+# All the 257 tasks of ERP-Bench that failed twice ran out of the first 16. It goes on only while it gets something new.
+FIRST_STEPS = 16
+MAX_STEPS = 60
+PATIENCE = 4
 MAX_ANSWER = 40000
 MAX_KEPT_TEXT = 4000
 MAX_TEXT = 20000
@@ -23,6 +28,12 @@ FORGOTTEN_AFTER = timedelta(minutes=5)
 FRESH_TURNS = 2
 MIN_OLD = 2000
 AGAIN = "That answer was not good enough. Look at it again from the start, more carefully."
+# In long tasks almost everything was right and one condition was forgotten.
+MIN_TO_REVIEW = 3
+REVIEW = """Before you finish, go through what the person asked, condition by condition, with the limits and \
+notes that you found on the way. Read again in Odoo what is there now, and check each one: amounts and \
+quantities, dates and what has to come before what, references between documents, states, and what had to be \
+cancelled or left alone. Correct what is not right. Then give the final answer, without telling about this check."""
 OLD = "(Old data, left out. Ask for it again if you need it.)"
 
 HERE = f"""{INSTRUCTIONS}
@@ -296,6 +307,30 @@ class SkillforgeChat(models.Model):
         repeated = len(requests) >= 2 and requests[-1] == requests[-2]
         return repeated or wrong >= MAX_WRONG or self.steps >= MAX_QUICK_STEPS
 
+    def _has_to_review(self, tools):
+        """Whether it says that it ends something long that it has not checked yet."""
+        messages = self.messages or []
+        start = max((i for i, m in enumerate(messages) if m["role"] == "user"), default=0)
+        if messages[start]["text"] == REVIEW or self.trying:
+            return False
+        named = (tools._find(c["name"]) for m in messages[start:] for c in m.get("calls") or [])
+        return sum(bool(tool and not tool.reads) for tool in named) >= MIN_TO_REVIEW
+
+    def _gets_on(self):
+        """Whether one of its last answers got something that it had not asked for before."""
+        messages = self.messages or []
+        start = max((i for i, m in enumerate(messages) if m["role"] == "user"), default=0)
+        failed = {a["id"] for m in messages[start:] if m["role"] == "tool" for a in m["answers"] if a.get("failed")}
+        known, new = [], []
+        for message in messages[start:]:
+            if message["role"] == "assistant":
+                fresh = [(c["name"], c["input"]) for c in message["calls"]
+                         if c["id"] not in failed and (c["name"], c["input"]) not in known]
+                known += fresh
+                new.append(bool(fresh))
+        # The final review starts to count again, and it has not had its chance yet.
+        return len(new) < PATIENCE or any(new[-PATIENCE:])
+
     def _lighten(self):
         """The messages, without the data of long ago.
 
@@ -458,9 +493,19 @@ class SkillforgeChat(models.Model):
             },
         ]
 
+    def _confirmed(self, request):
+        """What was asked just before, if the person says yes, or which one, and nothing more."""
+        before = self.entries[-2] if len(self.entries) > 1 else {}
+        asked, which = before.get("change"), before.get("which")
+        if which:
+            chosen = retell.pick(request, [label for label, _ in which])
+            return None if chosen is None else ("procedure", which[chosen][1])
+        if asked and YES.fullmatch(request.strip()):
+            return "procedure", asked
+
     def _advance(self, tools):
         """One answer of the AI, with everything it asks for in it."""
-        if self.steps >= MAX_STEPS:
+        if self.steps >= MAX_STEPS or self.steps >= FIRST_STEPS and not self._gets_on():
             self._fail("steps")
             # It goes on only if the person says how.
             self.messages = [*(self.messages or []), {"role": "assistant", "text": "", "calls": []}]
@@ -471,13 +516,40 @@ class SkillforgeChat(models.Model):
             for tool in tools._allowed()
         ]
         request = next(e["text"] for e in reversed(self.entries) if e["kind"] == "me")
+        if self.steps == 1 and not self.trying:
+            operations = tools.env["skillforge.operation"]
+            tool, told = self._confirmed(request) or operations._flow_retell(self, request) or (None, None)
+            if tool in ("ask", "which"):
+                key = {"change": told}
+                if tool == "which":
+                    # The person knows it by its name, not by its number.
+                    (label, plain), key = told[0], {"which": told} if len(told) > 1 else {"change": told[0][1]}
+                    say = re.sub(r"#\d+", f"**{label}**" if len(told) == 1 else "…", plain, count=1)
+                else:
+                    say = told
+                say = say[:1].upper() + say[1:]
+                question = self.env._("Do you want me to do this? %s", say)
+                if "which" in key:
+                    names = "\n".join(f"{i}. {label}" for i, (label, _) in enumerate(told, 1))
+                    question = self.env._("There are several with that name. Which one is it for? %(change)s\n\n%(names)s", change=say, names=names)
+                self.entries = [*self.entries, {"kind": "say", "text": question, **key}]
+                self.messages = [*self.messages, {"role": "assistant", "text": question, "calls": []}]
+                return
+            # Found by its name or put together here, somebody has to see it, also in the automatic mode.
+            review = {"request": request, "observations": self.observations} if tool in ("named", "compose") else False
+            if tool == "compose":
+                if operations._flow_propose(self, request, request, "flow", review, told):
+                    return
+                told = None
+            if told and operations._flow_propose(self, told, request, "procedure" if review else tool, review):
+                return
         guides = tools.env["skillforge.guide"]
         instructions = HERE + guides._tell_ai(request if not self.trying else "")
         if "#" in request:
             instructions += (
                 "\nFor explicit scalar edits with #IDs, prefer procedure with the exact request and "
                 "one step per record. Separate clauses with semicolons in the original request. "
-                "If unavailable, use normal tools. Do not retry a blocked or pending change."
+                "If unavailable, use flow if it is explained below, or else normal tools. Do not retry a blocked or pending change."
             )
         known = flow.read(request)
         if known and known[1] and not self.trying and tools.env["skillforge.usage"]._is_saving():
@@ -486,6 +558,7 @@ class SkillforgeChat(models.Model):
                 "can be learned. Look at the names of the fields and documents first if you do not know "
                 "them. No flow is learned yet, so send it written. If flow cannot do it, use normal tools. "
                 f"{flow.GUIDE}\nIn this request: {flow.tell(known[1])}"
+                + tools.env["skillforge.operation"]._flow_earlier(request)
             )
         if self.level == "quick" and (
             self._is_stuck() or not self.env["skillforge.usage"]._is_saving()
@@ -519,6 +592,9 @@ class SkillforgeChat(models.Model):
             {"role": "assistant", "text": reply["text"], "calls": reply["calls"], **raw},
         ]
         entries, answers = list(self.entries or []), []
+        if not reply["calls"] and self._has_to_review(tools):
+            self.messages = [*self.messages, {"role": "user", "text": REVIEW}]
+            return
         if reply["text"]:
             entries.append({"kind": "say", "text": reply["text"]})
         exposed = self.exposed or any(m["role"] == "tool" for m in self.messages)

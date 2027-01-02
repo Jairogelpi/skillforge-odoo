@@ -43,6 +43,22 @@ class TestTools(SkillforgeCase):
         self.assertTrue(self.use("describe_document", model="res.partner")["fields"])
         self.use("find_documents", about="contact")
 
+    def test_a_wrong_field_tells_the_right_one(self):
+        for name in ("colour", "city_name"):
+            outcome, __ = self.as_ai(self.ana, "search", {"model": "res.partner", "fields": [name]})
+            self.assertFalse(outcome["ok"])
+            self.assertIn({"colour": "color", "city_name": "city"}[name], outcome["error"])
+        outcome, __ = self.as_ai(self.ana, "search", {"model": "res.partner", "fields": ["zzqq"]})
+        self.assertTrue(outcome["error"].endswith("zzqq."), outcome)
+
+    def test_calculate(self):
+        best = "best = min((a * 7 + b * 9, a, b) for a in range(50) for b in range(50) if a + 2 * b >= 40)\nprint(best)"
+        self.assertEqual(self.use("calculate", code=best)["printed"].strip(), "(180, 0, 20)")
+        for code in ("import os\nos.listdir('/')", "open('/etc/passwd').read()", "1 / 0", "while True: pass", "this is not a program"):
+            outcome, operation = self.as_ai(self.ana, "calculate", {"code": code})
+            self.assertFalse(outcome["ok"], code)
+            self.assertFalse(operation)
+
     def test_custom_fields_not_on_form(self):
         self.env["ir.model.fields"].create([
             {"model_id": self.env["ir.model"]._get("res.partner").id,
@@ -93,6 +109,13 @@ class TestTools(SkillforgeCase):
         self.assertIn("&lt;b&gt;", self.shop.message_ids[0].body)
         self.use("schedule_activity", model="res.partner", id=self.shop.id, summary="Call", date="2030-01-02")
         self.assertEqual(self.shop.activity_ids.summary, "Call")
+
+    def test_nothing_is_told_of_what_cannot_be_seen(self):
+        other = self.env["res.company"].create({"name": "Other"})
+        hidden = self.env["res.partner"].create({"name": "Hidden Ltd", "company_id": other.id})
+        outcome, __ = self.update(self.ana, parent_id=hidden.id)
+        self.assertFalse(outcome["ok"])
+        self.assertNotIn("Hidden", outcome["error"])
 
     def test_rules_and_guides_by_talking(self):
         names = {tool.name for tool in self.env["skillforge.tools"].with_user(self.ana)._allowed()}

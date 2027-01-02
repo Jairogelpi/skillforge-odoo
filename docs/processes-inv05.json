@@ -1,0 +1,6742 @@
+{
+ "flow_reserved2.contactos_01": {
+  "family": "contactos_01",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon el teléfono {text} a los contactos principales de la ciudad {text} que no te",
+   "pattern": "pon el teléfono {text} a los contactos principales de la ciudad {text} que no tengan teléfono",
+   "steps": [
+    {
+     "as": "rows",
+     "find": "res.partner",
+     "where": [
+      [
+       "city",
+       "=",
+       "$2"
+      ],
+      [
+       "phone",
+       "=",
+       false
+      ],
+      [
+       "parent_id",
+       "=",
+       false
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "res.partner",
+       "values": {
+        "phone": "$1"
+       }
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "city": {
+       "type": "char",
+       "relation": null,
+       "label": "City"
+      },
+      "phone": {
+       "type": "char",
+       "relation": null,
+       "label": "Phone"
+      },
+      "parent_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Related Company"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "636f6e746163746f735f3031666c0000",
+   "version": 1,
+   "digest": "1e6761829b0ef7d6efdca256dd7a690ac0281a414654f413140150ced8105c41"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000231,
+   "calls": 7,
+   "taught_ai": 3,
+   "llm_s": 22
+  }
+ },
+ "flow_reserved2.contactos_02": {
+  "family": "contactos_02",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon el código postal {text} a todos los contactos hijos de {text}",
+   "pattern": "pon el código postal {text} a todos los contactos hijos de {text}",
+   "steps": [
+    {
+     "as": "parent",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No encuentro el contacto «Cliente Delta 3-1»",
+     "need": "$parent"
+    },
+    {
+     "as": "children",
+     "find": "res.partner",
+     "where": [
+      [
+       "parent_id",
+       "=",
+       "$parent.id"
+      ]
+     ],
+     "fields": [
+      "name",
+      "zip"
+     ]
+    },
+    {
+     "else": "Ese contacto no tiene contactos hijos",
+     "need": {
+      "count": "$children"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "res.partner",
+       "values": {
+        "zip": "$1"
+       }
+      }
+     ],
+     "for": "$children"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "parent_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Related Company"
+      },
+      "zip": {
+       "type": "char",
+       "relation": null,
+       "label": "Zip"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "636f6e746163746f735f3032666c0000",
+   "version": 1,
+   "digest": "c05bbf81eaff0514eb530a8882aacdc610a0c1555c702bf34b596f3c6502fa95"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000298,
+   "calls": 6,
+   "taught_ai": 3,
+   "llm_s": 30
+  }
+ },
+ "flow_reserved2.contactos_03": {
+  "family": "contactos_03",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "archiva los contactos principales de la ciudad {text} que no tengan correo elect",
+   "pattern": "archiva los contactos principales de la ciudad {text} que no tengan correo electrónico",
+   "steps": [
+    {
+     "as": "rows",
+     "find": "res.partner",
+     "order": "id",
+     "where": [
+      [
+       "city",
+       "=",
+       "$1"
+      ],
+      [
+       "email",
+       "=",
+       false
+      ],
+      [
+       "parent_id",
+       "=",
+       false
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No hay contactos principales en esa ciudad sin correo electrónico",
+     "need": "$rows"
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "archive": "res.partner"
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "city": {
+       "type": "char",
+       "relation": null,
+       "label": "City"
+      },
+      "email": {
+       "type": "char",
+       "relation": null,
+       "label": "Email"
+      },
+      "parent_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Related Company"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "636f6e746163746f735f3033666c0000",
+   "version": 1,
+   "digest": "6e1bb0f004d3a626e5066bb4da924e8f368f776ba9ea146e27d00ee8cfec2fdf"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000211,
+   "calls": 4,
+   "taught_ai": 3,
+   "llm_s": 19
+  }
+ },
+ "flow_reserved2.facturas_04": {
+  "family": "facturas_04",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "crea una factura de cliente en borrador para {text} con {x} + {x} unidades de {t",
+   "pattern": "crea una factura de cliente en borrador para {text} con {x} + {x} unidades de {text} a {x} cada una y cancela la factura {id}",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "product",
+     "one": true,
+     "find": "product.product",
+     "where": [
+      [
+       "name",
+       "=",
+       "$4"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "old",
+     "one": true,
+     "find": "account.move",
+     "where": [
+      [
+       "id",
+       "=",
+       "$6"
+      ]
+     ],
+     "fields": [
+      "state"
+     ]
+    },
+    {
+     "else": "La factura indicada ya está cancelada.",
+     "need": {
+      "!=": [
+       "$old.state",
+       "cancel"
+      ]
+     }
+    },
+    {
+     "as": "inv",
+     "create": "account.move",
+     "values": {
+      "invoice_line_ids": [
+       {
+        "price_unit": "$5",
+        "product_id": "$product.id",
+        "quantity": {
+         "+": [
+          "$2",
+          "$3"
+         ]
+        }
+       }
+      ],
+      "move_type": "out_invoice",
+      "partner_id": "$partner.id"
+     }
+    },
+    {
+     "id": "$old.id",
+     "press": "account.move",
+     "button": "button_cancel"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "product.product": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    },
+    "account.move": {
+     "fields": {
+      "state": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "cancel"
+       ],
+       "label": "Status"
+      },
+      "invoice_line_ids": {
+       "type": "one2many",
+       "relation": "account.move.line",
+       "label": "Invoice lines"
+      },
+      "move_type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "out_invoice"
+       ],
+       "label": "Type"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Partner"
+      }
+     },
+     "buttons": [
+      "button_cancel"
+     ],
+     "label": "Journal Entry"
+    },
+    "account.move.line": {
+     "fields": {
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "quantity": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Item"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "66616374757261735f3034666c6f0000",
+   "version": 1,
+   "digest": "5d79ddc34bdc07220f6a836b38c2f3a28a3cdefdad1145d985061e87730a0bc4"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.001136,
+   "calls": 13,
+   "taught_ai": 4,
+   "llm_s": 166
+  }
+ },
+ "flow_reserved2.facturas_05": {
+  "family": "facturas_05",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "crea una factura de proveedor en borrador para {text} con los mismos productos y",
+   "pattern": "crea una factura de proveedor en borrador para {text} con los mismos productos y cantidades de la factura {id}, usando como precio el coste de cada producto",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "invoice",
+     "one": true,
+     "find": "account.move",
+     "where": [
+      [
+       "id",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "id"
+     ]
+    },
+    {
+     "as": "lines",
+     "find": "account.move.line",
+     "where": [
+      [
+       "move_id",
+       "=",
+       "$invoice.id"
+      ],
+      [
+       "display_type",
+       "=",
+       "product"
+      ]
+     ],
+     "fields": [
+      "product_id",
+      "quantity"
+     ]
+    },
+    {
+     "as": "bill",
+     "create": "account.move",
+     "values": {
+      "move_type": "in_invoice",
+      "partner_id": "$partner.id"
+     }
+    },
+    {
+     "as": "line",
+     "do": [
+      {
+       "as": "prod",
+       "one": true,
+       "find": "product.product",
+       "where": [
+        [
+         "id",
+         "=",
+         "$line.product_id"
+        ]
+       ],
+       "fields": [
+        "standard_price"
+       ]
+      },
+      {
+       "create": "account.move.line",
+       "values": {
+        "move_id": "$bill.id",
+        "price_unit": "$prod.standard_price",
+        "product_id": "$line.product_id",
+        "quantity": "$line.quantity"
+       }
+      }
+     ],
+     "for": "$lines"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "account.move": {
+     "fields": {
+      "move_type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "in_invoice"
+       ],
+       "label": "Type"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Partner"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Entry"
+    },
+    "account.move.line": {
+     "fields": {
+      "move_id": {
+       "type": "many2one",
+       "relation": "account.move",
+       "label": "Journal Entry"
+      },
+      "display_type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "product"
+       ],
+       "label": "Display Type"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "quantity": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Item"
+    },
+    "product.product": {
+     "fields": {
+      "standard_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Cost"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "66616374757261735f3035666c6f0000",
+   "version": 1,
+   "digest": "4bbf6849288809988e9fd61c6adc9476bdeda9d83af0321950b482f47c72f803"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.001002,
+   "calls": 12,
+   "taught_ai": 4,
+   "llm_s": 150
+  }
+ },
+ "flow_reserved2.contactos_07": {
+  "family": "contactos_07",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "crea un presupuesto de {x} unidades de {text} para cada contacto hijo de {text} ",
+   "pattern": "crea un presupuesto de {x} unidades de {text} para cada contacto hijo de {text} y ponles la referencia de cliente {text}",
+   "steps": [
+    {
+     "as": "parent",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "product",
+     "one": true,
+     "find": "product.product",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "children",
+     "find": "res.partner",
+     "order": "id",
+     "where": [
+      [
+       "parent_id",
+       "=",
+       "$parent.id"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "El contacto no tiene contactos hijos",
+     "need": {
+      "count": "$children"
+     }
+    },
+    {
+     "as": "child",
+     "do": [
+      {
+       "as": "order",
+       "create": "sale.order",
+       "values": {
+        "client_order_ref": "$4",
+        "order_line": [
+         {
+          "product_id": "$product.id",
+          "product_uom_qty": "$1"
+         }
+        ],
+        "partner_id": "$child.id"
+       }
+      }
+     ],
+     "for": "$children"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "parent_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Related Company"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "product.product": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    },
+    "sale.order": {
+     "fields": {
+      "client_order_ref": {
+       "type": "char",
+       "relation": null,
+       "label": "Customer Reference"
+      },
+      "order_line": {
+       "type": "one2many",
+       "relation": "sale.order.line",
+       "label": "Order Lines"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    },
+    "sale.order.line": {
+     "fields": {
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "product_uom_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order Line"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "636f6e746163746f735f3037666c0000",
+   "version": 1,
+   "digest": "21f478d1ce296b54012e0b91a816d53389c4b38cf83f8e15d969654ab1eb80e9"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000374,
+   "calls": 6,
+   "taught_ai": 3,
+   "llm_s": 10
+  }
+ },
+ "flow_reserved2.cruzados_09": {
+  "family": "cruzados_09",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "registra una única factura de cliente en borrador para {text} que junte las líne",
+   "pattern": "registra una única factura de cliente en borrador para {text} que junte las líneas de los pedidos {id} y {id}, con sus productos, cantidades y precios unitarios",
+   "steps": [
+    {
+     "as": "customer",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "o1",
+     "one": true,
+     "find": "sale.order",
+     "where": [
+      [
+       "id",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name",
+      "partner_id"
+     ]
+    },
+    {
+     "as": "o2",
+     "one": true,
+     "find": "sale.order",
+     "where": [
+      [
+       "id",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name",
+      "partner_id"
+     ]
+    },
+    {
+     "else": "Alguno de los pedidos no es de este cliente",
+     "need": {
+      "and": [
+       {
+        "==": [
+         "$o1.partner_id",
+         "$customer.id"
+        ]
+       },
+       {
+        "==": [
+         "$o2.partner_id",
+         "$customer.id"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "as": "lines",
+     "find": "sale.order.line",
+     "where": [
+      [
+       "order_id",
+       "in",
+       [
+        "$2",
+        "$3"
+       ]
+      ]
+     ],
+     "fields": [
+      "product_id",
+      "name",
+      "product_uom_qty",
+      "price_unit"
+     ]
+    },
+    {
+     "else": "Los pedidos no tienen líneas",
+     "need": {
+      "count": "$lines"
+     }
+    },
+    {
+     "as": "inv",
+     "create": "account.move",
+     "values": {
+      "invoice_line_ids": {
+       "each": "$lines",
+       "give": {
+        "name": "$it.name",
+        "price_unit": "$it.price_unit",
+        "product_id": "$it.product_id",
+        "quantity": "$it.product_uom_qty"
+       }
+      },
+      "move_type": "out_invoice",
+      "partner_id": "$customer.id"
+     }
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "sale.order": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Order Reference"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    },
+    "sale.order.line": {
+     "fields": {
+      "order_id": {
+       "type": "many2one",
+       "relation": "sale.order",
+       "label": "Order Reference"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "name": {
+       "type": "text",
+       "relation": null,
+       "label": "Description"
+      },
+      "product_uom_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order Line"
+    },
+    "account.move": {
+     "fields": {
+      "invoice_line_ids": {
+       "type": "one2many",
+       "relation": "account.move.line",
+       "label": "Invoice lines"
+      },
+      "move_type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "out_invoice"
+       ],
+       "label": "Type"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Partner"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Entry"
+    },
+    "account.move.line": {
+     "fields": {
+      "name": {
+       "type": "text",
+       "relation": null,
+       "label": "Description"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "quantity": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Item"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "6372757a61646f735f3039666c6f0000",
+   "version": 1,
+   "digest": "caf8812d853a8133c3c6116a566963200e88da632965f5e64f0084db850719a2"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000779,
+   "calls": 10,
+   "taught_ai": 3,
+   "llm_s": 115
+  }
+ },
+ "flow_reserved2.productos_01": {
+  "family": "productos_01",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon el coste de todos los productos de la categoría {text} en {x}",
+   "pattern": "pon el coste de todos los productos de la categoría {text} en {x}",
+   "steps": [
+    {
+     "as": "cat",
+     "one": true,
+     "find": "product.category",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "rows",
+     "find": "product.template",
+     "where": [
+      [
+       "categ_id",
+       "=",
+       "$cat.id"
+      ]
+     ],
+     "fields": [
+      "name",
+      "standard_price"
+     ]
+    },
+    {
+     "else": "No hay productos en la categoría",
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "product.template",
+       "values": {
+        "standard_price": "$2"
+       }
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "product.category": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Category"
+    },
+    "product.template": {
+     "fields": {
+      "categ_id": {
+       "type": "many2one",
+       "relation": "product.category",
+       "label": "Product Category"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "standard_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Cost"
+      }
+     },
+     "buttons": [],
+     "label": "Product"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "70726f647563746f735f3031666c0000",
+   "version": 1,
+   "digest": "a2339e2e7029c17de01f43ebcf968062f8e64e3f1aaf3822e281b0dfa3479d5a"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000238,
+   "calls": 5,
+   "taught_ai": 3,
+   "llm_s": 20
+  }
+ },
+ "flow_reserved2.facturas_03": {
+  "family": "facturas_03",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "confirma las facturas de cliente en borrador de {text} con fecha de factura ante",
+   "pattern": "confirma las facturas de cliente en borrador de {text} con fecha de factura anterior al {date}",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "rows",
+     "find": "account.move",
+     "order": "id",
+     "where": [
+      [
+       "move_type",
+       "=",
+       "out_invoice"
+      ],
+      [
+       "state",
+       "=",
+       "draft"
+      ],
+      [
+       "partner_id",
+       "=",
+       "$partner.id"
+      ],
+      [
+       "invoice_date",
+       "<",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name",
+      "invoice_date",
+      "amount_total"
+     ]
+    },
+    {
+     "else": "No hay facturas en borrador de ese cliente con fecha anterior.",
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "press": "account.move",
+       "button": "action_post"
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "account.move": {
+     "fields": {
+      "move_type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "out_invoice"
+       ],
+       "label": "Type"
+      },
+      "state": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "draft"
+       ],
+       "label": "Status"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Partner"
+      },
+      "invoice_date": {
+       "type": "date",
+       "relation": null,
+       "label": "Invoice/Bill Date"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Number"
+      },
+      "amount_total": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Total"
+      }
+     },
+     "buttons": [
+      "action_post"
+     ],
+     "label": "Journal Entry"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "66616374757261735f3033666c6f0000",
+   "version": 1,
+   "digest": "6223a07e277465c1e8d8ed3a1afd9652528ecb3b24445654f0d4c60aa031107e"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000311,
+   "calls": 8,
+   "taught_ai": 3,
+   "llm_s": 20
+  }
+ },
+ "flow_reserved2.ventas_06": {
+  "family": "ventas_06",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "divide la línea de {text} del pedido {id} en dos líneas iguales de {x} unidades ",
+   "pattern": "divide la línea de {text} del pedido {id} en dos líneas iguales de {x} unidades cada una, con el mismo precio unitario",
+   "steps": [
+    {
+     "as": "order",
+     "one": true,
+     "find": "sale.order",
+     "where": [
+      [
+       "id",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "product",
+     "one": true,
+     "find": "product.product",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "line",
+     "one": true,
+     "find": "sale.order.line",
+     "where": [
+      [
+       "order_id",
+       "=",
+       "$order.id"
+      ],
+      [
+       "product_id",
+       "=",
+       "$product.id"
+      ]
+     ],
+     "fields": [
+      "product_id",
+      "product_uom_qty",
+      "price_unit",
+      "name"
+     ]
+    },
+    {
+     "else": "La línea encontrada no tiene el doble de las unidades indicadas, así que no se puede dividir en dos partes iguales.",
+     "need": {
+      "==": [
+       "$line.product_uom_qty",
+       {
+        "*": [
+         "$3",
+         {
+          "$setting": "s1"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "$line.id",
+     "update": "sale.order.line",
+     "values": {
+      "product_uom_qty": "$3"
+     }
+    },
+    {
+     "id": "$order.id",
+     "update": "sale.order",
+     "values": {
+      "order_line": [
+       {
+        "name": "$line.name",
+        "price_unit": "$line.price_unit",
+        "product_id": "$line.product_id",
+        "product_uom_qty": "$3"
+       }
+      ]
+     }
+    }
+   ],
+   "needs": {
+    "sale.order": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Order Reference"
+      },
+      "order_line": {
+       "type": "one2many",
+       "relation": "sale.order.line",
+       "label": "Order Lines"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    },
+    "product.product": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    },
+    "sale.order.line": {
+     "fields": {
+      "order_id": {
+       "type": "many2one",
+       "relation": "sale.order",
+       "label": "Order Reference"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "product_uom_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      },
+      "name": {
+       "type": "text",
+       "relation": null,
+       "label": "Description"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order Line"
+    }
+   },
+   "settings": [
+    {
+     "key": "s1",
+     "about": [],
+     "kind": "number"
+    }
+   ],
+   "reviewed": [],
+   "uid": "76656e7461735f3036666c6f775f0000",
+   "version": 1,
+   "digest": "d964c027fc774ea9b4b1eb37265fc4b1426f8107c68b7ed2706ab639a772b3d1"
+  },
+  "answers": {
+   "s1": 2
+  },
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.00048,
+   "calls": 7,
+   "taught_ai": 3,
+   "llm_s": 54
+  }
+ },
+ "flow_reserved2.cruzados_06": {
+  "family": "cruzados_06",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "registra una factura de proveedor en borrador para {text} con los productos y ca",
+   "pattern": "registra una factura de proveedor en borrador para {text} con los productos y cantidades de la compra {id} y como precio unitario en cada línea el coste de su producto",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "po",
+     "one": true,
+     "find": "purchase.order",
+     "where": [
+      [
+       "id",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name",
+      "partner_id",
+      "company_id",
+      "currency_id"
+     ]
+    },
+    {
+     "else": "No se encontró el proveedor indicado.",
+     "need": "$partner"
+    },
+    {
+     "else": "No se encontró la compra indicada.",
+     "need": "$po"
+    },
+    {
+     "as": "journal",
+     "one": true,
+     "find": "account.journal",
+     "where": [
+      [
+       "type",
+       "=",
+       "purchase"
+      ],
+      [
+       "company_id",
+       "=",
+       "$po.company_id"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No hay un diario de compras para la compañía de la compra.",
+     "need": "$journal"
+    },
+    {
+     "as": "lines",
+     "find": "purchase.order.line",
+     "order": "id",
+     "where": [
+      [
+       "order_id",
+       "=",
+       "$po.id"
+      ]
+     ],
+     "fields": [
+      "product_id",
+      "product_qty"
+     ]
+    },
+    {
+     "else": "La compra no tiene líneas.",
+     "need": "$lines"
+    },
+    {
+     "as": "bill",
+     "create": "account.move",
+     "values": {
+      "currency_id": "$po.currency_id",
+      "journal_id": "$journal.id",
+      "move_type": "in_invoice",
+      "partner_id": "$partner.id"
+     }
+    },
+    {
+     "as": "line",
+     "do": [
+      {
+       "as": "prod",
+       "one": true,
+       "find": "product.product",
+       "where": [
+        [
+         "id",
+         "=",
+         "$line.product_id"
+        ]
+       ],
+       "fields": [
+        "standard_price"
+       ]
+      },
+      {
+       "id": "$bill.id",
+       "update": "account.move",
+       "values": {
+        "invoice_line_ids": [
+         {
+          "price_unit": "$prod.standard_price",
+          "product_id": "$line.product_id",
+          "quantity": "$line.product_qty"
+         }
+        ]
+       }
+      }
+     ],
+     "for": "$lines"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "purchase.order": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Order Reference"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Vendor"
+      },
+      "company_id": {
+       "type": "many2one",
+       "relation": "res.company",
+       "label": "Company"
+      },
+      "currency_id": {
+       "type": "many2one",
+       "relation": "res.currency",
+       "label": "Currency"
+      }
+     },
+     "buttons": [],
+     "label": "Purchase Order"
+    },
+    "account.journal": {
+     "fields": {
+      "type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "purchase"
+       ],
+       "label": "Type"
+      },
+      "company_id": {
+       "type": "many2one",
+       "relation": "res.company",
+       "label": "Company"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Journal Name"
+      }
+     },
+     "buttons": [],
+     "label": "Journal"
+    },
+    "purchase.order.line": {
+     "fields": {
+      "order_id": {
+       "type": "many2one",
+       "relation": "purchase.order",
+       "label": "Order Reference"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "product_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      }
+     },
+     "buttons": [],
+     "label": "Purchase Order Line"
+    },
+    "account.move": {
+     "fields": {
+      "currency_id": {
+       "type": "many2one",
+       "relation": "res.currency",
+       "label": "Currency"
+      },
+      "journal_id": {
+       "type": "many2one",
+       "relation": "account.journal",
+       "label": "Journal"
+      },
+      "move_type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "in_invoice"
+       ],
+       "label": "Type"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Partner"
+      },
+      "invoice_line_ids": {
+       "type": "one2many",
+       "relation": "account.move.line",
+       "label": "Invoice lines"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Entry"
+    },
+    "product.product": {
+     "fields": {
+      "standard_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Cost"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    },
+    "account.move.line": {
+     "fields": {
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "quantity": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Item"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "6372757a61646f735f3036666c6f0000",
+   "version": 1,
+   "digest": "278be5fec9a3efeaca0a59b85a61311ffcd784d969a0eae78055436ff0c21a49"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.001407,
+   "calls": 17,
+   "taught_ai": 4,
+   "llm_s": 192
+  }
+ },
+ "flow_reserved2.productos_07": {
+  "family": "productos_07",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "crea una categoría {text} dentro de {text} y mueve a ella los productos de {text",
+   "pattern": "crea una categoría {text} dentro de {text} y mueve a ella los productos de {text} cuyo precio de venta sea al menos el doble de su coste",
+   "steps": [
+    {
+     "as": "parent",
+     "one": true,
+     "find": "product.category",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "cat",
+     "create": "product.category",
+     "values": {
+      "name": "$1",
+      "parent_id": "$parent.id"
+     }
+    },
+    {
+     "as": "src",
+     "one": true,
+     "find": "product.category",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "products",
+     "find": "product.template",
+     "where": [
+      [
+       "categ_id",
+       "=",
+       "$src.id"
+      ]
+     ],
+     "fields": [
+      "list_price",
+      "standard_price"
+     ]
+    },
+    {
+     "as": "p",
+     "do": [
+      {
+       "if": {
+        ">=": [
+         "$p.list_price",
+         {
+          "*": [
+           {
+            "$setting": "s1"
+           },
+           "$p.standard_price"
+          ]
+         }
+        ]
+       },
+       "then": [
+        {
+         "id": "$p.id",
+         "update": "product.template",
+         "values": {
+          "categ_id": "$cat.id"
+         }
+        }
+       ]
+      }
+     ],
+     "for": "$products"
+    }
+   ],
+   "needs": {
+    "product.category": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "parent_id": {
+       "type": "many2one",
+       "relation": "product.category",
+       "label": "Parent Category"
+      }
+     },
+     "buttons": [],
+     "label": "Product Category"
+    },
+    "product.template": {
+     "fields": {
+      "categ_id": {
+       "type": "many2one",
+       "relation": "product.category",
+       "label": "Product Category"
+      },
+      "list_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Sales Price"
+      },
+      "standard_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Cost"
+      }
+     },
+     "buttons": [],
+     "label": "Product"
+    }
+   },
+   "settings": [
+    {
+     "key": "s1",
+     "about": [],
+     "kind": "number"
+    }
+   ],
+   "reviewed": [
+    "0+",
+    "0-"
+   ],
+   "uid": "70726f647563746f735f3037666c0000",
+   "version": 1,
+   "digest": "313ddb8aa788a60244ba6c4705a3986adfc120fd915b43c1f072fdd82acbdd7a"
+  },
+  "answers": {
+   "s1": 2
+  },
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000457,
+   "calls": 8,
+   "taught_ai": 3,
+   "llm_s": 37
+  }
+ },
+ "flow_reserved2.contactos_08": {
+  "family": "contactos_08",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "crea una oportunidad llamada {text} para cada contacto hijo de {text}, con un in",
+   "pattern": "crea una oportunidad llamada {text} para cada contacto hijo de {text}, con un ingreso esperado igual a la suma de los ingresos esperados de las oportunidades de {text}",
+   "steps": [
+    {
+     "as": "parent",
+     "one": true,
+     "find": "res.partner",
+     "order": "id",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "source",
+     "one": true,
+     "find": "res.partner",
+     "order": "id",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "opps",
+     "find": "crm.lead",
+     "where": [
+      [
+       "partner_id",
+       "=",
+       "$source.id"
+      ]
+     ],
+     "fields": [
+      "expected_revenue"
+     ]
+    },
+    {
+     "as": "total",
+     "set": {
+      "sum": "$opps",
+      "of": "$it.expected_revenue"
+     }
+    },
+    {
+     "as": "children",
+     "find": "res.partner",
+     "order": "id",
+     "where": [
+      [
+       "parent_id",
+       "=",
+       "$parent.id"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "El contacto no tiene contactos hijo",
+     "need": {
+      "<": [
+       0,
+       {
+        "count": "$children"
+       }
+      ]
+     }
+    },
+    {
+     "as": "child",
+     "do": [
+      {
+       "as": "new",
+       "create": "crm.lead",
+       "values": {
+        "expected_revenue": "$total",
+        "name": "$1",
+        "partner_id": "$child.id"
+       }
+      }
+     ],
+     "for": "$children"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "parent_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Related Company"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "crm.lead": {
+     "fields": {
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Contact"
+      },
+      "expected_revenue": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Expected Revenue"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Opportunity"
+      }
+     },
+     "buttons": [],
+     "label": "Lead"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "636f6e746163746f735f3038666c0000",
+   "version": 1,
+   "digest": "08f3c1ec8b8e1d85dbff82d39b2ab8f0bf5dc6af49e8d41acb5b9403169501ad"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000393,
+   "calls": 5,
+   "taught_ai": 3,
+   "llm_s": 20
+  }
+ },
+ "flow_reserved2.calculo_08": {
+  "family": "calculo_08",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon prioridad muy alta a la oportunidad con mayor ingreso esperado dentro de cad",
+   "pattern": "pon prioridad muy alta a la oportunidad con mayor ingreso esperado dentro de cada uno de los equipos {text} y {text}",
+   "steps": [
+    {
+     "as": "t1",
+     "one": true,
+     "find": "crm.team",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "t2",
+     "one": true,
+     "find": "crm.team",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "a1",
+     "top": 1,
+     "find": "crm.lead",
+     "order": "expected_revenue desc",
+     "where": [
+      [
+       "team_id",
+       "=",
+       "$t1.id"
+      ],
+      [
+       "type",
+       "=",
+       "opportunity"
+      ],
+      [
+       "active",
+       "=",
+       true
+      ]
+     ],
+     "fields": [
+      "name",
+      "expected_revenue"
+     ]
+    },
+    {
+     "as": "a2",
+     "top": 1,
+     "find": "crm.lead",
+     "order": "expected_revenue desc",
+     "where": [
+      [
+       "team_id",
+       "=",
+       "$t2.id"
+      ],
+      [
+       "type",
+       "=",
+       "opportunity"
+      ],
+      [
+       "active",
+       "=",
+       true
+      ]
+     ],
+     "fields": [
+      "name",
+      "expected_revenue"
+     ]
+    },
+    {
+     "else": "No hay oportunidades en $1",
+     "need": {
+      "!=": [
+       {
+        "count": "$a1"
+       },
+       0
+      ]
+     }
+    },
+    {
+     "else": "No hay oportunidades en $2",
+     "need": {
+      "!=": [
+       {
+        "count": "$a2"
+       },
+       0
+      ]
+     }
+    },
+    {
+     "as": "o1",
+     "set": {
+      "first": "$a1"
+     }
+    },
+    {
+     "as": "o2",
+     "set": {
+      "first": "$a2"
+     }
+    },
+    {
+     "id": "$o1.id",
+     "update": "crm.lead",
+     "values": {
+      "priority": "3"
+     }
+    },
+    {
+     "id": "$o2.id",
+     "update": "crm.lead",
+     "values": {
+      "priority": "3"
+     }
+    }
+   ],
+   "needs": {
+    "crm.team": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Sales Team"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Team"
+    },
+    "crm.lead": {
+     "fields": {
+      "team_id": {
+       "type": "many2one",
+       "relation": "crm.team",
+       "label": "Sales Team"
+      },
+      "type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "opportunity"
+       ],
+       "label": "Type"
+      },
+      "active": {
+       "type": "boolean",
+       "relation": null,
+       "label": "Active"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Opportunity"
+      },
+      "expected_revenue": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Expected Revenue"
+      },
+      "priority": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "3"
+       ],
+       "label": "Priority"
+      }
+     },
+     "buttons": [],
+     "label": "Lead"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "63616c63756c6f5f3038666c6f770000",
+   "version": 1,
+   "digest": "ddb8f07dc02baab1edef66a245bedfe3cb7d63ded60f8ebafe9a86f9fd99671b"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000437,
+   "calls": 6,
+   "taught_ai": 3,
+   "llm_s": 22
+  }
+ },
+ "flow_reserved2.contactos_05": {
+  "family": "contactos_05",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pasa a depender de {text} los contactos hijos de {text} que tengan correo electr",
+   "pattern": "pasa a depender de {text} los contactos hijos de {text} que tengan correo electrónico",
+   "steps": [
+    {
+     "as": "new_parent",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "old_parent",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No encuentro las dos fichas de cliente con esos nombres.",
+     "need": {
+      "and": [
+       "$new_parent",
+       "$old_parent"
+      ]
+     }
+    },
+    {
+     "as": "rows",
+     "find": "res.partner",
+     "order": "id",
+     "where": [
+      [
+       "parent_id",
+       "=",
+       "$old_parent.id"
+      ],
+      [
+       "email",
+       "!=",
+       false
+      ]
+     ],
+     "fields": [
+      "name",
+      "email"
+     ]
+    },
+    {
+     "else": "No hay contactos hijos con correo electrónico.",
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "res.partner",
+       "values": {
+        "parent_id": "$new_parent.id"
+       }
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "parent_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Related Company"
+      },
+      "email": {
+       "type": "char",
+       "relation": null,
+       "label": "Email"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "636f6e746163746f735f3035666c0000",
+   "version": 1,
+   "digest": "1973765c578d0adac4e5099835ebcc639dbc62f5c53bf386c0ad3c563fe201b2"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000354,
+   "calls": 6,
+   "taught_ai": 3,
+   "llm_s": 13
+  }
+ },
+ "flow_reserved2.contactos_06": {
+  "family": "contactos_06",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon el puesto {text} a los contactos hijos de {text} que tengan teléfono, y arch",
+   "pattern": "pon el puesto {text} a los contactos hijos de {text} que tengan teléfono, y archiva los que no lo tengan",
+   "steps": [
+    {
+     "as": "parent",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "kids",
+     "find": "res.partner",
+     "order": "id",
+     "where": [
+      [
+       "parent_id",
+       "=",
+       "$parent.id"
+      ]
+     ],
+     "fields": [
+      "name",
+      "phone"
+     ]
+    },
+    {
+     "as": "kid",
+     "do": [
+      {
+       "if": "$kid.phone",
+       "else": [
+        {
+         "id": "$kid.id",
+         "archive": "res.partner"
+        }
+       ],
+       "then": [
+        {
+         "id": "$kid.id",
+         "update": "res.partner",
+         "values": {
+          "function": "$1"
+         }
+        }
+       ]
+      }
+     ],
+     "for": "$kids"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "parent_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Related Company"
+      },
+      "phone": {
+       "type": "char",
+       "relation": null,
+       "label": "Phone"
+      },
+      "function": {
+       "type": "char",
+       "relation": null,
+       "label": "Job Position"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    }
+   },
+   "settings": [],
+   "reviewed": [
+    "0+",
+    "0-"
+   ],
+   "uid": "636f6e746163746f735f3036666c0000",
+   "version": 1,
+   "digest": "3d6b125086e24701acb54e0f1b29e07e825397fb306fb0af1dadf1a96193f8b2"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000405,
+   "calls": 6,
+   "taught_ai": 3,
+   "llm_s": 19
+  }
+ },
+ "flow_reserved2.ventas_07": {
+  "family": "ventas_07",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon la referencia de cliente {text} en el presupuesto de {text} con mayor import",
+   "pattern": "pon la referencia de cliente {text} en el presupuesto de {text} con mayor importe sin impuestos",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No encuentro el cliente indicado.",
+     "need": "$partner"
+    },
+    {
+     "as": "orders",
+     "top": 1,
+     "find": "sale.order",
+     "order": "amount_untaxed desc",
+     "where": [
+      [
+       "partner_id",
+       "=",
+       "$partner.id"
+      ],
+      [
+       "state",
+       "in",
+       [
+        "draft",
+        "sent"
+       ]
+      ]
+     ],
+     "fields": [
+      "amount_untaxed"
+     ]
+    },
+    {
+     "as": "order",
+     "set": {
+      "first": "$orders"
+     }
+    },
+    {
+     "else": "El cliente no tiene presupuestos.",
+     "need": "$order"
+    },
+    {
+     "id": "$order.id",
+     "update": "sale.order",
+     "values": {
+      "client_order_ref": "$1"
+     }
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "sale.order": {
+     "fields": {
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      },
+      "state": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "draft",
+        "sent"
+       ],
+       "label": "Status"
+      },
+      "amount_untaxed": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Untaxed Amount"
+      },
+      "client_order_ref": {
+       "type": "char",
+       "relation": null,
+       "label": "Customer Reference"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "76656e7461735f3037666c6f775f0000",
+   "version": 1,
+   "digest": "de60065e306746219374dae7e9020866c3e8c5f6dfbe5f5818958c7d34c740aa"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000389,
+   "calls": 7,
+   "taught_ai": 3,
+   "llm_s": 15
+  }
+ },
+ "flow_reserved2.calculo_07": {
+  "family": "calculo_07",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "para cada producto de la categoría {text} cuyas unidades vendidas en todos los p",
+   "pattern": "para cada producto de la categoría {text} cuyas unidades vendidas en todos los pedidos sean menores que {x}, crea una solicitud de compra a {text} de las unidades que faltan hasta {x}, al precio de coste del producto",
+   "steps": [
+    {
+     "as": "categ",
+     "one": true,
+     "find": "product.category",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "vendor",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "products",
+     "find": "product.product",
+     "order": "id",
+     "where": [
+      [
+       "categ_id",
+       "=",
+       "$categ.id"
+      ]
+     ],
+     "fields": [
+      "name",
+      "standard_price"
+     ]
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "as": "lines",
+       "find": "sale.order.line",
+       "where": [
+        [
+         "product_id",
+         "=",
+         "$row.id"
+        ]
+       ],
+       "fields": [
+        "product_uom_qty"
+       ]
+      },
+      {
+       "as": "sold",
+       "set": {
+        "sum": "$lines",
+        "of": "$it.product_uom_qty"
+       }
+      },
+      {
+       "if": {
+        "<": [
+         "$sold",
+         "$2"
+        ]
+       },
+       "then": [
+        {
+         "as": "missing",
+         "set": {
+          "-": [
+           "$4",
+           "$sold"
+          ]
+         }
+        },
+        {
+         "as": "po",
+         "create": "purchase.order",
+         "values": {
+          "order_line": [
+           {
+            "price_unit": "$row.standard_price",
+            "product_id": "$row.id",
+            "product_qty": "$missing"
+           }
+          ],
+          "partner_id": "$vendor.id"
+         }
+        }
+       ]
+      }
+     ],
+     "for": "$products"
+    }
+   ],
+   "needs": {
+    "product.category": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Category"
+    },
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "product.product": {
+     "fields": {
+      "categ_id": {
+       "type": "many2one",
+       "relation": "product.category",
+       "label": "Product Category"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "standard_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Cost"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    },
+    "sale.order.line": {
+     "fields": {
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "product_uom_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order Line"
+    },
+    "purchase.order": {
+     "fields": {
+      "order_line": {
+       "type": "one2many",
+       "relation": "purchase.order.line",
+       "label": "Order Lines"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Vendor"
+      }
+     },
+     "buttons": [],
+     "label": "Purchase Order"
+    },
+    "purchase.order.line": {
+     "fields": {
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "product_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      }
+     },
+     "buttons": [],
+     "label": "Purchase Order Line"
+    }
+   },
+   "settings": [],
+   "reviewed": [
+    "0+",
+    "0-"
+   ],
+   "uid": "63616c63756c6f5f3037666c6f770000",
+   "version": 1,
+   "digest": "6ba9d96d0e8e3f4c3c8694241a2a906a3aa92679f211684b4405eed75985cbb9"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000589,
+   "calls": 8,
+   "taught_ai": 3,
+   "llm_s": 49
+  }
+ },
+ "flow_reserved2.ventas_09": {
+  "family": "ventas_09",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "si el pedido {id} supera {x} sin impuestos, confírmalo; si no, crea una copia pa",
+   "pattern": "si el pedido {id} supera {x} sin impuestos, confírmalo; si no, crea una copia para {text} con la referencia de cliente {text}",
+   "steps": [
+    {
+     "as": "order",
+     "one": true,
+     "find": "sale.order",
+     "where": [
+      [
+       "id",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "amount_untaxed"
+     ]
+    },
+    {
+     "if": {
+      ">": [
+       "$order.amount_untaxed",
+       "$2"
+      ]
+     },
+     "else": [
+      {
+       "as": "client",
+       "one": true,
+       "find": "res.partner",
+       "where": [
+        [
+         "name",
+         "=",
+         "$3"
+        ]
+       ],
+       "fields": [
+        "name"
+       ]
+      },
+      {
+       "as": "lines",
+       "find": "sale.order.line",
+       "where": [
+        [
+         "order_id",
+         "=",
+         "$order.id"
+        ]
+       ],
+       "fields": [
+        "product_id",
+        "price_unit",
+        "product_uom_qty",
+        "discount"
+       ]
+      },
+      {
+       "as": "new",
+       "create": "sale.order",
+       "values": {
+        "client_order_ref": "$4",
+        "order_line": {
+         "each": "$lines",
+         "give": {
+          "discount": "$it.discount",
+          "price_unit": "$it.price_unit",
+          "product_id": "$it.product_id",
+          "product_uom_qty": "$it.product_uom_qty"
+         }
+        },
+        "partner_id": "$client.id"
+       }
+      }
+     ],
+     "then": [
+      {
+       "id": "$order.id",
+       "press": "sale.order",
+       "button": "action_confirm"
+      }
+     ]
+    }
+   ],
+   "needs": {
+    "sale.order": {
+     "fields": {
+      "amount_untaxed": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Untaxed Amount"
+      },
+      "client_order_ref": {
+       "type": "char",
+       "relation": null,
+       "label": "Customer Reference"
+      },
+      "order_line": {
+       "type": "one2many",
+       "relation": "sale.order.line",
+       "label": "Order Lines"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      }
+     },
+     "buttons": [
+      "action_confirm"
+     ],
+     "label": "Sales Order"
+    },
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "sale.order.line": {
+     "fields": {
+      "order_id": {
+       "type": "many2one",
+       "relation": "sale.order",
+       "label": "Order Reference"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      },
+      "product_uom_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      },
+      "discount": {
+       "type": "float",
+       "relation": null,
+       "label": "Discount (%)"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order Line"
+    }
+   },
+   "settings": [],
+   "reviewed": [
+    "0+",
+    "0-"
+   ],
+   "uid": "76656e7461735f3039666c6f775f0000",
+   "version": 1,
+   "digest": "dd96ecb24e163d0755aefa4d39060877ebcac171d1b2d7dd5044f550c534d7be"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000935,
+   "calls": 10,
+   "taught_ai": 5,
+   "llm_s": 107
+  }
+ },
+ "flow_reserved2b.crm_01": {
+  "family": "crm_01",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pasa todas las oportunidades de la etapa {text} a la etapa {text}",
+   "pattern": "pasa todas las oportunidades de la etapa {text} a la etapa {text}",
+   "steps": [
+    {
+     "as": "from_stage",
+     "one": true,
+     "find": "crm.stage",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "to_stage",
+     "one": true,
+     "find": "crm.stage",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "leads",
+     "find": "crm.lead",
+     "order": "id",
+     "where": [
+      [
+       "stage_id",
+       "=",
+       "$from_stage.id"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "lead",
+     "do": [
+      {
+       "id": "$lead.id",
+       "update": "crm.lead",
+       "values": {
+        "stage_id": "$to_stage.id"
+       }
+      }
+     ],
+     "for": "$leads"
+    }
+   ],
+   "needs": {
+    "crm.stage": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Stage Name"
+      }
+     },
+     "buttons": [],
+     "label": "CRM Stage"
+    },
+    "crm.lead": {
+     "fields": {
+      "stage_id": {
+       "type": "many2one",
+       "relation": "crm.stage",
+       "label": "Stage"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Opportunity"
+      }
+     },
+     "buttons": [],
+     "label": "Lead"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "63726d5f3031666c6f775f7265730000",
+   "version": 1,
+   "digest": "7f8432d07fd9bb04b3d7990afc6ee5d0c57469919cbd976d52d36da2c17f9243"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000376,
+   "calls": 8,
+   "taught_ai": 3,
+   "llm_s": 27
+  }
+ },
+ "flow_reserved2b.crm_02": {
+  "family": "crm_02",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "aumenta un {x} % el ingreso esperado de las oportunidades del equipo {text}",
+   "pattern": "aumenta un {x} % el ingreso esperado de las oportunidades del equipo {text}",
+   "steps": [
+    {
+     "as": "team",
+     "one": true,
+     "find": "crm.team",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "opps",
+     "find": "crm.lead",
+     "order": "id",
+     "where": [
+      [
+       "team_id",
+       "=",
+       "$team.id"
+      ],
+      [
+       "type",
+       "=",
+       "opportunity"
+      ]
+     ],
+     "fields": [
+      "name",
+      "expected_revenue"
+     ]
+    },
+    {
+     "else": "No hay oportunidades en ese equipo",
+     "need": {
+      "count": "$opps"
+     }
+    },
+    {
+     "as": "opp",
+     "do": [
+      {
+       "id": "$opp.id",
+       "update": "crm.lead",
+       "values": {
+        "expected_revenue": {
+         "*": [
+          "$opp.expected_revenue",
+          {
+           "+": [
+            1,
+            {
+             "/": [
+              "$1",
+              100
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "for": "$opps"
+    }
+   ],
+   "needs": {
+    "crm.team": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Sales Team"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Team"
+    },
+    "crm.lead": {
+     "fields": {
+      "team_id": {
+       "type": "many2one",
+       "relation": "crm.team",
+       "label": "Sales Team"
+      },
+      "type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "opportunity"
+       ],
+       "label": "Type"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Opportunity"
+      },
+      "expected_revenue": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Expected Revenue"
+      }
+     },
+     "buttons": [],
+     "label": "Lead"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "63726d5f3032666c6f775f7265730000",
+   "version": 1,
+   "digest": "9a95bc5fdac5444aa26b3f3c7bc327f64d44c03bdb75bf91813d7a158550a5d8"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.00033,
+   "calls": 5,
+   "taught_ai": 3,
+   "llm_s": 21
+  }
+ },
+ "flow_reserved2b.compras_03": {
+  "family": "compras_03",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon {text} como referencia de proveedor en todas las compras en borrador de {tex",
+   "pattern": "pon {text} como referencia de proveedor en todas las compras en borrador de {text}",
+   "steps": [
+    {
+     "as": "partners",
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No existe una empresa o contacto con ese nombre.",
+     "need": {
+      "count": "$partners"
+     }
+    },
+    {
+     "as": "partner",
+     "set": {
+      "first": "$partners"
+     }
+    },
+    {
+     "as": "orders",
+     "find": "purchase.order",
+     "order": "id",
+     "where": [
+      [
+       "partner_id",
+       "=",
+       "$partner.id"
+      ],
+      [
+       "state",
+       "=",
+       "draft"
+      ]
+     ],
+     "fields": [
+      "name",
+      "partner_ref"
+     ]
+    },
+    {
+     "else": "Ese proveedor no tiene compras en borrador.",
+     "need": {
+      "count": "$orders"
+     }
+    },
+    {
+     "as": "order",
+     "do": [
+      {
+       "id": "$order.id",
+       "update": "purchase.order",
+       "values": {
+        "partner_ref": "$1"
+       }
+      }
+     ],
+     "for": "$orders"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "purchase.order": {
+     "fields": {
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Vendor"
+      },
+      "state": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "draft"
+       ],
+       "label": "Status"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Order Reference"
+      },
+      "partner_ref": {
+       "type": "char",
+       "relation": null,
+       "label": "Vendor Reference"
+      }
+     },
+     "buttons": [],
+     "label": "Purchase Order"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "636f6d707261735f3033666c6f770000",
+   "version": 1,
+   "digest": "083d7b9a1d15cfdee8100973c54f54a3536bd6aafa0279edd037f579253adda4"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000331,
+   "calls": 6,
+   "taught_ai": 3,
+   "llm_s": 12
+  }
+ },
+ "flow_reserved2b.cruzados_02": {
+  "family": "cruzados_02",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon como precio de venta de los productos de la factura {id} el precio unitario ",
+   "pattern": "pon como precio de venta de los productos de la factura {id} el precio unitario que tienen en sus líneas",
+   "steps": [
+    {
+     "as": "lines",
+     "find": "account.move.line",
+     "order": "id",
+     "where": [
+      [
+       "move_id",
+       "=",
+       "$1"
+      ],
+      [
+       "product_id",
+       "!=",
+       false
+      ]
+     ],
+     "fields": [
+      "product_id",
+      "price_unit"
+     ]
+    },
+    {
+     "as": "line",
+     "do": [
+      {
+       "as": "product",
+       "one": true,
+       "find": "product.product",
+       "where": [
+        [
+         "id",
+         "=",
+         "$line.product_id"
+        ]
+       ],
+       "fields": [
+        "name",
+        "list_price"
+       ]
+      },
+      {
+       "id": "$product.id",
+       "update": "product.product",
+       "values": {
+        "list_price": "$line.price_unit"
+       }
+      }
+     ],
+     "for": "$lines"
+    }
+   ],
+   "needs": {
+    "account.move.line": {
+     "fields": {
+      "move_id": {
+       "type": "many2one",
+       "relation": "account.move",
+       "label": "Journal Entry"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Item"
+    },
+    "product.product": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "list_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Sales Price"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "6372757a61646f735f3032666c6f0000",
+   "version": 1,
+   "digest": "2160a283047bb11433448d343d583eab901fd6359f193e8b50b463fda0f5bf22"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000407,
+   "calls": 8,
+   "taught_ai": 3,
+   "llm_s": 40
+  }
+ },
+ "flow_reserved2b.cruzados_03": {
+  "family": "cruzados_03",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "para cada solicitud de compra en borrador de {text}, crea un presupuesto para {t",
+   "pattern": "para cada solicitud de compra en borrador de {text}, crea un presupuesto para {text} con los mismos productos y cantidades, usando como precio el precio unitario de la línea de compra",
+   "steps": [
+    {
+     "as": "roble",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "nogal",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "orders",
+     "find": "purchase.order",
+     "order": "id",
+     "where": [
+      [
+       "partner_id",
+       "=",
+       "$roble.id"
+      ],
+      [
+       "state",
+       "=",
+       "draft"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No hay solicitudes de compra en borrador para ese cliente",
+     "need": {
+      "count": "$orders"
+     }
+    },
+    {
+     "as": "o",
+     "do": [
+      {
+       "as": "lines",
+       "find": "purchase.order.line",
+       "order": "id",
+       "where": [
+        [
+         "order_id",
+         "=",
+         "$o.id"
+        ]
+       ],
+       "fields": [
+        "product_id",
+        "product_qty",
+        "price_unit"
+       ]
+      },
+      {
+       "create": "sale.order",
+       "values": {
+        "order_line": {
+         "each": "$lines",
+         "give": {
+          "price_unit": "$it.price_unit",
+          "product_id": "$it.product_id",
+          "product_uom_qty": "$it.product_qty"
+         },
+         "when": true
+        },
+        "partner_id": "$nogal.id"
+       }
+      }
+     ],
+     "for": "$orders"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "purchase.order": {
+     "fields": {
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Vendor"
+      },
+      "state": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "draft"
+       ],
+       "label": "Status"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Order Reference"
+      }
+     },
+     "buttons": [],
+     "label": "Purchase Order"
+    },
+    "purchase.order.line": {
+     "fields": {
+      "order_id": {
+       "type": "many2one",
+       "relation": "purchase.order",
+       "label": "Order Reference"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "product_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      }
+     },
+     "buttons": [],
+     "label": "Purchase Order Line"
+    },
+    "sale.order": {
+     "fields": {
+      "order_line": {
+       "type": "one2many",
+       "relation": "sale.order.line",
+       "label": "Order Lines"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    },
+    "sale.order.line": {
+     "fields": {
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "product_uom_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order Line"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "6372757a61646f735f3033666c6f0000",
+   "version": 1,
+   "digest": "ef49d7b3c9690a8faa0b6483e036f0fce9376fa1484faaa356816469de5c9787"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.00055,
+   "calls": 10,
+   "taught_ai": 3,
+   "llm_s": 36
+  }
+ },
+ "flow_reserved2b.facturas_04": {
+  "family": "facturas_04",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "crea una factura de cliente en borrador para {text} que junte las líneas de las ",
+   "pattern": "crea una factura de cliente en borrador para {text} que junte las líneas de las facturas {id} y {id}, con sus productos, cantidades y precios unitarios",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "lines",
+     "find": "account.move.line",
+     "order": "id",
+     "where": [
+      [
+       "move_id",
+       "in",
+       [
+        "$2",
+        "$3"
+       ]
+      ],
+      [
+       "display_type",
+       "=",
+       "product"
+      ]
+     ],
+     "fields": [
+      "product_id",
+      "quantity",
+      "price_unit"
+     ]
+    },
+    {
+     "else": "Las facturas indicadas no tienen líneas de producto.",
+     "need": "$lines"
+    },
+    {
+     "as": "new",
+     "create": "account.move",
+     "values": {
+      "invoice_line_ids": {
+       "each": "$lines",
+       "give": {
+        "price_unit": "$it.price_unit",
+        "product_id": "$it.product_id",
+        "quantity": "$it.quantity"
+       }
+      },
+      "move_type": "out_invoice",
+      "partner_id": "$partner.id"
+     }
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "account.move.line": {
+     "fields": {
+      "move_id": {
+       "type": "many2one",
+       "relation": "account.move",
+       "label": "Journal Entry"
+      },
+      "display_type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "product"
+       ],
+       "label": "Display Type"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "quantity": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Item"
+    },
+    "account.move": {
+     "fields": {
+      "invoice_line_ids": {
+       "type": "one2many",
+       "relation": "account.move.line",
+       "label": "Invoice lines"
+      },
+      "move_type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "out_invoice"
+       ],
+       "label": "Type"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Partner"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Entry"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "66616374757261735f3034666c6f0000",
+   "version": 1,
+   "digest": "3c9a784024036df0df88a324840d33c556789c2b914a8deab74be48db56ed976"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000402,
+   "calls": 5,
+   "taught_ai": 3,
+   "llm_s": 31
+  }
+ },
+ "flow_reserved2b.crm_05": {
+  "family": "crm_05",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon como fecha de cierre prevista el {date} a las oportunidades de {text} que no",
+   "pattern": "pon como fecha de cierre prevista el {date} a las oportunidades de {text} que no tengan fecha",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "rows",
+     "find": "crm.lead",
+     "order": "id",
+     "where": [
+      [
+       "partner_id",
+       "=",
+       "$partner.id"
+      ],
+      [
+       "date_deadline",
+       "=",
+       false
+      ]
+     ],
+     "fields": [
+      "name",
+      "date_deadline"
+     ]
+    },
+    {
+     "else": "No hay oportunidades sin fecha para este cliente",
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "crm.lead",
+       "values": {
+        "date_deadline": "$1"
+       }
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "crm.lead": {
+     "fields": {
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Contact"
+      },
+      "date_deadline": {
+       "type": "date",
+       "relation": null,
+       "label": "Expected Closing"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Opportunity"
+      }
+     },
+     "buttons": [],
+     "label": "Lead"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "63726d5f3035666c6f775f7265730000",
+   "version": 1,
+   "digest": "f7469d938762d7b24351f8252c5b363611492f3164568bc65f9e1ab3e08affaa"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000362,
+   "calls": 7,
+   "taught_ai": 3,
+   "llm_s": 18
+  }
+ },
+ "flow_reserved2b.facturas_05": {
+  "family": "facturas_05",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "en la factura {id} en borrador, sube el precio unitario hasta el coste del produ",
+   "pattern": "en la factura {id} en borrador, sube el precio unitario hasta el coste del producto en las líneas que se venden por debajo del coste",
+   "steps": [
+    {
+     "as": "inv",
+     "one": true,
+     "find": "account.move",
+     "where": [
+      [
+       "id",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "state"
+     ]
+    },
+    {
+     "else": "La factura no está en borrador.",
+     "need": {
+      "==": [
+       "$inv.state",
+       "draft"
+      ]
+     }
+    },
+    {
+     "as": "lines",
+     "find": "account.move.line",
+     "where": [
+      [
+       "move_id",
+       "=",
+       "$inv.id"
+      ]
+     ],
+     "fields": [
+      "product_id",
+      "price_unit"
+     ]
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "if": "$row.product_id",
+       "then": [
+        {
+         "as": "prod",
+         "one": true,
+         "find": "product.product",
+         "where": [
+          [
+           "id",
+           "=",
+           "$row.product_id"
+          ]
+         ],
+         "fields": [
+          "standard_price"
+         ]
+        },
+        {
+         "if": {
+          "<": [
+           "$row.price_unit",
+           "$prod.standard_price"
+          ]
+         },
+         "then": [
+          {
+           "id": "$row.id",
+           "update": "account.move.line",
+           "values": {
+            "price_unit": "$prod.standard_price"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "for": "$lines"
+    }
+   ],
+   "needs": {
+    "account.move": {
+     "fields": {
+      "state": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "draft"
+       ],
+       "label": "Status"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Entry"
+    },
+    "account.move.line": {
+     "fields": {
+      "move_id": {
+       "type": "many2one",
+       "relation": "account.move",
+       "label": "Journal Entry"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      }
+     },
+     "buttons": [],
+     "label": "Journal Item"
+    },
+    "product.product": {
+     "fields": {
+      "standard_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Cost"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    }
+   },
+   "settings": [],
+   "reviewed": [
+    "0+",
+    "0-",
+    "1+"
+   ],
+   "uid": "66616374757261735f3035666c6f0000",
+   "version": 1,
+   "digest": "43e9423689a26a06269a79e0a496313c3943b04a57ce2a9a2ad43f3858b0824c"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000481,
+   "calls": 9,
+   "taught_ai": 4,
+   "llm_s": 38
+  }
+ },
+ "flow_reserved2b.compras_02": {
+  "family": "compras_02",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "da de alta a {text} como proveedor de {text} con precio {x} a partir de una cant",
+   "pattern": "da de alta a {text} como proveedor de {text} con precio {x} a partir de una cantidad mínima de {x}",
+   "steps": [
+    {
+     "as": "vendor",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "product",
+     "one": true,
+     "find": "product.template",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No encuentro el cliente o el artículo con ese nombre exacto",
+     "need": {
+      "and": [
+       "$vendor",
+       "$product"
+      ]
+     }
+    },
+    {
+     "as": "new",
+     "create": "product.supplierinfo",
+     "values": {
+      "min_qty": "$4",
+      "partner_id": "$vendor.id",
+      "price": "$3",
+      "product_tmpl_id": "$product.id"
+     }
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "product.template": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product"
+    },
+    "product.supplierinfo": {
+     "fields": {
+      "min_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Vendor"
+      },
+      "price": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      },
+      "product_tmpl_id": {
+       "type": "many2one",
+       "relation": "product.template",
+       "label": "Product Template"
+      }
+     },
+     "buttons": [],
+     "label": "Supplier Pricelist"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "636f6d707261735f3032666c6f770000",
+   "version": 1,
+   "digest": "89f4971b84dc113ad4a9ce7ad02a1598b57e4089c9750655fa6f5265bd737c69"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000341,
+   "calls": 5,
+   "taught_ai": 3,
+   "llm_s": 24
+  }
+ },
+ "flow_reserved2b.cruzados_04": {
+  "family": "cruzados_04",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon la referencia interna {text} a los contactos de la ciudad {text} que tengan ",
+   "pattern": "pon la referencia interna {text} a los contactos de la ciudad {text} que tengan al menos un pedido de venta confirmado; los demás contactos de esa ciudad no deben cambiar",
+   "steps": [
+    {
+     "as": "partners",
+     "find": "res.partner",
+     "order": "id",
+     "where": [
+      [
+       "city",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "id",
+      "name"
+     ]
+    },
+    {
+     "as": "p",
+     "do": [
+      {
+       "as": "orders",
+       "top": 1,
+       "find": "sale.order",
+       "order": "id",
+       "where": [
+        [
+         "partner_id",
+         "=",
+         "$p.id"
+        ],
+        [
+         "state",
+         "=",
+         "sale"
+        ]
+       ],
+       "fields": [
+        "id"
+       ]
+      },
+      {
+       "if": {
+        ">": [
+         {
+          "count": "$orders"
+         },
+         0
+        ]
+       },
+       "then": [
+        {
+         "id": "$p.id",
+         "update": "res.partner",
+         "values": {
+          "ref": "$1"
+         }
+        }
+       ]
+      }
+     ],
+     "for": "$partners"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "city": {
+       "type": "char",
+       "relation": null,
+       "label": "City"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "ref": {
+       "type": "char",
+       "relation": null,
+       "label": "Reference"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "sale.order": {
+     "fields": {
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      },
+      "state": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "sale"
+       ],
+       "label": "Status"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    }
+   },
+   "settings": [],
+   "reviewed": [
+    "0+",
+    "0-"
+   ],
+   "uid": "6372757a61646f735f3034666c6f0000",
+   "version": 1,
+   "digest": "e673be45b8b30ac6606e32c2b0be87b2e3909b1b641446c765ba03517d21f115"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000369,
+   "calls": 7,
+   "taught_ai": 3,
+   "llm_s": 22
+  }
+ },
+ "flow_reserved2.cruzados_01": {
+  "family": "cruzados_01",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "crea un presupuesto en borrador para {text} con {x} unidad de {text} si el ingre",
+   "pattern": "crea un presupuesto en borrador para {text} con {x} unidad de {text} si el ingreso esperado de la oportunidad {id} llega a {x}; la oportunidad {id} no debe cambiar nada",
+   "steps": [
+    {
+     "as": "opp",
+     "one": true,
+     "find": "crm.lead",
+     "where": [
+      [
+       "id",
+       "=",
+       "$4"
+      ]
+     ],
+     "fields": [
+      "expected_revenue"
+     ]
+    },
+    {
+     "else": "El ingreso esperado de la oportunidad no llega a la cifra indicada",
+     "need": {
+      ">=": [
+       "$opp.expected_revenue",
+       "$5"
+      ]
+     }
+    },
+    {
+     "as": "other",
+     "one": true,
+     "find": "crm.lead",
+     "where": [
+      [
+       "id",
+       "=",
+       "$6"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "Las dos oportunidades son la misma; no sé cuál debe cambiarse",
+     "need": {
+      "!=": [
+       "$other.id",
+       "$opp.id"
+      ]
+     }
+    },
+    {
+     "as": "customer",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "product",
+     "one": true,
+     "find": "product.product",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "new",
+     "create": "sale.order",
+     "values": {
+      "order_line": [
+       {
+        "product_id": "$product.id",
+        "product_uom_qty": "$2"
+       }
+      ],
+      "partner_id": "$customer.id"
+     }
+    }
+   ],
+   "needs": {
+    "crm.lead": {
+     "fields": {
+      "expected_revenue": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Expected Revenue"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Opportunity"
+      }
+     },
+     "buttons": [],
+     "label": "Lead"
+    },
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "product.product": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    },
+    "sale.order": {
+     "fields": {
+      "order_line": {
+       "type": "one2many",
+       "relation": "sale.order.line",
+       "label": "Order Lines"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    },
+    "sale.order.line": {
+     "fields": {
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "product_uom_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order Line"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "2": 1
+   },
+   "uid": "6372757a61646f735f3031666c6f0000",
+   "version": 1,
+   "digest": "0155e3301607b197f933e00dda3831125800851b0f386cbc1dbef71cb9b3e1aa"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000604,
+   "calls": 5,
+   "taught_ai": 3,
+   "llm_s": 54
+  }
+ },
+ "flow_reserved2.ventas_04": {
+  "family": "ventas_04",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "en el pedido {id}, pon precio unitario {x} en la línea del producto con menor pr",
+   "pattern": "en el pedido {id}, pon precio unitario {x} en la línea del producto con menor precio unitario",
+   "steps": [
+    {
+     "as": "order",
+     "one": true,
+     "find": "sale.order",
+     "where": [
+      [
+       "id",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "lines",
+     "top": 1,
+     "find": "sale.order.line",
+     "order": "price_unit asc",
+     "where": [
+      [
+       "order_id",
+       "=",
+       "$order.id"
+      ]
+     ],
+     "fields": [
+      "price_unit"
+     ]
+    },
+    {
+     "as": "line",
+     "set": {
+      "first": "$lines"
+     }
+    },
+    {
+     "else": "El pedido no tiene líneas",
+     "need": {
+      "count": "$lines"
+     }
+    },
+    {
+     "id": "$line.id",
+     "update": "sale.order.line",
+     "values": {
+      "price_unit": "$2"
+     }
+    }
+   ],
+   "needs": {
+    "sale.order": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Order Reference"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    },
+    "sale.order.line": {
+     "fields": {
+      "order_id": {
+       "type": "many2one",
+       "relation": "sale.order",
+       "label": "Order Reference"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order Line"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "2": 0
+   },
+   "uid": "76656e7461735f3034666c6f775f0000",
+   "version": 1,
+   "digest": "61236cdb92a0276b4055225a7cae8df36e63081e8b935fc061e45850e30d5786"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000679,
+   "calls": 14,
+   "taught_ai": 5,
+   "llm_s": 51
+  }
+ },
+ "flow_reserved2.ventas_08": {
+  "family": "ventas_08",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "crea un presupuesto para {text} con {x} unidades de {text} a un precio unitario ",
+   "pattern": "crea un presupuesto para {text} con {x} unidades de {text} a un precio unitario igual al ingreso esperado medio de sus oportunidades, redondeado a {x} decimales",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "product",
+     "one": true,
+     "find": "product.product",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "opps",
+     "find": "crm.lead",
+     "where": [
+      [
+       "partner_id",
+       "=",
+       "$partner.id"
+      ],
+      [
+       "type",
+       "=",
+       "opportunity"
+      ]
+     ],
+     "fields": [
+      "expected_revenue"
+     ]
+    },
+    {
+     "else": "El cliente no tiene oportunidades registradas.",
+     "need": {
+      "count": "$opps"
+     }
+    },
+    {
+     "as": "total",
+     "set": {
+      "sum": "$opps",
+      "of": "$it.expected_revenue"
+     }
+    },
+    {
+     "as": "avg",
+     "set": {
+      "round": [
+       {
+        "/": [
+         "$total",
+         {
+          "count": "$opps"
+         }
+        ]
+       },
+       "$4"
+      ]
+     }
+    },
+    {
+     "as": "quote",
+     "create": "sale.order",
+     "values": {
+      "order_line": [
+       {
+        "price_unit": "$avg",
+        "product_id": "$product.id",
+        "product_uom_qty": "$2"
+       }
+      ],
+      "partner_id": "$partner.id"
+     }
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "product.product": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    },
+    "crm.lead": {
+     "fields": {
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Contact"
+      },
+      "type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "opportunity"
+       ],
+       "label": "Type"
+      },
+      "expected_revenue": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Expected Revenue"
+      }
+     },
+     "buttons": [],
+     "label": "Lead"
+    },
+    "sale.order": {
+     "fields": {
+      "order_line": {
+       "type": "one2many",
+       "relation": "sale.order.line",
+       "label": "Order Lines"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    },
+    "sale.order.line": {
+     "fields": {
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "product_uom_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order Line"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "4": 2
+   },
+   "uid": "76656e7461735f3038666c6f775f0000",
+   "version": 1,
+   "digest": "203c3f40cd4e6222c3da821f7270027119593aaffcfde4c9b2b443dae2ad4857"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000466,
+   "calls": 6,
+   "taught_ai": 3,
+   "llm_s": 28
+  }
+ },
+ "flow_reserved2.productos_02": {
+  "family": "productos_02",
+  "module": "flow_reserved2",
+  "approved": 5,
+  "refused": "It can be shared once three approved requests, with other values, agree.",
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000431,
+   "calls": 9,
+   "taught_ai": 4,
+   "llm_s": 42
+  }
+ },
+ "flow_reserved2.cruzados_04": {
+  "family": "cruzados_04",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "crea el producto {text} con precio de venta {x} y ponle como coste la suma de lo",
+   "pattern": "crea el producto {text} con precio de venta {x} y ponle como coste la suma de los ingresos esperados de las oportunidades del equipo {text}, redondeada a {x} decimales",
+   "steps": [
+    {
+     "as": "team",
+     "one": true,
+     "find": "crm.team",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "{'join': ['No se encontró el equipo «', '$3', '».']}",
+     "need": "$team"
+    },
+    {
+     "as": "opps",
+     "find": "crm.lead",
+     "where": [
+      [
+       "team_id",
+       "=",
+       "$team.id"
+      ]
+     ],
+     "fields": [
+      "expected_revenue"
+     ]
+    },
+    {
+     "as": "cost",
+     "set": {
+      "round": [
+       {
+        "sum": "$opps",
+        "of": "$it.expected_revenue"
+       },
+       "$4"
+      ]
+     }
+    },
+    {
+     "as": "product",
+     "create": "product.template",
+     "values": {
+      "list_price": "$2",
+      "name": "$1",
+      "standard_price": "$cost"
+     }
+    }
+   ],
+   "needs": {
+    "crm.team": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Sales Team"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Team"
+    },
+    "crm.lead": {
+     "fields": {
+      "team_id": {
+       "type": "many2one",
+       "relation": "crm.team",
+       "label": "Sales Team"
+      },
+      "expected_revenue": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Expected Revenue"
+      }
+     },
+     "buttons": [],
+     "label": "Lead"
+    },
+    "product.template": {
+     "fields": {
+      "list_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Sales Price"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "standard_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Cost"
+      }
+     },
+     "buttons": [],
+     "label": "Product"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "4": 2
+   },
+   "uid": "6372757a61646f735f3034666c6f0000",
+   "version": 1,
+   "digest": "15c041780324dc6c1483e94716cad683da72f950be6d1efaef5705a3320df149"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000376,
+   "calls": 6,
+   "taught_ai": 3,
+   "llm_s": 12
+  }
+ },
+ "flow_reserved2.productos_08": {
+  "family": "productos_08",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon como coste de los productos que aparecen en los pedidos en borrador de {text",
+   "pattern": "pon como coste de los productos que aparecen en los pedidos en borrador de {text} la media de los precios unitarios con que aparecen en esos pedidos, redondeada a {x} decimales",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "orders",
+     "find": "sale.order",
+     "where": [
+      [
+       "partner_id",
+       "=",
+       "$partner.id"
+      ],
+      [
+       "state",
+       "=",
+       "draft"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No hay pedidos en borrador para ese cliente",
+     "need": {
+      "count": "$orders"
+     }
+    },
+    {
+     "as": "lines",
+     "find": "sale.order.line",
+     "where": [
+      [
+       "order_id",
+       "in",
+       {
+        "each": "$orders",
+        "give": "$it.id"
+       }
+      ]
+     ],
+     "fields": [
+      "product_id",
+      "price_unit"
+     ]
+    },
+    {
+     "as": "plines",
+     "set": {
+      "each": "$lines",
+      "give": "$it",
+      "when": "$it.product_id"
+     }
+    },
+    {
+     "as": "groups",
+     "set": {
+      "group": "$plines",
+      "by": "$it.product_id"
+     }
+    },
+    {
+     "as": "g",
+     "do": [
+      {
+       "as": "cost",
+       "set": {
+        "round": [
+         {
+          "/": [
+           {
+            "sum": "$g.rows",
+            "of": "$it.price_unit"
+           },
+           {
+            "count": "$g.rows"
+           }
+          ]
+         },
+         "$2"
+        ]
+       }
+      },
+      {
+       "id": "$g.key",
+       "update": "product.product",
+       "values": {
+        "standard_price": "$cost"
+       }
+      }
+     ],
+     "for": "$groups"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "sale.order": {
+     "fields": {
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      },
+      "state": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "draft"
+       ],
+       "label": "Status"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Order Reference"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    },
+    "sale.order.line": {
+     "fields": {
+      "order_id": {
+       "type": "many2one",
+       "relation": "sale.order",
+       "label": "Order Reference"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product"
+      },
+      "price_unit": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order Line"
+    },
+    "product.product": {
+     "fields": {
+      "standard_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Cost"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "2": 2
+   },
+   "uid": "70726f647563746f735f3038666c0000",
+   "version": 1,
+   "digest": "0c974db56e108a86a0c576c678c52f59573b9d610eb0dc0f4582cc10d87fa001"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000726,
+   "calls": 9,
+   "taught_ai": 3,
+   "llm_s": 57
+  }
+ },
+ "flow_reserved2.calculo_02": {
+  "family": "calculo_02",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon como precio de venta de {text} la media de los precios de venta de los produ",
+   "pattern": "pon como precio de venta de {text} la media de los precios de venta de los productos de la categoría {text} antes del cambio, redondeada a {x} decimales",
+   "steps": [
+    {
+     "as": "categ",
+     "one": true,
+     "find": "product.category",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "prods",
+     "find": "product.template",
+     "order": "id",
+     "where": [
+      [
+       "categ_id",
+       "=",
+       "$categ.id"
+      ]
+     ],
+     "fields": [
+      "list_price"
+     ]
+    },
+    {
+     "else": "La categoría no tiene productos",
+     "need": {
+      "count": "$prods"
+     }
+    },
+    {
+     "as": "avg",
+     "set": {
+      "round": [
+       {
+        "/": [
+         {
+          "sum": "$prods",
+          "of": "$it.list_price"
+         },
+         {
+          "count": "$prods"
+         }
+        ]
+       },
+       "$3"
+      ]
+     }
+    },
+    {
+     "as": "prod",
+     "one": true,
+     "find": "product.template",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "list_price"
+     ]
+    },
+    {
+     "else": "No se encontró el producto",
+     "need": "$prod"
+    },
+    {
+     "id": "$prod.id",
+     "update": "product.template",
+     "values": {
+      "list_price": "$avg"
+     }
+    }
+   ],
+   "needs": {
+    "product.category": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Category"
+    },
+    "product.template": {
+     "fields": {
+      "categ_id": {
+       "type": "many2one",
+       "relation": "product.category",
+       "label": "Product Category"
+      },
+      "list_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Sales Price"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "3": 2
+   },
+   "uid": "63616c63756c6f5f3032666c6f770000",
+   "version": 1,
+   "digest": "e3e4f28930f90ff701add89715e24eede231972886b322edd738bc6fb7a4a119"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000407,
+   "calls": 9,
+   "taught_ai": 3,
+   "llm_s": 41
+  }
+ },
+ "flow_reserved2.productos_06": {
+  "family": "productos_06",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "sube un {x} % el precio de venta de los {x} productos con mayor precio de venta ",
+   "pattern": "sube un {x} % el precio de venta de los {x} productos con mayor precio de venta de la categoría {text}, redondeado a {x} decimales",
+   "steps": [
+    {
+     "as": "cat",
+     "one": true,
+     "find": "product.category",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "prods",
+     "find": "product.template",
+     "order": "list_price desc, id",
+     "where": [
+      [
+       "categ_id",
+       "=",
+       "$cat.id"
+      ]
+     ],
+     "fields": [
+      "name",
+      "list_price"
+     ]
+    },
+    {
+     "as": "top",
+     "set": {
+      "take": [
+       "$prods",
+       "$2"
+      ]
+     }
+    },
+    {
+     "as": "p",
+     "do": [
+      {
+       "id": "$p.id",
+       "update": "product.template",
+       "values": {
+        "list_price": {
+         "round": [
+          {
+           "*": [
+            "$p.list_price",
+            {
+             "+": [
+              1,
+              {
+               "/": [
+                "$1",
+                100
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "$4"
+         ]
+        }
+       }
+      }
+     ],
+     "for": "$top"
+    }
+   ],
+   "needs": {
+    "product.category": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Category"
+    },
+    "product.template": {
+     "fields": {
+      "categ_id": {
+       "type": "many2one",
+       "relation": "product.category",
+       "label": "Product Category"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "list_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Sales Price"
+      }
+     },
+     "buttons": [],
+     "label": "Product"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "4": 2
+   },
+   "uid": "70726f647563746f735f3036666c0000",
+   "version": 1,
+   "digest": "290e051279f2d55643b2314c98074627cb792135ad3b309580f5f3687d7221ee"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000347,
+   "calls": 4,
+   "taught_ai": 3,
+   "llm_s": 17
+  }
+ },
+ "flow_reserved2.cruzados_08": {
+  "family": "cruzados_08",
+  "module": "flow_reserved2",
+  "approved": 6,
+  "refused": "It can be shared once three approved requests, with other values, agree.",
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000806,
+   "calls": 8,
+   "taught_ai": 3,
+   "llm_s": 76
+  }
+ },
+ "flow_reserved2b.productos_01": {
+  "family": "productos_01",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "en la categoría {text}, pon al producto con menor diferencia entre precio de ven",
+   "pattern": "en la categoría {text}, pon al producto con menor diferencia entre precio de venta y coste un precio de venta igual a su coste más {x}",
+   "steps": [
+    {
+     "as": "category",
+     "one": true,
+     "find": "product.category",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "No existe la categoría indicada.",
+     "need": {
+      "!=": [
+       "$category",
+       null
+      ]
+     }
+    },
+    {
+     "as": "products",
+     "find": "product.template",
+     "order": "id",
+     "where": [
+      [
+       "categ_id",
+       "=",
+       "$category.id"
+      ]
+     ],
+     "fields": [
+      "name",
+      "list_price",
+      "standard_price"
+     ]
+    },
+    {
+     "else": "No hay productos en la categoría indicada.",
+     "need": {
+      ">": [
+       {
+        "count": "$products"
+       },
+       0
+      ]
+     }
+    },
+    {
+     "as": "sorted",
+     "set": {
+      "sort": "$products",
+      "by": {
+       "-": [
+        "$it.list_price",
+        "$it.standard_price"
+       ]
+      },
+      "desc": false
+     }
+    },
+    {
+     "as": "chosen",
+     "set": {
+      "first": "$sorted"
+     }
+    },
+    {
+     "id": "$chosen.id",
+     "update": "product.template",
+     "values": {
+      "list_price": {
+       "+": [
+        "$chosen.standard_price",
+        "$2"
+       ]
+      }
+     }
+    }
+   ],
+   "needs": {
+    "product.category": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Category"
+    },
+    "product.template": {
+     "fields": {
+      "categ_id": {
+       "type": "many2one",
+       "relation": "product.category",
+       "label": "Product Category"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "list_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Sales Price"
+      },
+      "standard_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Cost"
+      }
+     },
+     "buttons": [],
+     "label": "Product"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "2": 10
+   },
+   "uid": "70726f647563746f735f3031666c0000",
+   "version": 1,
+   "digest": "238b649a3d02cae372a3511dbed6ce765e881150e89e2e0fa494e8f0b0f47c9a"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000679,
+   "calls": 4,
+   "taught_ai": 3,
+   "llm_s": 57
+  }
+ },
+ "flow_reserved2b.crm_04": {
+  "family": "crm_04",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "en el equipo {text}, pon prioridad alta a las oportunidades con ingreso esperado",
+   "pattern": "en el equipo {text}, pon prioridad alta a las oportunidades con ingreso esperado superior a {x} y prioridad baja al resto",
+   "steps": [
+    {
+     "as": "team",
+     "one": true,
+     "find": "crm.team",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "{'join': ['No se encontró el equipo «', '$1', '»']}",
+     "need": "$team"
+    },
+    {
+     "as": "rows",
+     "find": "crm.lead",
+     "order": "id",
+     "where": [
+      [
+       "team_id",
+       "=",
+       "$team.id"
+      ],
+      [
+       "type",
+       "=",
+       "opportunity"
+      ]
+     ],
+     "fields": [
+      "name",
+      "expected_revenue"
+     ]
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "if": {
+        ">": [
+         "$row.expected_revenue",
+         "$2"
+        ]
+       },
+       "else": [
+        {
+         "id": "$row.id",
+         "update": "crm.lead",
+         "values": {
+          "priority": "0"
+         }
+        }
+       ],
+       "then": [
+        {
+         "id": "$row.id",
+         "update": "crm.lead",
+         "values": {
+          "priority": "2"
+         }
+        }
+       ]
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "crm.team": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Sales Team"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Team"
+    },
+    "crm.lead": {
+     "fields": {
+      "team_id": {
+       "type": "many2one",
+       "relation": "crm.team",
+       "label": "Sales Team"
+      },
+      "type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "opportunity"
+       ],
+       "label": "Type"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Opportunity"
+      },
+      "expected_revenue": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Expected Revenue"
+      },
+      "priority": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "2",
+        "0"
+       ],
+       "label": "Priority"
+      }
+     },
+     "buttons": [],
+     "label": "Lead"
+    }
+   },
+   "settings": [],
+   "reviewed": [
+    "0+",
+    "0-"
+   ],
+   "uid": "63726d5f3034666c6f775f7265730000",
+   "version": 1,
+   "digest": "0a25f6308fb20116a1a0e2b2677ec8aec1ad7b660e1b61fb387d262ae15b3e82"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000439,
+   "calls": 7,
+   "taught_ai": 3,
+   "llm_s": 18
+  }
+ },
+ "flow_reserved2b.productos_05": {
+  "family": "productos_05",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "refused": "It can be shared once three approved requests, with other values, agree.",
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000362,
+   "calls": 5,
+   "taught_ai": 3,
+   "llm_s": 14
+  }
+ },
+ "flow_reserved2b.ventas_03": {
+  "family": "ventas_03",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon la referencia de cliente {text} en todos los pedidos de {text} que no tengan",
+   "pattern": "pon la referencia de cliente {text} en todos los pedidos de {text} que no tengan referencia de cliente",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "{'join': ['No encontré el cliente «', '$2', '».']}",
+     "need": {
+      "!=": [
+       "$partner",
+       null
+      ]
+     }
+    },
+    {
+     "as": "orders",
+     "find": "sale.order",
+     "where": [
+      [
+       "partner_id",
+       "=",
+       "$partner.id"
+      ],
+      [
+       "client_order_ref",
+       "in",
+       [
+        false,
+        ""
+       ]
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "{'join': ['No hay pedidos de «', '$2', '» sin referencia de cliente.']}",
+     "need": {
+      ">": [
+       {
+        "count": "$orders"
+       },
+       0
+      ]
+     }
+    },
+    {
+     "as": "o",
+     "do": [
+      {
+       "id": "$o.id",
+       "update": "sale.order",
+       "values": {
+        "client_order_ref": "$1"
+       }
+      }
+     ],
+     "for": "$orders"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "sale.order": {
+     "fields": {
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      },
+      "client_order_ref": {
+       "type": "char",
+       "relation": null,
+       "label": "Customer Reference"
+      },
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Order Reference"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "76656e7461735f3033666c6f775f0000",
+   "version": 1,
+   "digest": "4e18e186fa11b6635954f1d2ee320cd72e2d1569472719bc6c5a9158d19187c5"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.00031,
+   "calls": 3,
+   "taught_ai": 3,
+   "llm_s": 22
+  }
+ },
+ "flow_reserved2b.calculo_04": {
+  "family": "calculo_04",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "reparte la oportunidad {id} en {x} oportunidades nuevas para {text}, cada una co",
+   "pattern": "reparte la oportunidad {id} en {x} oportunidades nuevas para {text}, cada una con ingreso esperado {x} y nombre {text} más su número del {x} al {x}; deja la original con ingreso {x}",
+   "steps": [
+    {
+     "as": "orig",
+     "one": true,
+     "find": "crm.lead",
+     "where": [
+      [
+       "id",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name",
+      "partner_id",
+      "expected_revenue"
+     ]
+    },
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$3"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "La cantidad de partes no coincide con la numeración indicada",
+     "need": {
+      "==": [
+       "$2",
+       {
+        "+": [
+         {
+          "-": [
+           "$7",
+           "$6"
+          ]
+         },
+         1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "as": "i",
+     "do": [
+      {
+       "as": "num",
+       "set": {
+        "+": [
+         "$6",
+         {
+          "-": [
+           "$i",
+           1
+          ]
+         }
+        ]
+       }
+      },
+      {
+       "create": "crm.lead",
+       "values": {
+        "expected_revenue": "$4",
+        "name": {
+         "join": [
+          "$5",
+          " ",
+          "$num"
+         ]
+        },
+        "partner_id": "$partner.id",
+        "type": "opportunity"
+       }
+      }
+     ],
+     "for": {
+      "range": "$2"
+     }
+    },
+    {
+     "id": "$orig.id",
+     "update": "crm.lead",
+     "values": {
+      "expected_revenue": "$8"
+     }
+    }
+   ],
+   "needs": {
+    "crm.lead": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Opportunity"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Contact"
+      },
+      "expected_revenue": {
+       "type": "monetary",
+       "relation": null,
+       "label": "Expected Revenue"
+      },
+      "type": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "opportunity"
+       ],
+       "label": "Type"
+      }
+     },
+     "buttons": [],
+     "label": "Lead"
+    },
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "6": 1,
+    "8": 0
+   },
+   "uid": "63616c63756c6f5f3034666c6f770000",
+   "version": 1,
+   "digest": "58dd5e12e1c91034d580be1d265705358aeee849ff0c7833939a82e58f934fef"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000845,
+   "calls": 7,
+   "taught_ai": 4,
+   "llm_s": 106
+  }
+ },
+ "flow_reserved2b.compras_04": {
+  "family": "compras_04",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "da de alta a {text} como proveedor de cada producto de la categoría {text} con c",
+   "pattern": "da de alta a {text} como proveedor de cada producto de la categoría {text} con cantidad mínima {x} y precio igual a su coste más un {x} %, redondeado a {x} decimales",
+   "steps": [
+    {
+     "as": "partner",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "categ",
+     "one": true,
+     "find": "product.category",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "as": "products",
+     "find": "product.product",
+     "where": [
+      [
+       "categ_id",
+       "=",
+       "$categ.id"
+      ]
+     ],
+     "fields": [
+      "standard_price",
+      "product_tmpl_id",
+      "uom_id"
+     ]
+    },
+    {
+     "else": "La categoría no tiene productos",
+     "need": {
+      "count": "$products"
+     }
+    },
+    {
+     "as": "p",
+     "do": [
+      {
+       "create": "product.supplierinfo",
+       "values": {
+        "min_qty": "$3",
+        "partner_id": "$partner.id",
+        "price": {
+         "round": [
+          {
+           "*": [
+            "$p.standard_price",
+            {
+             "+": [
+              1,
+              {
+               "/": [
+                "$4",
+                100
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "$5"
+         ]
+        },
+        "product_id": "$p.id",
+        "product_tmpl_id": "$p.product_tmpl_id",
+        "uom_id": "$p.uom_id"
+       }
+      }
+     ],
+     "for": "$products"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "product.category": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Category"
+    },
+    "product.product": {
+     "fields": {
+      "categ_id": {
+       "type": "many2one",
+       "relation": "product.category",
+       "label": "Product Category"
+      },
+      "standard_price": {
+       "type": "float",
+       "relation": null,
+       "label": "Cost"
+      },
+      "product_tmpl_id": {
+       "type": "many2one",
+       "relation": "product.template",
+       "label": "Product Template"
+      },
+      "uom_id": {
+       "type": "many2one",
+       "relation": "uom.uom",
+       "label": "Unit"
+      }
+     },
+     "buttons": [],
+     "label": "Product Variant"
+    },
+    "product.supplierinfo": {
+     "fields": {
+      "min_qty": {
+       "type": "float",
+       "relation": null,
+       "label": "Quantity"
+      },
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Vendor"
+      },
+      "price": {
+       "type": "float",
+       "relation": null,
+       "label": "Unit Price"
+      },
+      "product_id": {
+       "type": "many2one",
+       "relation": "product.product",
+       "label": "Product Variant"
+      },
+      "product_tmpl_id": {
+       "type": "many2one",
+       "relation": "product.template",
+       "label": "Product Template"
+      },
+      "uom_id": {
+       "type": "many2one",
+       "relation": "uom.uom",
+       "label": "Unit"
+      }
+     },
+     "buttons": [],
+     "label": "Supplier Pricelist"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "3": 1,
+    "5": 2
+   },
+   "uid": "636f6d707261735f3034666c6f770000",
+   "version": 1,
+   "digest": "684307e1712e2a02ac7d4558dd244b038be0016fe5cd661aa5f8a5180f5cfae8"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000646,
+   "calls": 9,
+   "taught_ai": 3,
+   "llm_s": 44
+  }
+ },
+ "flow_reserved2b.contactos_05": {
+  "family": "contactos_05",
+  "module": "flow_reserved2b",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "añade al final del nombre de cada contacto hijo de {text} el texto {text}",
+   "pattern": "añade al final del nombre de cada contacto hijo de {text} el texto {text}",
+   "steps": [
+    {
+     "as": "parent",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "{'join': ['No existe el contacto «', '$1', '»']}",
+     "need": "$parent"
+    },
+    {
+     "as": "children",
+     "find": "res.partner",
+     "order": "id",
+     "where": [
+      [
+       "parent_id",
+       "=",
+       "$parent.id"
+      ]
+     ],
+     "fields": [
+      "name"
+     ]
+    },
+    {
+     "else": "Ese contacto no tiene contactos hijos",
+     "need": "$children"
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "res.partner",
+       "values": {
+        "name": {
+         "join": [
+          "$row.name",
+          "$2"
+         ]
+        }
+       }
+      }
+     ],
+     "for": "$children"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "parent_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Related Company"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "636f6e746163746f735f3035666c0000",
+   "version": 1,
+   "digest": "d70df701669a19d7d2073888c8e9005b8d9ba33c418b99a6380662446b81c38b"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0,
+  "cost": {
+   "usd": 0.000341,
+   "calls": 6,
+   "taught_ai": 3,
+   "llm_s": 14
+  }
+ }
+}

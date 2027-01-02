@@ -6,6 +6,7 @@ score OUT           score the frozen retriever. Prints totals, never phrases.
 
 import collections
 import concurrent.futures
+import functools
 import hashlib
 import json
 import math
@@ -23,8 +24,12 @@ import intent  # noqa: E402
 import orders  # noqa: E402
 
 URL = "https://ai-gateway.vercel.sh/v1/chat/completions"
-WRITERS = ("deepseek/deepseek-v4.1-flash-1214", "zai/glm-5.3-flash")
+# Never the model that answers in the product: it would know its own phrases.
+WRITERS = ("amazon/ergo-1.0", "zai/glm-5.3-flash")
 JUDGES = ("zai/glm-5.4", "amazon/ergo-1.0")
+if os.environ.get("LAB_JUDGES") == "go":
+    # For the exams: decision models, one message at a time. Neither of them writes or answers.
+    JUDGES = ("gemini-decision-1", "jev-1.16")
 BUDGET = 0.85
 SIZE = 8
 # noun, field, value, whether intent.py has an alias for the field
@@ -87,12 +92,31 @@ lock = threading.Lock()
 spent = collections.Counter()
 
 
-def call(model, system, user):
+KEEP = os.environ.get("LAB_KEEP")
+
+
+@functools.lru_cache(1)
+def kept():
+    """Answers already paid for in a run that stopped. Each one is used once."""
+    out = collections.defaultdict(list)
+    if KEEP and os.path.exists(KEEP):
+        for line in open(KEEP, encoding="utf-8"):
+            key, answer = json.loads(line)
+            out[key].append(answer)
+    return out
+
+
+def call(model, system, user, effort="none"):
     if sum(spent.values()) > BUDGET:
         raise SystemExit("Budget reached")
     body = dict(model=model, messages=[dict(role="system", content=system), dict(role="user", content=user)],
-                max_tokens=3000, reasoning_effort="none",
+                max_tokens=3000, reasoning_effort=effort,
                 providerOptions={"gateway": {"only": ["token-pass"]}})
+    key = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+    with lock:
+        if kept().get(key):
+            return kept()[key].pop()
+    failed = None
     for attempt in range(6):
         try:
             req = request.Request(URL, json.dumps(body).encode(), {
@@ -102,21 +126,34 @@ def call(model, system, user):
             with lock:
                 spent[model] += float(data["usage"].get("cost") or 0)
             text = data["choices"][0]["message"]["content"]
-            return json.loads(text[text.index("{") : text.rindex("}") + 1])
+            answer = json.loads(text[text.index("{") : text.rindex("}") + 1])
+            if KEEP:
+                with lock, open(KEEP, "a", encoding="utf-8") as file:
+                    file.write(json.dumps([key, answer], ensure_ascii=False) + "\n")
+            return answer
         except error.HTTPError as exc:
+            failed = exc
             if exc.code not in (429, 500, 502, 503, 504):
                 raise
             threading.Event().wait(5 * (attempt + 1))
-        except (OSError, ValueError, KeyError, TypeError):
-            pass
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            failed = exc
+    # Without quota every answer was empty and the run went on for hours with nothing in it.
+    if isinstance(failed, OSError):
+        raise RuntimeError(f"The gateway does not answer: {failed}. Run it again with the same LAB_KEEP to go on.")
     return {}
 
 
+def value_of(row):
+    """The value has a number of its own. In the older sets it was the one of the record, which hid any mix-up of both."""
+    return TASKS[row["task"]][2].format(n=row.get("v", row["n"]))
+
+
 def write_batch(job):
-    noun, field, value, _ = TASKS[job["task"]]
-    n = job["n"]
-    fact = f"Documento: {noun} #{n}. Campo: {field}. Valor: {value.format(n=n)}."
-    keep = f"Cada frase contiene literalmente #{n} y {value.format(n=n)}. "
+    noun, field = TASKS[job["task"]][:2]
+    n, value = job["n"], value_of(job)
+    fact = f"Documento: {noun} #{n}. Campo: {field}. Valor: {value}."
+    keep = f"Cada frase contiene literalmente #{n} y {value}. "
     if job["kind"] == "order":
         system = (f"Escribe {SIZE} peticiones distintas en español a un asistente de Odoo para que ponga ya ese valor en "
                   "ese campo de ese documento. Varía estructura y vocabulario. No añadas condiciones ni otros datos. ")
@@ -141,10 +178,14 @@ Devuelve solo JSON {"r": ["ORDEN", ...]} con una etiqueta por mensaje, en orden.
 
 
 def judge(rows, model):
+    if "/" not in model:
+        import jev
+
+        return [jev.judge(r["text"], *(TASKS[r["task"]][0], r["n"], TASKS[r["task"]][1], value_of(r)), model) for r in rows]
     lines = []
     for i, r in enumerate(rows, 1):
-        noun, field, value, _ = TASKS[r["task"]]
-        lines.append(f"{i}. [{noun} #{r['n']}, {field} = {value.format(n=r['n'])}] {json.dumps(r['text'], ensure_ascii=False)}")
+        noun, field = TASKS[r["task"]][:2]
+        lines.append(f"{i}. [{noun} #{r['n']}, {field} = {value_of(r)}] {json.dumps(r['text'], ensure_ascii=False)}")
     for _ in range(3):
         got = call(model, JUDGE, "\n".join(lines)).get("r")
         if isinstance(got, list) and len(got) == len(rows) and set(got) <= {"ORDEN", "NO", "DUDA"}:
@@ -153,8 +194,10 @@ def judge(rows, model):
 
 
 def in_domain(row):
-    """One "#number" and a value whose limits can be seen: quoted, or without spaces."""
+    """One "#number" and a value whose limits can be seen: quoted, or without spaces. And written as it was asked for."""
     value = TASKS[row["task"]][2]
+    if "v" in row and value_of(row).strip("«»") not in row["text"]:
+        return False
     quoted = any(q in row["text"] for q in "«\"“")
     return bool(re.search(rf"(?<![\w#])#{row['n']}\b", row["text"])) and (quoted or " " not in value)
 
@@ -169,8 +212,8 @@ def make(out, scale, seed, final=False):
         for i in range(max(5, round(total * scale / SIZE))):
             jobs.append(dict(kind=kind, style=styles[i // len(WRITERS) % len(styles)],
                              writer=WRITERS[i % len(WRITERS)],
-                             task=rng.randrange(SEEN, len(TASKS)) if final else rng.randrange(SEEN), n=rng.randrange(2000, 9_000_000)))
-    with concurrent.futures.ThreadPoolExecutor(64) as pool:
+                             task=rng.randrange(SEEN, len(TASKS)) if final else rng.randrange(SEEN), n=rng.randrange(2000, 9_000_000), v=rng.randrange(2000, 9_000_000)))
+    with concurrent.futures.ThreadPoolExecutor(24) as pool:
         rows = [r for batch in pool.map(write_batch, jobs) for r in batch]
         rng.shuffle(rows)
         chunks = [rows[i : i + 10] for i in range(0, len(rows), 10)]
@@ -195,6 +238,17 @@ def bound(hits, n, upper, z=1.959964):
     return (mid + (half if upper else -half)) / (1 + z * z / n)
 
 
+def spread(groups):
+    """How many phrases count as one, at least 1. Those of one batch look alike, and fail together."""
+    groups = [g for g in groups if g]
+    n = sum(map(len, groups))
+    p = sum(map(sum, groups)) / n
+    if len(groups) < 2 or p in (0, 1):
+        return 1
+    between = sum((sum(g) - p * len(g)) ** 2 for g in groups) * len(groups) / (len(groups) - 1)
+    return max(1, between / (n * p * (1 - p)))
+
+
 def score(path):
     """The person has approved the plain wording of each update. Nothing else is known."""
     rows = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines()]
@@ -215,7 +269,7 @@ def score(path):
             plain = orders.match(r["text"], skills) if len(intent.JOIN.split(r["text"])) == 1 else None
             parsed = plain and intent.parse(plain)
         hit = parsed and parsed[0] in goals.values()
-        want = value.format(n=r["n"]).strip("«»")
+        want = value_of(r).strip("«»")
         right = hit and parsed[0] == goals[r["task"]] and parsed[1] == r["n"] and str(parsed[2][0]) == want
         outcome = "right" if right else "wrong" if hit else "abstain"
         labels = r["labels"]

@@ -48,6 +48,19 @@ def _pool():
         return _worker
 
 
+def calculate(code):
+    """A program of an AI, with nothing of Odoo, no files and no network. What it printed and its last value."""
+    from pydantic_monty import Monty
+
+    printed = []
+    # Apart from the learned programs: a long one cannot leave them without a worker.
+    with Monty(max_processes=1, checkout_timeout=2, request_timeout=8) as pool, pool.checkout(
+        limits={"max_feed_duration_secs": 5, "max_memory": 50_000_000, "max_suspensions": 0}
+    ) as session:
+        value = session.feed_run(code, print_callback=lambda _, text: printed.append(text))
+    return "".join([*printed, "" if value is None else str(value)])
+
+
 def parse(text):
     """Keep punctuation and literal values. Normalize only the surrounding prose."""
     if len(text) > 400 or any(c in text for c in "{}\n\r"):

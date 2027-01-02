@@ -7,15 +7,18 @@ method is learned. A prediction always returns through the normal review queue.
 import hashlib
 import json
 import logging
+import re
 from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
 
-from ..tools import intent, orders, trace_plan
+from ..tools import intent, orders, retell, trace_plan
 from .skillforge_operation import KEPT_DAYS
 
 _logger = logging.getLogger(__name__)
+MAX_NAMED = 5
 LINKS = ("partner_id", "order_id", "move_id", "product_id", "picking_id", "product_tmpl_id")
 
 
@@ -59,6 +62,10 @@ class ProcedureTools(models.AbstractModel):
 
     def _procedure_skills(self):
         """The nouns and fields of single updates that this person approved, never of a guess."""
+        return sorted(self._procedure_models())
+
+    def _procedure_models(self):
+        """The documents that each of those skills was approved for."""
         done = self.env["skillforge.operation"].sudo().search(
             [
                 ("user_id", "=", self.env.uid),
@@ -72,13 +79,78 @@ class ProcedureTools(models.AbstractModel):
             order="id desc",
             limit=500,
         )
-        skills = set()
+        skills = {}
         for op in done:
-            for part in intent.split(op.arguments["text"]):
+            for part, step in zip(intent.split(op.arguments["text"]), op.arguments["steps"]):
                 kind, *roles = intent.parse(part)[0].split("|")
                 if kind == "assign":
-                    skills.add((roles[0], roles[1], roles[2].startswith("{n")))
-        return sorted(skills)
+                    skills.setdefault((roles[0], roles[1], roles[2].startswith("{n")), set()).add(step["model"])
+        return skills
+
+    def _procedure_find(self, name, model):
+        """The records that this person sees with all the words of a name in their own name or code."""
+        records = self._model(model)
+        names = [f for f in dict.fromkeys((records._rec_name, "default_code", "ref"))
+                 if f in records._fields and records._fields[f].store and records._fields[f].type == "char" and self._readable(records, f)]
+        wanted = retell.words(name)
+        if not names or not wanted:
+            return records
+        # Any letter that may have an accent, and then the words are compared whole: not every database has unaccent.
+        domain = Domain.AND(
+            Domain.OR(Domain(f, "ilike", re.sub("[aeiounc]", "_", word)) for f in names) for word in wanted
+        )
+        limit = 200
+        found = records.search(domain, limit=limit)
+        if len(found) == limit:
+            # Too many to know that there is only one.
+            return records
+        return found.filtered(
+            lambda r: any(wanted <= retell.words(r[f] or "") for f in names)
+            and ("company_id" not in r._fields or not r.company_id or r.company_id == self.env.company)
+        )
+
+    def _procedure_named(self, text, ask):
+        """The change that a request without #ID orders, for each record it may be: [(name, change)], and whether it is sure."""
+        if orders.RECORD.search(text) or len(text) > 400 or len(text.split()) < 3 or orders.later(text):
+            return [], False
+        skills = self._procedure_models()
+        known = skills and retell.who(text, sorted({noun for noun, _, _ in skills}), ask)
+        if not known:
+            return [], False
+        name, noun = known
+        kept = {}
+        for skill, on in skills.items():
+            kept.setdefault(skill[0], set()).update(on)
+        if len(kept[noun]) != 1:
+            return [], False
+        models = kept[noun]
+        records = self._procedure_find(name, *models)
+        if not records and not re.search(rf"\b{orders._noun(noun)}\b", orders.fold(text)):
+            # A person may be a contact or an employee. But "the order of Ana" is never the one of Ana.
+            found = [(other, on) for other, on in sorted(kept.items())
+                     if len(on) == 1 and on != models and self._procedure_find(name, *on)]
+            if len({model for _, on in found for model in on}) != 1:
+                return [], False
+            noun, models = found[0]
+            records = self._procedure_find(name, *models)
+        if not 1 <= len(records) <= MAX_NAMED:
+            return [], False
+        # A field learned for the "cliente" is the one of the "contacto". With its own noun it finds its history.
+        mine = {}
+        for skill, on in skills.items():
+            if on == models and (skill[1] not in mine or skill[0] == noun):
+                mine[skill[1]] = skill
+        skills = [(noun, field, number) for field, (_, _, number) in mine.items()]
+        plain, sure = retell.named(text, name, noun, records[0].id, skills, ask)
+        if not plain:
+            return [], False
+        about = f"{noun} #{records[0].id}"
+        learned = mine[intent.parse(plain)[0].split("|")[2]][0]
+        labels = records.mapped("display_name")
+        return [
+            (label if labels.count(label) == 1 else f"{label} (#{record.id})", plain.replace(about, f"{learned} #{record.id}", 1))
+            for record, label in zip(records, labels)
+        ], sure
 
     def _procedure_parts(self, text):
         """The clauses of a request, with free wording rewritten as the skill that it asks for."""
@@ -117,14 +189,20 @@ class ProcedureTools(models.AbstractModel):
             )[:6]
             history = [evidence] * len(parts)
         steps = []
-        for clause, ops in zip(parts, history, strict=True):
+        said = intent.JOIN.split(text)
+        for i, (clause, ops) in enumerate(zip(parts, history, strict=True)):
             if not joint:
                 ops = ops.filtered(lambda op: len(op.arguments["steps"]) == 1)
             step = self._predict_clause(ops, clause)
-            if not step:
+            if not step or clause != said[i] and self._procedure_wipes(said[i], step):
                 return
             steps.append(step)
         return steps
+
+    def _procedure_wipes(self, text, step):
+        """Whether it was asked to add something, and this would take the place of what the field already says."""
+        record = self._records(step["model"], [step["id"]])
+        return any(record[name] and orders.adds(text, record._fields[name].type == "text") for name in step["values"])
 
     def _predict_clause(self, evidence, clause):
         digest = intent.key(clause)
@@ -235,6 +313,9 @@ class ProcedureOperation(models.Model):
         )
         usable = []
         for op in recent:
+            if op.procedure_meta.get("told") and op.state in ("refused", "undone"):
+                # It was not what was learned that was wrong, but what was understood, or which record.
+                continue
             if op.procedure_retired or op.state != "done":
                 break
             if op.decided_by and not op.example and op._can_undo() and not op.procedure_reused:
@@ -255,7 +336,9 @@ class ProcedureOperation(models.Model):
         if origin.get("chat_id"):
             chat = self.env["skillforge.chat"].sudo().browse(origin["chat_id"])
             last = next((e["text"] for e in reversed(chat.entries) if e["kind"] == "me"), None)
-            if chat.user_id != self.env.user or chat.company_id != self.env.company or text != last:
+            # Said in other words, it goes in the learned ones: only _flow_retell writes them.
+            told = self.env.context.get("skillforge_flow_said", text)
+            if chat.user_id != self.env.user or chat.company_id != self.env.company or told != last:
                 raise UserError(self.env._("Use the exact request from this conversation."))
         steps = tools._procedure_bind(text) if reuse else arguments["steps"]
         if not steps:
@@ -268,7 +351,10 @@ class ProcedureOperation(models.Model):
             procedure_keys="|" + "|".join(keys) + "|"
             if self.env["skillforge.usage"]._is_saving()
             else False,
-            procedure_meta={"keys": keys, "schemas": schemas, "reuse": reuse},
+            procedure_meta={
+                "keys": keys, "schemas": schemas, "reuse": reuse,
+                "told": reuse and self.env.context.get("skillforge_flow_said", text) != text,
+            },
         )
         return super()._request(tool, {"text": text, "steps": steps}, **origin)
 
@@ -303,7 +389,7 @@ class ProcedureOperation(models.Model):
         return outcome, rows
 
     def _negative_feedback(self):
-        if self.tool == "procedure":
+        if self.tool == "procedure" and not self.procedure_meta.get("told"):
             self.sudo().procedure_retired = True
         return super()._negative_feedback()
 

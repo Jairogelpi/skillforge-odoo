@@ -21,6 +21,7 @@ _logger = logging.getLogger(__name__)
 KEPT_DAYS = 30
 MAX_WAITING = 100
 MAX_ROWS = 300
+PARAM_STOPPED = "skillforge.stopped"
 
 
 class RehearsalError(Exception):
@@ -135,6 +136,9 @@ class SkillforgeOperation(models.Model):
     @api.model
     def _run(self, tool, arguments, acting):
         """Use a tool, writing down what it touches. Return what it says and what it does."""
+        # With something in the cache Odoo can write less, and doing it later would not be what was shown.
+        self.env.flush_all()
+        self.env.invalidate_all()
         with working(self.env, acting):
             outcome = self.env["skillforge.tools"]._use(tool, arguments)
             if outcome["ok"]:
@@ -221,6 +225,7 @@ class SkillforgeOperation(models.Model):
         `confirmed` says that the person has already said yes, in the AI of Odoo, and `seen` that
         the rules were in front of them when they did.
         """
+        self._check_stopped()
         if from_data and tool.unlogged:
             raise UserError(self.env._("Undo from History so you can verify the exact operation."))
         if tool.unlogged:
@@ -278,6 +283,11 @@ class SkillforgeOperation(models.Model):
         return self.env._(
             "A rule of the company does not allow it: %(rule)s.%(why)s", rule=hit["name"], why=why
         )
+
+    @api.model
+    def _check_stopped(self):
+        if self.env["ir.config_parameter"].sudo().get_bool(PARAM_STOPPED):
+            raise UserError(self.env._("An administrator has stopped everything that the AI changes."))
 
     @api.model
     def _check_waiting(self):
@@ -475,7 +485,11 @@ class SkillforgeOperation(models.Model):
 
     def action_accept(self):
         """Yes. The person who asked for it says it first, and then whoever the rule says."""
-        for operation in self._to_decide():
+        found = self._to_decide()
+        # What waits keeps waiting: stopping is not saying no to it.
+        if "ai" in found.mapped("kind"):
+            self._check_stopped()
+        for operation in found:
             me = self.env.user
             if operation.example:
                 operation.write({"state": "done", "decided_by": me.id})

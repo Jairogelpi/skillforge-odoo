@@ -47,6 +47,19 @@ class TestOperations(SkillforgeCase):
         operation.with_user(self.ana).action_accept()
         self.assertEqual(self.shop.color, 1, "what was refused is not made later")
 
+    def test_everything_can_be_stopped(self):
+        __, operation = self.update(self.ana, color=3)
+        self.env["ir.config_parameter"].sudo().set_bool("skillforge.stopped", True)
+        self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
+        self.assertFalse(self.update(self.ana, color=4)[0]["ok"])
+        with self.assertRaises(UserError):
+            operation.with_user(self.ana).action_accept()
+        self.assertEqual((self.shop.color, operation.sudo().state), (1, "waiting"))
+        self.shop.with_user(self.ana).color = 5
+        self.env["ir.config_parameter"].sudo().set_bool("skillforge.stopped", False)
+        operation.with_user(self.ana).action_accept()
+        self.assertEqual(operation.sudo().state, "waiting", "it was shown with another colour")
+
     def test_automatic(self):
         self.env["skillforge.operation"].with_user(self.ana).set_mode("auto")
         outcome, operation = self.update(self.ana, color=3)

@@ -29,6 +29,9 @@
                             <field name="skillforge_apps_open"/>
                             <button name="%(odoo_ai_skillforge.connect_action)d" type="action" string="See how to connect" class="btn-link px-0" icon="arrow_forward" invisible="not skillforge_apps_open"/>
                         </setting>
+                        <setting id="skillforge_stop" help="At once and for everybody: the assistant, the connected apps and what was learned. What waits keeps waiting, and people go on as always">
+                            <field name="skillforge_stopped"/>
+                        </setting>
                     </block>
                     <block title="Spending" name="skillforge_spending" invisible="not skillforge_ai_provider">
                         <setting

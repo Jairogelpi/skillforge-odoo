@@ -1,11 +1,18 @@
 import csv
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from longitudinal import example, run
 from paired import MONEY, ARMS, compare, read
 from trace_plan import Learner, fit
+
+# The program's own readers. They do not need Odoo.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "addons/odoo_ai_skillforge/tools"))
+import reserved  # noqa: E402
+import retell  # noqa: E402
 
 
 class Plans(unittest.TestCase):
@@ -53,6 +60,51 @@ class Plans(unittest.TestCase):
         self.assertEqual(result["resets"], 1)
         self.assertEqual(result["totals"]["wrong"], 1)
         self.assertGreater(result["totals"]["correct"], 9000)
+
+
+class Wordings(unittest.TestCase):
+    known = ['Pon el color 7 a los contactos de "Vigo"', 'Borra los avisos de "Vigo" con 7 días']
+
+    def told(self, text, answer):
+        return retell.rewrite(text, retell.fitting(text, self.known), answer)
+
+    def test_values_are_copied(self):
+        text = "A los de «Ávila 3» ponles 5"
+        want = 'Pon el color 5 a los contactos de "Ávila 3"'
+        for values in ('["V2", "V1"]', '["5", "Ávila 3"]', '["#V2", "V1"]'):
+            self.assertEqual(self.told(text, f'{{"known": 1, "values": {values}}}'), want, values)
+        for answer in ('{"known": 0, "values": []}', '{"known": 3, "values": ["V2", "V1"]}', '{"known": true, "values": ["V2", "V1"]}',
+                       '{"known": 1, "values": ["V2"]}', '{"known": 1, "values": ["V2", "V2"]}', '{"known": 1, "values": ["6", "V1"]}',
+                       '{"known": 1, "values": ["V1", "V2"]}', "nothing", "[]"):
+            self.assertIsNone(self.told(text, answer), answer)
+
+    def test_other_kinds_are_not_asked(self):
+        self.assertEqual(retell.fitting("A los de «Ávila» ponles un color", self.known), [])
+
+    def test_only_a_clear_yes(self):
+        self.assertTrue(retell.agrees('```json\n{"differences": [], "same": true}\n```'))
+        for answer in ('{"same": false}', '{"same": "true"}', "same", ""):
+            self.assertFalse(retell.agrees(answer))
+        self.assertTrue(retell.orders('{"kind": "order"}'))
+        for answer in ('{"kind": "wish"}', '{"same": true}', "order", ""):
+            self.assertFalse(retell.orders(answer))
+
+
+class Phrases(unittest.TestCase):
+    def test_value_has_its_own_number(self):
+        self.assertIn("5", reserved.value_of({"task": 0, "n": 7, "v": 5}))
+        self.assertIn("7", reserved.value_of({"task": 0, "n": 7}))
+
+    def test_batches_that_fail_together_count_less(self):
+        self.assertEqual(reserved.spread([[True, False]] * 50), 1)
+        self.assertGreater(reserved.spread([[True] * 8] * 45 + [[False] * 8] * 5), 7)
+        self.assertEqual(reserved.spread([[True] * 8] * 5), 1)
+
+    def test_no_quota_stops(self):
+        refuse = mock.Mock(side_effect=reserved.error.HTTPError("", 429, "Too Many Requests", {}, None))
+        with mock.patch.object(reserved.request, "urlopen", refuse), mock.patch.object(reserved.threading, "Event"), \
+                mock.patch.dict("os.environ", AI_GATEWAY_API_KEY="x"), self.assertRaisesRegex(RuntimeError, "429"):
+            reserved.call("model", "", "")
 
 
 class Comparisons(unittest.TestCase):

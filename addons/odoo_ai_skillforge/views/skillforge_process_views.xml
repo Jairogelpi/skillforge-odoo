@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="process_view_form" model="ir.ui.view">
+        <field name="name">skillforge.process.form</field>
+        <field name="model">skillforge.process</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Put it on trial" class="btn-primary" invisible="state not in ('setup', 'stopped') or not uid"/>
+                    <button name="action_stop" type="object" string="Stop it" invisible="state not in ('trial', 'ready')"/>
+                    <button name="action_previous" type="object" string="Go back to the version before" invisible="state == 'ours' or not version"/>
+                    <button name="action_revoke" type="object" string="Withdraw it" invisible="state != 'ours'"
+                            confirm="Its next file will stop it in the companies that put it in. It cannot be reached in any other way."/>
+                    <field name="state" widget="statusbar" statusbar_visible="setup,trial,ready"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="not problem"><field name="problem"/></div>
+                    <group>
+                        <field name="received" filename="name" invisible="state == 'ours'" help="The file that another company has given you"/>
+                        <field name="file" filename="file_name" invisible="state != 'ours' and not (state == 'stopped' and version)"/>
+                        <field name="file_name" invisible="1"/>
+                        <field name="request" invisible="not uid"/>
+                        <field name="version" invisible="not uid"/>
+                        <field name="runs" invisible="state == 'ours' or not uid"/>
+                        <field name="uid" invisible="not uid" groups="base.group_no_one"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <notebook invisible="not uid">
+                        <page string="To fill in" name="lines" invisible="state == 'ours'">
+                            <p class="text-muted">What belongs to each company does not travel: say here what it is in yours.</p>
+                            <field name="line_ids" readonly="state not in ('setup', 'stopped')">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="kind"/>
+                                    <field name="about"/>
+                                    <field name="value"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="What it does" name="told"><field name="told" class="o_sf_text"/></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="process_view_list" model="ir.ui.view">
+        <field name="name">skillforge.process.list</field>
+        <field name="model">skillforge.process</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'stopped'" decoration-warning="state == 'setup'">
+                <header>
+                    <button name="action_share_learned" type="object" string="Share what was learned here" display="always"/>
+                </header>
+                <field name="name"/>
+                <field name="version"/>
+                <field name="runs"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="process_action" model="ir.actions.act_window">
+        <field name="name">Shared processes</field>
+        <field name="res_model">skillforge.process</field>
+        <field name="path">skillforge-processes</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Use here what another company has already taught</p>
+            <p>Put in the file of a process. It comes without the data of who made it, and somebody of your company approves it the first time.</p>
+        </field>
+    </record>
+</odoo>

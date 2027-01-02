@@ -1,0 +1,22 @@
+{
+ "base": {
+  "test": 76,
+  "before": 46,
+  "after": 61,
+  "won": 20,
+  "lost": 5,
+  "text": "Decide whether the changes fulfill exactly the request, no more and no less. Answer no if any requested item is missing, if a substantive extra change was made, or if a value, quantity, model, field, date, priority, summary, or reference is wrong. Check Odoo semantics: a sale order “reference” requested by the customer belongs in client_order_ref, not reference; reminder summaries must match the requested wording without additions; “margen habitual” means list_price = round(cost × 1.3, 2); highest priority is the correct highest value; expected revenue and phone must be exact. Do not reject harmless Odoo defaults or empty technical lines that do not change meaning, but reject substantive unrequested records or fields. Confirm yes only when every requested action is present, correctly implemented, and nothing substantive was added or omitted. Answer only yes or no."
+ },
+ "whole": {
+  "test": 7,
+  "before": 4,
+  "after": 5,
+  "won": 2,
+  "lost": 1,
+  "text": "A person asked for something in Odoo and an assistant made these changes. Decide whether the changes fulfill exactly what was asked, no more and no less. Interpret relative dates (e.g. “in 14 days”) as satisfied by the corresponding computed deadline; do not reject a correct computed date merely because it differs from a literal reading. Treat system/default/required fields as not “more” than asked. If the request is to remember or call about a specific record, creating an activity linked to that record with an appropriate summary and deadline fulfills it. Do not require extra confirmation or exact wording unless the request specifies it. Reject only if the changes do something materially different, omit a requested action, or add unrelated substantive changes. Answer only yes or no."
+ },
+ "usd": {
+  "judge": 0.08802,
+  "evalopt": 0.00021
+ }
+}

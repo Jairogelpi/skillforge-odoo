@@ -174,6 +174,42 @@ class TestChat(ChatCase):
         self.assertEqual(self.kinds(card), ["me", "say"])
         self.assertTrue(all(answer["failed"] for answer in self.seen[1][0][-1]["answers"]))
 
+    def test_a_long_task_goes_on_while_it_gets_on(self):
+        def look(i, name="search"):
+            reply = says("", (name, {"model": "res.partner", "limit": i}))
+            # Providers give each call its own number.
+            reply["calls"][0]["id"] = f"{name}-{len(numbers)}"
+            numbers.append(i)
+            return reply
+
+        numbers = []
+        card = self.talk("Revisa los contactos", *(look(i) for i in range(1, 31)), says("Listo"))
+        self.assertEqual(self.kinds(card)[-1], "say")
+        # The same again is not getting on, and neither is what fails.
+        for replies in ([look(1) for _ in range(40)], [look(i, "nothing") for i in range(1, 41)]):
+            card = self.talk("Revisa los contactos", *replies)
+            self.assertEqual(self.kinds(card)[-1], "failed")
+            self.assertEqual(len(self.seen), 16)
+        # And there is always an end.
+        card = self.talk("Revisa los contactos", *(look(i) for i in range(1, 81)))
+        self.assertEqual((self.kinds(card)[-1], len(self.seen)), ("failed", 60))
+
+    def test_something_long_is_checked_before_it_ends(self):
+        self.marta.skillforge_mode = "auto"
+        card = self.talk("Ponle los colores", says("", self.paint(3)), says("Listo"))
+        self.assertEqual(len(self.seen), 2)
+        card = self.talk(
+            "Ponle los colores", says("", *(self.paint(n) for n in (4, 5, 6))), says("Hecho"), says("", ("search", {"model": "res.partner"})), says("Ahora sí"),
+        )
+        self.assertEqual(len(self.seen), 4)
+        self.assertIn("condition by condition", self.seen[2][0][-1]["text"])
+        # The person sees one end, and it is not checked twice.
+        self.assertEqual(self.kinds(card).count("say"), 1)
+        self.assertIn("Ahora sí", card["entries"][-1]["html"])
+        # Also when it has already taken many steps.
+        card = self.talk("Ponle los colores", says("", *(self.paint(n) for n in (7, 8, 9))), *(says("", ("search", {"model": "res.partner", "limit": n})) for n in range(1, 20)), says("Hecho"), says("Ahora sí"))
+        self.assertEqual((self.kinds(card)[-1], len(self.seen)), ("say", 22))
+
     def test_problems_are_told_and_can_be_tried_again(self):
         card = self.talk("Hello", llm_client.LlmError("HTTP 429", "busy"))
         self.assertEqual(self.kinds(card), ["me", "failed"])

@@ -1,6 +1,8 @@
+import json
+
 from odoo.tests import tagged
 
-from ..tools import flow
+from ..tools import compose, flow
 from .test_chat import ChatCase, says
 
 # Colour the contacts of a city; with many of them, also leave a contact that sums it up.
@@ -15,8 +17,7 @@ FLOW = {"steps": [
 ]}
 
 
-@tagged("post_install", "-at_install")
-class TestFlow(ChatCase):
+class FlowCase(ChatCase):
     def city(self, name, many=2):
         return self.env["res.partner"].create([{"name": f"{name} {i}", "city": name} for i in range(many)])
 
@@ -38,6 +39,9 @@ class TestFlow(ChatCase):
     def learn(self):
         return [self.teach("Lugo", 1), self.teach("Vigo", 2), self.teach("Soria", 3)]
 
+
+@tagged("post_install", "-at_install")
+class TestFlow(FlowCase):
     def test_values(self):
         self.assertEqual(
             flow.read("Sube un 12,5 % el #7 de «ACME» desde 03/02/2027."),
@@ -77,6 +81,28 @@ class TestFlow(ChatCase):
         op.with_user(self.marta).action_accept()
         self.assertEqual(partners.mapped("color"), [7, 7])
         self.assertFalse(self.as_ai(self.ana, "flow", {"text": self.text("Avila", 7)})[1])
+
+    def test_one_step_is_learned_too(self):
+        """The assistant does it with another tool, and the value is not in the request."""
+        people = self.city("Lugo", 5)
+
+        def done(text, *values):
+            calls = [("update", {"model": "res.partner", "ids": [person.id], "values": vals}) for person, vals in values]
+            card = self.talk(text, says("", *calls))
+            while card["waiting"]:
+                card = self.chat().decide(card["id"], card["waiting"], True)
+            self.talk(None, says("Hecho"), chat_id=card["id"])
+
+        for person in people[:3]:
+            # Two changes for one request: none of them is the whole request.
+            done(f"Revisa el contacto #{person.id}", (person, {"color": 2}), (people[4], {"color": person.id % 9}))
+        for person in people[:3]:
+            done(f"Marca en rojo el contacto #{person.id}", (person, {"color": 1}))
+        Operation = self.env["skillforge.operation"].with_user(self.marta)
+        self.assertEqual([text for text, _ in Operation._flow_known()], [f"Marca en rojo el contacto #{people[2].id}"])
+        card = self.talk(f"Marca en rojo el contacto #{people[3].id}")
+        self.chat().decide(card["id"], card["waiting"], True)
+        self.assertEqual(people[3].color, 1)
 
     def test_new_branch_goes_to_ai(self):
         self.learn()
@@ -165,6 +191,84 @@ class TestFlow(ChatCase):
         self.teach("Soria", 3)
         self.city("Avila")
         self.assertTrue(self.ask(self.text("Avila"))[1])
+
+    def test_earlier_flows_are_told(self):
+        Operation = self.env["skillforge.operation"].with_user(self.marta)
+        text = self.text("Avila", 5)
+        self.assertFalse(Operation._flow_earlier(text))
+        self.teach("Lugo", 1)
+        self.assertIn('"need"', Operation._flow_earlier(text))
+        other = {"steps": [{"create": "res.partner", "values": {"name": "$1", "color": "$2"}}]}
+        self.ask(text, other)[1].with_user(self.marta).action_refuse("Sobra el contacto")
+        told = Operation._flow_earlier(text)
+        self.assertIn('"need"', told)
+        self.assertIn("Sobra el contacto", told)
+        self.assertFalse(self.env["skillforge.operation"].with_user(self.ana)._flow_earlier(text))
+
+    def test_unknown_operation(self):
+        self.city("Lugo")
+        content = {"steps": [{"create": "res.partner", "values": {
+            "name": "$1", "color": {"round": [{"div": ["$2", 2]}]}}}]}
+        self.assertIn("div", self.ask(self.text("Lugo"), content)[0]["error"])
+
+    def test_other_words(self):
+        """The same request said in another way goes to the learned flow, with its own values."""
+        self.learn()
+        self.city("Avila")
+        said = "Con el color 7, pinta a la gente de «Avila»"
+        which, same = says('{"known": 1, "values": ["V2", "V1"]}'), says('{"differences": [], "same": true}')
+        card = self.talk(said, which, same)
+        op = self.env["skillforge.operation"].browse(card["waiting"]).sudo()
+        self.assertTrue(op.flow_reused, card)
+        self.assertEqual(flow.read(op.arguments["text"]), flow.read(self.text("Avila", 7)))
+        op.with_user(self.marta).action_accept()
+        self.assertEqual(op.state, "done", op.problem)
+        self.assertEqual(set(self.env["res.partner"].search([("city", "=", "Avila")]).mapped("color")), {7})
+        # What is not the same, or is not written as it should, goes on with the assistant.
+        for answers in (
+            [says('{"known": 0}')], [says("?")], [says('{"known": 1, "values": ["V1", "V2"]}')], [says('{"known": 1, "values": ["V2", "V2"]}')],
+            [which, says('{"differences": ["only some"], "same": false}')],
+        ):
+            card = self.talk(said, *answers, says("Dime más"))
+            self.assertFalse(card["waiting"], answers)
+        # Without the same kinds of values nobody is asked.
+        self.talk("Pinta a la gente de «Avila»", says("Dime más"))
+        self.assertEqual(len(self.seen), 1)
+
+    def test_a_goal_with_several_learned_requests(self):
+        """Nobody has taught the whole: it is put together, seen once, done at once and learned in turn."""
+        create = {"steps": [{"create": "res.partner", "values": {"name": "$1", "city": "$2"}}]}
+        mark = {"steps": [
+            {"find": "res.partner", "where": [["id", "=", "$1"]], "one": True, "as": "c"},
+            {"update": "res.partner", "id": "$c.id", "values": {"comment": "$2"}}]}
+        for n in range(3):
+            partner = self.env["res.partner"].create({"name": f"Viejo {n}"})
+            for text, content in ((f"Da de alta a «Nuevo {n}» en «Lugo {n}»", create), (f"Anota en el contacto #{partner.id} que es «fiable {n}»", mark)):
+                op = self.ask(text, content)[1]
+                op.with_user(self.marta).action_accept()
+                self.assertEqual(op.sudo().state, "done", op.sudo().problem)
+        goal = "Necesito tener a «{}» de «Vigo», con la nota «moroso»"
+        known = compose.near(goal.format("Pepe"), self.env["skillforge.operation"].with_user(self.marta)._flow_known())
+        self.assertEqual(len(known), 2)
+        first = 1 + next(i for i, (_, content) in enumerate(known) if content == create)
+        plan = says(json.dumps({"steps": [{"known": first, "values": ["V1", "V2"]}, {"known": 3 - first, "values": ["R1", "V3"]}]}))
+        same = says('{"differences": [], "same": true}')
+        for turn in range(3):
+            card = self.talk(goal.format(f"Pepe {turn}").replace("Vigo", f"Vigo {turn}").replace("moroso", f"moroso {turn}"), plan, same)
+            self.assertEqual(len(card["waiting"]), 1, card)
+            op = self.env["skillforge.operation"].browse(card["waiting"]).sudo()
+            self.assertFalse(op.flow_reused)
+            self.assertFalse(self.env["res.partner"].search([("name", "=", f"Pepe {turn}")]))
+            op.with_user(self.marta).action_accept()
+            made = self.env["res.partner"].search([("name", "=", f"Pepe {turn}")])
+            self.assertEqual((made.city, str(made.comment)), (f"Vigo {turn}", f"<p>moroso {turn}</p>"), op.problem)
+        # The fourth time it is one more learned request: no AI.
+        card = self.talk(goal.format("Pepe 9").replace("Vigo", "Vigo 9").replace("moroso", "moroso 9"))
+        self.assertTrue(self.env["skillforge.operation"].browse(card["waiting"]).sudo().flow_reused, card)
+        # A plan that does not hold goes on with the assistant.
+        other = "Quiero a «Eva» de «Lugo» y su nota «buena»"
+        card = self.talk(other, says('{"known": 0}'), says('{"steps": [{"known": 1, "values": ["V1"]}]}'), says("Dime más"))
+        self.assertFalse(card["waiting"], card)
 
     def test_refusal_forgets(self):
         self.learn()
