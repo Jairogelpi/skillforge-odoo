@@ -58,4 +58,3 @@ No hace falta clave de IA ni Odoo. Con Odoo, cada `lab/*_bench.py` explica en su
 ## Qué falta
 
 - Una persona ajena que ejecute lo anterior, lea los protocolos y repita al menos INV-02, INV-04 e INV-08.
-- Ver la integración continua en GitHub, que se ejecutará al subir la rama.

@@ -1,6 +1,6 @@
 # INV-00: infraestructura científica
 
-**Veredicto: PARCIAL.** Las cifras publicadas se regeneran desde los datos y una regresión del lector se detecta sola. Falta ver la integración continua en GitHub, y el motor exacto de algunas pruebas no se guardó.
+**Veredicto: PARCIAL.** Las cifras publicadas se regeneran desde los datos y una regresión del lector se detecta sola. La integración continua pasa en GitHub. El motor exacto de algunas pruebas no se guardó.
 
 **Hipótesis.** Las cifras de cada experimento se pueden volver a obtener desde sus datos, con el código exacto que se midió.
 
@@ -25,4 +25,4 @@ Cada criterio de aprobación:
 | Cada cambio del motor muestra qué mejora o empeora | Solo el lector local, de forma automática. Los flujos necesitan Odoo y se miden a mano |
 | Una ejecución se reproduce desde el commit exacto | INV-01, sí. INV-02B, con un parche publicado. **INV-02, no**: se publicó ya con correcciones y la versión medida se ha perdido, aunque aquí ponía que sí. Las cifras de las demás se recalculan desde sus datos, pero no todas guardaron el motor exacto |
 
-**Limitaciones.** El flujo de trabajo [evidence.yml](../.github/workflows/evidence.yml) no se ha ejecutado en GitHub. Las cifras con IA se recalculan desde las respuestas guardadas; repetir las llamadas puede dar otras.
+**Limitaciones.** El flujo de trabajo [evidence.yml](../.github/workflows/evidence.yml) [pasa en GitHub](https://github.com/Jairogelpi/skillforge-odoo/actions/runs/53322877565) desde el 2 de enero de 2027. No ejecuta las pruebas de Odoo, que se pasan a mano. Las cifras con IA se recalculan desde las respuestas guardadas; repetir las llamadas puede dar otras.
