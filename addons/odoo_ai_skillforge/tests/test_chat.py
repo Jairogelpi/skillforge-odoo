@@ -8,7 +8,7 @@ import requests
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
-from ..tools import llm_client
+from ..tools import llm_client, supply
 from .common import SkillforgeCase
 
 
@@ -209,6 +209,18 @@ class TestChat(ChatCase):
         # Also when it has already taken many steps.
         card = self.talk("Ponle los colores", says("", *(self.paint(n) for n in (7, 8, 9))), *(says("", ("search", {"model": "res.partner", "limit": n})) for n in range(1, 20)), says("Hecho"), says("Ahora sí"))
         self.assertEqual((self.kinds(card)[-1], len(self.seen)), ("say", 22))
+
+    def test_it_checks_again_while_odoo_says_that_something_does_not_fit(self):
+        self.marta.skillforge_mode = "auto"
+        paint = says("", *(self.paint(n) for n in (1, 2, 3)))
+        with patch.object(supply, "misfits", side_effect=[["Late by 2"], ["Late by 1"], ["Late by 1"]]) as facts:
+            card = self.talk("Ponle los colores", paint, says("Hecho"), says("Casi"), says("Ya"))
+        # It tells what is new, and stops when nothing changes.
+        self.assertEqual((len(self.seen), facts.call_count), (4, 3))
+        self.assertIn("Late by 2", self.seen[2][0][-1]["text"])
+        self.assertIn("Late by 1", self.seen[3][0][-1]["text"])
+        self.assertEqual(self.kinds(card).count("say"), 1)
+        self.assertTrue(facts.call_args.args[1])
 
     def test_problems_are_told_and_can_be_tried_again(self):
         card = self.talk("Hello", llm_client.LlmError("HTTP 429", "busy"))

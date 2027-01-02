@@ -215,7 +215,8 @@ class SkillforgeRule(models.Model):
     def _icon_of(self, model):
         """The picture of the app to which a model belongs."""
         module = self.env[model]._original_module if model and model in self.env else "base"
-        return get_module_icon(APPS.get(module, module))
+        # A document that the company has made has no module.
+        return get_module_icon(APPS.get(module, module) or "base")
 
     @api.depends("model_id", "trigger", "domain", "who", "outcome", "approver_ids", "field_ids")
     @api.depends_context("lang")

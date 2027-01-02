@@ -172,6 +172,29 @@ class TestProcess(FlowCase):
         self.assertEqual(process.state, "setup")
         self.assertTrue(process.problem)
 
+    def test_what_the_company_has_added(self):
+        """A document and a field of its own: they can be used, and go to another company only if their names say nothing."""
+        model = self.env["ir.model"].create({"name": "Visita", "model": "x_sf_visit", "field_id": [
+            (0, 0, {"name": name, "field_description": label, "ttype": "char"}) for name, label in (("x_name", "Asunto"), ("x_zone", "Zona de reparto"))]})
+        self.env["ir.access"].create({"name": "x", "model_id": model.id, "group_id": self.env.ref("base.group_user").id, "operation": "crud"})
+        content = {"steps": [{"create": "x_sf_visit", "values": {"x_name": "$1", "x_zone": "$2"}}]}
+        for i in range(3):
+            result, op = self.ask(f"Crea la visita «Revisión {i}» en la zona «Norte {i}»", content)
+            self.assertEqual(op.sudo().state, "waiting", result)
+            op.with_user(self.marta).action_accept()
+            self.assertEqual(self.env["x_sf_visit"].search([("x_name", "=", f"Revisión {i}")]).x_zone, f"Norte {i}")
+        field = self.env["ir.model.fields"]._get("x_sf_visit", "x_zone")
+        field.field_description = "Zona de Talleres Quindós"
+        client = self.env["res.partner"].create({"name": "Talleres Quindós"})
+        self.assertIn(client.name, self.Process.action_share_learned()["params"]["message"])
+        field.field_description = "Zona de reparto"
+        self.Process.action_share_learned()
+        told = self.Process.search([("state", "=", "ours")]).content
+        # There it is called another way. What people read counts more than a technical name that looks the same.
+        told = json.loads(json.dumps(told).replace("x_zone", "x_name2").replace("x_sf_visit.x_zone", "x_sf_visit.x_name2"))
+        line = self.receive(self.sign(told, uid="d" * 32)).line_ids.filtered(lambda line: line.kind == "field")
+        self.assertEqual(line.value, "x_zone")
+
     def test_names_do_not_go_out(self):
         self.city("Lugo")
         self.env["res.partner"].create({"name": "Talleres Quindós"})

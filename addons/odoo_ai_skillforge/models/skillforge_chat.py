@@ -2,11 +2,12 @@
 
 import re
 from datetime import timedelta
+from itertools import takewhile
 
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from ..tools import compact, fence, flow, llm_client, retell, schema
+from ..tools import compact, fence, flow, llm_client, retell, schema, supply
 from .skillforge_ai import PARAM_QUICK
 from .skillforge_rule import MANAGER
 from .skillforge_tools import INSTRUCTIONS
@@ -34,6 +35,9 @@ REVIEW = """Before you finish, go through what the person asked, condition by co
 notes that you found on the way. Read again in Odoo what is there now, and check each one: amounts and \
 quantities, dates and what has to come before what, references between documents, states, and what had to be \
 cancelled or left alone. Correct what is not right. Then give the final answer, without telling about this check."""
+# One to check everything and two more only while the figures of Odoo still do not fit.
+MAX_REVIEWS = 3
+MISFITS = "\n\nOdoo says that this does not fit. Correct it, unless there is a good reason, such as the least that a supplier sells:\n- "
 OLD = "(Old data, left out. Ask for it again if you need it.)"
 
 HERE = f"""{INSTRUCTIONS}
@@ -307,14 +311,24 @@ class SkillforgeChat(models.Model):
         repeated = len(requests) >= 2 and requests[-1] == requests[-2]
         return repeated or wrong >= MAX_WRONG or self.steps >= MAX_QUICK_STEPS
 
-    def _has_to_review(self, tools):
-        """Whether it says that it ends something long that it has not checked yet."""
+    def _to_review(self, tools):
+        """What to check before something long ends, or nothing if it is already checked."""
         messages = self.messages or []
-        start = max((i for i, m in enumerate(messages) if m["role"] == "user"), default=0)
-        if messages[start]["text"] == REVIEW or self.trying:
-            return False
-        named = (tools._find(c["name"]) for m in messages[start:] for c in m.get("calls") or [])
-        return sum(bool(tool and not tool.reads) for tool in named) >= MIN_TO_REVIEW
+        asked = [i for i, m in enumerate(messages) if m["role"] == "user"]
+        reviews = [messages[i]["text"] for i in takewhile(lambda i: messages[i]["text"].startswith(REVIEW), reversed(asked))]
+        if self.trying or len(reviews) >= MAX_REVIEWS:
+            return ""
+        named = (tools._find(c["name"]) for m in messages[asked[-1] if asked else 0:] for c in m.get("calls") or [])
+        if not reviews and sum(bool(tool and not tool.reads) for tool in named) < MIN_TO_REVIEW:
+            return ""
+        touched = {(row.res_model, row.res_id) for row in self.sudo().operation_ids.filtered(lambda o: o.state == "done").row_ids}
+        try:
+            facts = supply.misfits(tools.env, touched)
+        except AccessError:
+            # It is not told what it cannot see.
+            facts = []
+        review = REVIEW + (MISFITS + "\n- ".join(facts) if facts else "")
+        return "" if reviews and (not facts or review == reviews[0]) else review
 
     def _gets_on(self):
         """Whether one of its last answers got something that it had not asked for before."""
@@ -592,8 +606,9 @@ class SkillforgeChat(models.Model):
             {"role": "assistant", "text": reply["text"], "calls": reply["calls"], **raw},
         ]
         entries, answers = list(self.entries or []), []
-        if not reply["calls"] and self._has_to_review(tools):
-            self.messages = [*self.messages, {"role": "user", "text": REVIEW}]
+        review = "" if reply["calls"] else self._to_review(tools)
+        if review:
+            self.messages = [*self.messages, {"role": "user", "text": review}]
             return
         if reply["text"]:
             entries.append({"kind": "say", "text": reply["text"]})

@@ -1,5 +1,7 @@
 # Copyright 2026 jairogelpi
 
+from importlib.util import find_spec
+from unittest import skipUnless
 from unittest.mock import patch
 
 from odoo.tests import tagged
@@ -57,6 +59,23 @@ class TestTools(SkillforgeCase):
         for code in ("import os\nos.listdir('/')", "open('/etc/passwd').read()", "1 / 0", "while True: pass", "this is not a program"):
             outcome, operation = self.as_ai(self.ana, "calculate", {"code": code})
             self.assertFalse(outcome["ok"], code)
+            self.assertFalse(operation)
+
+    @skipUnless(find_spec("ortools"), "Optional solver")
+    def test_cheapest_plan(self):
+        ways = [
+            {"item": "leg", "name": "A", "price": 2, "least": 10, "most": 30}, {"item": "leg", "name": "B", "price": 3.5, "supplier": "Wood"},
+            {"item": "table", "name": "Make", "price": 5, "uses": {"leg": 4}, "takes": {"bench": 45}, "starts": "2030-01-05", "day": "2030-01-08"},
+            {"item": "stool", "name": "Make stool", "price": 2, "uses": {"leg": 3}, "takes": {"bench": 15}},
+            {"item": "table", "name": "Bought", "price": 16, "supplier": "Wood"}]
+        args = {"needs": [{"item": "table", "quantity": 6, "day": "2030-01-09"}, {"item": "stool", "quantity": 4}], "ways": ways, "stock": {"leg": 3}, "limits": {"bench": 300}}
+        # The bench is enough for 5 tables with the stools, and both use the same legs: 29 of A.
+        found = self.use("cheapest_plan", **args)
+        self.assertEqual((found["cost"], found["best"]), (5 * 5 + 4 * 2 + 29 * 2 + 16, True), found)
+        self.assertNotIn("A", [step["name"] for step in self.use("cheapest_plan", **args, first="fewest suppliers")["steps"]])
+        for wrong in ({"limits": {}}, {"ways": ways[:1]}, {"ways": [{"item": "table"}]}, {"ways": [{**ways[0], "price": "a"}]}, {"stock": {"leg": "x"}}, {"ways": [{**ways[2], "uses": 4}]}):
+            outcome, operation = self.as_ai(self.ana, "cheapest_plan", {**args, **wrong})
+            self.assertFalse(outcome["ok"], wrong)
             self.assertFalse(operation)
 
     def test_custom_fields_not_on_form(self):

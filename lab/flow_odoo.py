@@ -23,13 +23,18 @@ from odoo.addons.odoo_ai_skillforge.tools.acting import Acting, working
 from odoo.addons.odoo_ai_skillforge.models.skillforge_operation import RehearsalError
 
 sys.path.insert(0, "/mnt/lab")
-if env.cr.dbname not in ("forge", "forge_erp", *(f"forge_t{i}" for i in range(1, 6)), *(f"forge_{x}{i}" for x in "gh" for i in range(6))) or not Path("/tmp/skillforge-disposable").exists():
+if env.cr.dbname not in ("forge", "forge_erp", *(f"forge_t{i}" for i in range(1, 6)), *(f"forge_{x}{i}" for x in "cgh" for i in range(6))) or not Path("/tmp/skillforge-disposable").exists():
     raise RuntimeError("Requires a disposable forge database")
 SPEC = json.loads(os.environ["FLOW_BENCH"])
 KEY = os.environ.get("AI_GATEWAY_API_KEY")
 module = importlib.import_module(SPEC["module"])
-if SPEC.get("transfer"):
+if SPEC.get("transfer") or SPEC.get("written"):
     import transfer
+if SPEC.get("prepare"):
+    module.prepare(env)
+    env.cr.commit()
+    print("ROW {}", flush=True)
+    sys.exit()
 if SPEC.get("phrases"):
     sys.path.append("/mnt/sf/odoo_ai_skillforge/tools")
     import flow_phrases
@@ -64,6 +69,8 @@ KEEP = {
     "account.analytic.line": "name unit_amount project_id task_id employee_id date",
     "mail.activity": "res_model res_id summary date_deadline user_id",
 }
+if hasattr(module, "keep"):
+    KEEP.update(module.keep(env.cr.dbname))
 MIRRORED = {"active", "default_code", "barcode", "standard_price", "weight", "volume"}
 # Odoo writes these on its own, with the time of the run.
 IGNORED = {"last_modified_date", "last_modified_uid", "date_last_stage_update", "date_assign", "is_manually_modified", "write_date", "date_order", "access_token", "last_seen", "name"}
@@ -222,7 +229,11 @@ def family(make):
     notes = []
     rng = random.Random(f"{SPEC['seed']}{make.__name__}")
     chats = actor["skillforge.chat"]
-    for turn in range(TRAIN):
+    if SPEC.get("written"):
+        # The flow is already written: a regression of the engine, without AI.
+        flow_of = json.loads(Path(SPEC["written"]).read_text(encoding="utf-8"))[f"{SPEC['module']}.{make.__name__}"]
+        row["taught_good"] = len(transfer.teach(globals(), make, flow_of, notes))
+    for turn in range(0 if SPEC.get("written") else TRAIN):
         text, solution = make(module.World(actor, rng, turn + 1))
         before = spent["calls"], spent["usd"]
         card = chats.say(None, text)

@@ -123,6 +123,10 @@ class SkillforgeProcess(models.Model):
             need["label"] = self.env["ir.model"]._get(model).name
             for name, known in need["fields"].items():
                 known["label"] = self.env[model]._fields[name]._description_string(self.env) if name in self.env[model]._fields else name
+        # The names that the company has given to what it has added are its words too.
+        self._check_private([word for model, need in lifted["needs"].items() for word in (
+            [need["label"]] if self.env[model]._custom else []) + [str(w) for name, known in need["fields"].items()
+            if name in self.env[model]._fields and self.env[model]._fields[name].manual for w in (known["label"], *known.get("options", ()))]])
         return {"format": share.FORMAT, "name": pattern[:80], "pattern": pattern, **lifted, **({"fixed": same} if same else {})}
 
     @api.model
@@ -231,14 +235,18 @@ class SkillforgeProcess(models.Model):
                 yield name, "model", need.get("label") or name, False
                 continue
             for field, known in need["fields"].items():
-                mine = self._kind(model._name, names.get(f"{name}.{field}", field))
                 relation = names.get(known.get("relation"), known.get("relation"))
-                fits = mine and mine["type"] == known["type"] and mine["relation"] == relation and set(known.get("options") or []) <= set(mine.get("options") or [])
-                if not fits:
-                    same = {n: f._description_string(self.env) for n, f in model._fields.items() if f.type == known["type"] and (
-                        f.comodel_name if f.relational else None) == relation and tools._readable(model, n)}
-                    near = get_close_matches(field, same, 2, 0.75) or [
-                        n for n, label in same.items() if known.get("label") and label.lower() == str(known["label"]).lower()]
+                used = set(known.get("options") or [])
+
+                def fits(n):
+                    mine = self._kind(model._name, n)
+                    return mine and mine["type"] == known["type"] and mine["relation"] == relation and used <= set(mine.get("options") or [])
+
+                if not fits(names.get(f"{name}.{field}", field)):
+                    same = {n: f._description_string(self.env) for n, f in model._fields.items() if f.type == known["type"] and fits(n) and tools._readable(model, n)}
+                    # What people read says more than a technical name that looks the same.
+                    near = [n for n, label in same.items() if known.get("label") and label.lower() == str(known["label"]).lower()
+                            ] or get_close_matches(field, same, 2, 0.75)
                     yield f"{name}.{field}", "field", f"{need.get('label') or name}: {known.get('label') or field}", near[0] if len(near) == 1 else False
             if need["buttons"]:
                 buttons = tools._buttons(model)

@@ -128,7 +128,7 @@ class Walk:
     def steps(self, steps, env=()):
         env, out = dict(env), []
         for step in steps:
-            kind = next(k for k in ("find", "set", "need", "if", "for", "create", "update", *flow.ACTIONS) if k in step)
+            kind = next(k for k in ("find", "set", "need", "if", "for", "create", "copy", "update", *flow.ACTIONS) if k in step)
             new, holds = dict(step), None
             if kind in ("set", "need", "if", "for"):
                 new[kind], holds = self.expr(step[kind], env)

@@ -62,7 +62,11 @@ class FlowTools(models.AbstractModel):
             records = model.search(Domain([tuple(rule) for rule in where]), limit=limit, order=order)
             return [{"id": r.id, **{n: me._flow_value(r, n) for n in names if n != "id"}} for r in records]
 
-        def create(name, values):
+        def create(name, values, source=None):
+            if source:
+                # Odoo knows which fields of each document go in a copy.
+                record = me._records(name, [source]).copy(me._to_write(me._model(name, "create"), values))
+                return {"id": record.id}
             return {"id": me._tool_create({"model": name, "values": values})["id"]}
 
         def update(name, number, values):
@@ -93,7 +97,7 @@ def _written(content):
         return set().union(*map(_written, content))
     if not isinstance(content, dict):
         return set()
-    mine = {content[k] for k in ("update", "create", *flow.ACTIONS) if isinstance(content.get(k), str)}
+    mine = {content[k] for k in ("update", "create", "copy", *flow.ACTIONS) if isinstance(content.get(k), str)}
     return mine.union(*(_written(content.get(k)) for k in ("steps", "then", "else", "do")))
 
 

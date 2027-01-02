@@ -18,7 +18,7 @@ from odoo.tools import html2plaintext, plaintext2html
 from odoo.tools.safe_eval import safe_eval
 from odoo.tools.translate import LazyTranslate
 
-from ..tools import compact, program, schema, values
+from ..tools import cheapest, compact, program, schema, values
 from ..tools.acting import RuleStop
 from ..tools.ai_tool import Tool
 from .skillforge_rule import MANAGER
@@ -156,6 +156,38 @@ class SkillforgeTools(models.AbstractModel):
                     reads=True,
                 ),
             ] if find_spec("pydantic_monty") else []),
+            *([
+                Tool(
+                    "cheapest_plan",
+                    _lt("Work out the cheapest plan"),
+                    "The cheapest way of covering what is needed by buying and making, with the limits of each "
+                    "supplier, the dates, the parts and the capacity. It is exact: use it instead of calculate for "
+                    "this. It cannot see Odoo: give it every offer and every way of making that you have read, and "
+                    "also those that seem dear. Days are YYYY-MM-DD. To make the same on other days or in other "
+                    "places, give one way for each. It only works it out: then create the documents.",
+                    schema.shape(
+                        {
+                            "needs": schema.many("What is asked for. Not the parts: they are worked out", schema.shape({
+                                "item": schema.text("The article, always with the same name"),
+                                "quantity": schema.whole("How many", 0, 10**6),
+                                "day": schema.text("When it has to be there"),
+                            }, ["item", "quantity"])),
+                            "ways": schema.many("Each offer of a supplier and each way of making", schema.free(
+                                '{"item", "name": a name for this way, "price": of one unit; if it is made, only the work, without the parts, '
+                                '"least", "most": units in all, "day": when it is there, "supplier", and if it is made "uses": {part: how many for one unit}, '
+                                '"starts": the day when the parts have to be there, "takes": {limit: how much one unit takes of it}}'), 200),
+                            "stock": schema.free("{article or part: how many free there are}"),
+                            "limits": schema.free('{name: how much there is}, such as the minutes of each workcenter. They are what "takes" takes'),
+                            "worth": schema.free(
+                                "{article asked for: the most that each new unit may cost on average}. For a least margin "
+                                "on what is bought and made, price of sale x (1 - margin)"),
+                            "first": schema.one_of("What matters first. Cost if empty", ("cost", "fewest suppliers")),
+                        },
+                        ["needs", "ways"],
+                    ),
+                    reads=True,
+                ),
+            ] if find_spec("ortools") else []),
             Tool(
                 "read",
                 _lt("Open a record"),
@@ -746,6 +778,16 @@ class SkillforgeTools(models.AbstractModel):
             return {"printed": program.calculate(args["code"])[:MAX_PRINTED]}
         except MontyError as err:
             raise UserError(self.env._("The program does not work: %s", str(err)[:500])) from err
+
+    @api.model
+    def _tool_cheapest_plan(self, args):
+        try:
+            return cheapest.plan(args["needs"], args["ways"], args.get("stock"), args.get("limits"), args.get("worth"), fewest=args.get("first") == "fewest suppliers")
+        except cheapest.NoPlan as err:
+            raise UserError(self.env._("There is no plan: %s", str(err))) from err
+        except (KeyError, TypeError, AttributeError, ValueError, OverflowError) as err:
+            # What is inside each way is free, so it can come in any form.
+            raise UserError(self.env._("There is no plan: %s", f"{type(err).__name__} {err}")) from err
 
     @api.model
     def _found(self, args):

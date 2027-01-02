@@ -60,12 +60,32 @@ class TestFlow(FlowCase):
             {"find": "res.partner", "where": [["user_ids.password", "=", "x"]], "as": "a"},
             {"find": "res.partner", "fields": ["signup_type"], "as": "a"},
             {"update": "res.partner", "id": 1, "values": {"company_id": 1}},
+            {"copy": "res.users", "id": self.marta.id, "values": {"login": "x"}},
+            {"copy": "res.partner", "id": self.marta.partner_id.id, "values": {"company_id": 1}},
             {"set": {"eval": ["1"]}, "as": "a"},
             {"python": "1"},
         ):
             result, op = self.ask(self.text("Lugo"), {"steps": [step, write]})
             self.assertFalse(op, step)
             self.assertFalse(result["ok"], step)
+
+    def test_a_copy_keeps_what_nobody_says(self):
+        content = {"steps": [
+            {"find": "res.partner", "where": [["name", "=", "$1"]], "one": True, "as": "old"},
+            {"copy": "res.partner", "id": "$old.id", "values": {"name": "$2"}, "as": "new"},
+            {"update": "res.partner", "id": "$new.id", "values": {"color": 4}},
+        ]}
+        for i, city in enumerate(("Lugo", "Vigo", "Soria", "Avila")):
+            old = self.env["res.partner"].create({"name": f"Viejo {city}", "city": city, "user_id": self.marta.id})
+            result, op = self.ask(f"Copia «Viejo {city}» como «Nuevo {city}»", content if i < 3 else None)
+            self.assertEqual(op.sudo().state, "waiting", result)
+            self.assertEqual(op.sudo().flow_plan, [["copy", "res.partner", "new 0", {"name": f"Nuevo {city}", "copy_of_id": old.id}], ["update", "res.partner", "new 0", {"color": 4}]])
+            op.with_user(self.marta).action_accept()
+            new = self.env["res.partner"].search([("name", "=", f"Nuevo {city}")])
+            self.assertEqual((new.city, new.user_id, new.color), (city, self.marta, 4))
+        # It can go to another company, as the others.
+        kept = self.env["skillforge.process"]._share(op.sudo().search([("flow_key", "=", op.sudo().flow_key), ("flow_reused", "=", False)], order="id", limit=1))
+        self.assertEqual(kept["steps"][1]["copy"], "res.partner")
 
     def test_learns_after_three(self):
         self.city("Avila")

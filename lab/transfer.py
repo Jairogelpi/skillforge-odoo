@@ -15,13 +15,16 @@ from odoo.exceptions import UserError
 CASES = 6
 
 
-def teach(g, make, written):
+def teach(g, make, written, notes=None):
     """What a company does to prove a process: three approved requests with its flow. Here the flow is already written."""
     tools, rng, op = g["actor"]["skillforge.tools"], random.Random(f"{g['SPEC']['seed']}{make.__name__}"), []
     for turn in range(6):
         text, solution = make(g["module"].World(g["actor"], rng, turn + 1))
-        _, one = tools._call("flow", {"text": text, "flow": written}, confirmed=True, seen=True)
-        if one and g["judge"](one, solution)[0]:
+        told, one = tools._call("flow", {"text": text, "flow": written}, confirmed=True, seen=True)
+        good, why = g["judge"](one, solution) if one else (False, told)
+        if not good and notes is not None:
+            notes.append({"turn": turn, "why": str(why)[:600]})
+        if good:
             one.action_accept()
             op.append(one)
         elif one:
@@ -85,10 +88,28 @@ def into(g, make, given):
     for line in process.line_ids.filtered(lambda line: line.key in given["answers"]):
         line.value = str(given["answers"][line.key])
     row["filled"] = len(process.line_ids.filtered(lambda line: line.key in given["answers"]))
-    try:
-        process.action_start()
-    except UserError as err:
-        process.problem = str(err)
+    # The names that this company gives to what it has added. What the product proposes is only right if the person would say the same.
+    known, seen = getattr(g["module"], "answers", lambda db: {})(g["env"].cr.dbname), set()
+    for _ in range(3):
+        try:
+            process.action_start()
+        except UserError as err:
+            process.problem = str(err)
+        for line in process.line_ids.filtered(lambda line: line.kind in ("model", "field", "button")):
+            right = known.get(line.key)
+            if line.key not in seen:
+                seen.add(line.key)
+                name = "not_proposed" if not line.value else "proposed_right" if line.value == right else "proposed_wrong"
+                row[name] = row.get(name, 0) + 1
+            if right and line.value != right:
+                line.value = right
+        if process.state == "trial" or not known:
+            break
+    # A name that fits by chance and is another thing would be used without asking.
+    row["used_wrong"] = [key for need, one in given["content"]["needs"].items() for key in (need, *(f"{need}.{f}" for f in one["fields"]))
+                         if process.state == "trial" and known.get(key) and process._names().get(key, key.rsplit(".", 1)[-1] if key != need else key) != known[key]]
+    if hasattr(g["module"], "fits"):
+        row["fits"] = g["module"].fits(g["env"], given["content"]["needs"])
     row.update(state=process.state, problem=process.problem or "", needs=sorted(given["content"]["needs"]))
     missing = [m for m in row["needs"] if m not in g["env"]]
     row["missing"] = missing

@@ -33,7 +33,7 @@ These are not differences: the order of the steps, as long as the end is the sam
 purchase order, a quotation is a draft order, the telephone of a customer is the one of its contact); that A tells how it has to end and B how to get there; \
 haste, complaints, reasons, "nothing else"; and to ask to be told, to be given the number or to check that it is right.
 Answer only JSON: {"differences": ["in a few words"], "same": true or false}"""
-_COPIED = {"button", "fields", "order", "find", "create", "update", *flow.ACTIONS}
+_COPIED = {"button", "fields", "order", "find", "create", "copy", "update", *flow.ACTIONS}
 
 
 def _stems(text):
@@ -65,7 +65,7 @@ def ask(text, known):
 def _about(steps):
     """Which document each value of a flow is the number of."""
     for step in steps:
-        kind = next((k for k in ("find", "update", *flow.ACTIONS) if k in step), None)
+        kind = next((k for k in ("find", "copy", "update", *flow.ACTIONS) if k in step), None)
         given = [e for field, op, e in step.get("where", []) if field == "id" and op == "="] if kind == "find" else [step.get("id")]
         for e in given if kind else ():
             if type(e) is str and re.fullmatch(r"\$[1-9][0-9]?", e):
@@ -79,7 +79,7 @@ def _named(steps):
     """The names of the records that these steps can create, also if they only do it under a condition."""
     found = []
     for step in steps:
-        if "create" in step:
+        if "create" in step or "copy" in step:
             found.append(step.get("values", {}).get("name"))
         for inner in ("then", "else", "do"):
             if type(step.get(inner)) is list:
@@ -155,12 +155,12 @@ def join(text, known, answer):
                 names[str(i)] = f"{made[n - 1][1]}.id"
                 said.append(f"the one created in {n}")
         mine = _steps(content["steps"], names, f"p{at}_")
-        new = [step for step in mine if "create" in step]
+        new = [step for step in mine if "create" in step or "copy" in step]
         if len(new) == 1:
             new[0].setdefault("as", f"p{at}_new")
         name = _named(mine)
         name = int(name[0][1:]) if len(name) == 1 and type(name[0]) is str and re.fullmatch(r"\$[1-9][0-9]?", name[0]) else None
-        made.append((new[0]["create"], new[0]["as"], name) if len(new) == 1 else (None, None, name))
+        made.append((new[0].get("create") or new[0]["copy"], new[0]["as"], name) if len(new) == 1 else (None, None, name))
         steps += mine
         values = iter(said)
         told.append(f"{at}) {retell.HOLE.sub(lambda _: next(values), words)}")

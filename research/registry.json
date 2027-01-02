@@ -484,39 +484,39 @@
    "kind": "paired",
    "use": "confirmación gastada: ahora es de desarrollo",
    "data": {
-    "docs/steps-inv04-confirm.csv": "e7a5e2e034abe39a80349051933c5daa451d31db3913a67fa7eac59066b547ab"
+    "docs/steps-inv04-confirm.csv": "3614e41a15d30fd7fcb18c7750ad5dc7021f904e2c6aec24d2f4b3efc5d80d35"
    },
    "result": {
     "base": {
-     "accuracy": 0.09583333333333334,
-     "median_seconds": 145.5675,
-     "quota_per_success": 0.03829367353043479,
+     "accuracy": 0.11666666666666667,
+     "median_seconds": 144.974,
+     "quota_per_success": 0.03138582882857143,
      "total_cost_per_success": null
     },
     "improved": {
-     "accuracy": 0.675,
+     "accuracy": 0.725,
      "median_seconds": 255.83050000000003,
-     "quota_per_success": 0.009742220688888888,
+     "quota_per_success": 0.009231738827586208,
      "total_cost_per_success": null
     },
     "change": {
-     "accuracy_delta": 0.5791666666666667,
-     "median_seconds_reduction": -0.7574699022790117,
-     "quota_per_success_reduction": 0.7455919009403464,
+     "accuracy_delta": 0.6083333333333333,
+     "median_seconds_reduction": -0.7646646984976619,
+     "quota_per_success_reduction": 0.7058628313430968,
      "total_cost_per_success_reduction": null
     },
     "ci95": {
      "accuracy_delta": [
-      0.5166666666666666,
-      0.6416666666666667
+      0.5458333333333334,
+      0.6708333333333333
      ],
      "median_seconds_reduction": [
-      -0.8886674487914714,
-      -0.6696622129022203
+      -0.8929075951470831,
+      -0.6793689383668788
      ],
      "quota_per_success_reduction": [
-      0.648868035631162,
-      0.8419394744024693
+      0.605844794513034,
+      0.8037204357056695
      ],
      "total_cost_per_success_reduction": null
     }
@@ -533,6 +533,32 @@
    "result": {
     "0": 14,
     "6": 196
+   }
+  },
+  {
+   "id": "INV-05/campos propios, ajuste",
+   "kind": "counted",
+   "use": "desarrollo",
+   "field": "right",
+   "data": {
+    "docs/transfer-own-inv05.jsonl": "366e7960afa8d67e1ad400315bfa92b5e8628fd1f60f954fd762d464e2279e84"
+   },
+   "result": {
+    "0": 11,
+    "6": 34
+   }
+  },
+  {
+   "id": "INV-05/campos propios",
+   "kind": "counted",
+   "use": "confirmación gastada: ahora es de desarrollo",
+   "field": "right",
+   "data": {
+    "docs/transfer-own2-inv05.jsonl": "0c5f8b401f785ef7b6530e3685ffe39257bda86b37ea8a8b88c4901d5b54edc7"
+   },
+   "result": {
+    "0": 11,
+    "6": 34
    }
   },
   {
@@ -639,28 +665,28 @@
    "kind": "agents",
    "use": "desarrollo",
    "data": {
-    "docs/agents-inv04.csv": "80e0d1574c8db737822ca0763fbe720ac53ca63f62ae697e1ff26f9d1239ef73"
+    "docs/agents-inv04.csv": "a29eb24810bd95c4094d696dbf13a72a23f5e05e6013099431907e06bc1dfd0e"
    },
    "result": {
     "Claude Haiku 5.5": [
      7,
-     21
+     18
     ],
     "DeepSeek V4.1 Flash": [
-     30,
+     31,
      59
     ],
     "GLM-5.3 Flash": [
      9,
-     19
+     17
     ],
     "GPT-5.6 Luna": [
      4,
-     14
+     13
     ],
     "SkillForge con Claude Haiku 5.5": [
      7,
-     13
+     12
     ],
     "SkillForge con DeepSeek V4.1 Flash": [
      44,

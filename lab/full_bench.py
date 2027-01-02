@@ -15,8 +15,12 @@ from odoo.addons.odoo_ai_skillforge.tools import llm_client
 
 from odoo.service.model import call_kw
 
-ARCHIVE = Path("/lab/erp.zip")
-DIGEST = "32b46bf5ab831993c08a38f261f35701e1b7220d5222606e6e9a261c53a5c458"
+# Another set made with exam.py: LAB_ARCHIVE and the LAB_DIGEST that it printed.
+ARCHIVE = Path(os.environ.get("LAB_ARCHIVE", "/lab/erp.zip"))
+DIGEST = os.environ.get("LAB_DIGEST", "32b46bf5ab831993c08a38f261f35701e1b7220d5222606e6e9a261c53a5c458")
+
+# What the setup tells the scorer. One for each worker: with a shared one, they spoil the scores of each other.
+SEEDED = f"/tmp/repair_seeded_records_{os.getpid()}.json"
 
 
 class Connection:
@@ -53,12 +57,13 @@ class Proxy:
 
 def definitions(source):
     ns = {"__name__": "erp_bench"}
+    source = source.replace("/tmp/repair_seeded_records.json", SEEDED)
     exec(source.replace("import odoolib as _odoolib", "").replace("import odoolib", ""), ns)
     return ns
 
 
 def seed(read, conn):
-    Path("/tmp/repair_seeded_records.json").unlink(missing_ok=True)
+    Path(SEEDED).unlink(missing_ok=True)
     source = read("environment/setup_scenario.py").split("\n_host =")[0]
     setup = definitions(source)["ScenarioSetup"](conn)
     setup.setup(json.loads(read("environment/scenario_data.json")))

@@ -1,6 +1,6 @@
 # INV-04: rendimiento generalista
 
-**Veredicto: NO APROBADO.** En las 240 tareas de confirmación se aprueban 162, el 67,5 %, y el objetivo es el 80 %. El motor anterior aprobaba 25. Con el mismo motor nuevo, parar en el paso 16 daba 23. Frente al mismo modelo sin SkillForge, aprueba 43 tareas de desarrollo en lugar de 30 y cada acierto cuesta un 57 % menos, pero no tarda menos.
+**Veredicto: NO APROBADO.** En las 240 tareas de confirmación se aprueban 174, el 72,5 %, y el objetivo es el 80 %. El motor anterior aprobaba 25. Con el mismo motor nuevo, parar en el paso 16 daba 28. Frente al mismo modelo sin SkillForge, aprueba 43 tareas de desarrollo en lugar de 31 y cada acierto cuesta un 54 % menos, pero no tarda menos.
 
 ## INV-04A. Por qué fallan
 
@@ -96,37 +96,80 @@ Las dos ejecuciones usan el mismo motor, así que parte de la diferencia puede s
 
 ### Confirmación: las 240 tareas reservadas
 
-[Una sola ejecución](../docs/steps-inv04-confirm.csv) con el motor congelado. Como antes, `base` es la misma ejecución parada en el paso 16.
+[Los datos](../docs/steps-inv04-confirm.csv) son del motor congelado. Como antes, `base` es la misma ejecución parada en el paso 16.
+
+**Corrección.** Primero se publicó un 67,5 %, 162 tareas. Era un error de la medición: los ocho procesos compartían el archivo en el que el corrector apunta los documentos de las reparaciones, y se lo pisaban. Suspendieron las 22 reparaciones con nota, y otra no tuvo nota. Se arregló y se repitieron las 28 reparaciones del banco, no solo las suspensas, con el mismo motor. Las 23 que son de confirmación sustituyen a las antiguas.
 
 | | Motor anterior, ejecución antigua | Nuevo, 16 pasos | Nuevo, hasta 60 |
 |---|---:|---:|---:|
-| Tareas aprobadas de 240 | 25 | 23 | **162** |
-| Puntuación media | 17,9 | 19,4 | **78,9** |
-| Cuota por acierto, USD | 0,0153 | 0,0383 | **0,0097** |
-| Mediana por tarea, segundos | 201 | 146 | 256 |
+| Tareas aprobadas de 240 | 25 | 28 | **174** |
+| Puntuación media | 17,9 | 22,1 | **85,4** |
+| Cuota por acierto, USD | 0,0153 | 0,0314 | **0,0092** |
+| Mediana por tarea, segundos | 201 | 145 | 256 |
 
-- El 67,5 % tiene un intervalo del 95 % entre el 61 y el 73 %: el 80 % queda fuera.
-- Es menos que el 73 % de desarrollo, como se esperaba: los cambios nacieron de aquellos fallos.
-- De la 2000 a la 2199 se aprueban 135 de 160. De la 2200 a la 2299, 27 de 80. Ahí está casi todo lo que falta.
-- Con más pasos se ganan 140 tareas y se pierde una, la 2276.
-- La 2291 cuenta como suspensa. La primera vez se cortó la conexión; al repetirla, el corrector falló con un pedido de fabricación sin fecha y no dio nota.
+- El 72,5 % tiene un intervalo del 95 % entre el 66,5 y el 77,8 %: el 80 % queda fuera.
+- De la 2000 a la 2199 se aprueban 135 de 160. De la 2200 a la 2299, 39 de 80.
+- Con más pasos se ganan 146 tareas y no se pierde ninguna.
 - La columna antigua se ejecutó en Odoo Community y con otra máquina libre, así que es solo orientativa.
 
-Reglas incumplidas en los 77 suspensos con nota (una tarea puede incumplir varias):
+Reglas incumplidas en los 66 suspensos (una tarea puede incumplir varias):
 
 | Regla | Tareas |
 |---|---:|
-| Material que no llega a tiempo | 25 |
-| Reparación sin cerrar del todo | 22 |
+| Material que no llega a tiempo | 29 |
 | Fabricación sin material suficiente | 19 |
-| Falta la referencia al documento de origen | 18 |
-| Ninguna: cumple todo y el plan no es el mejor | 11 |
-| Capacidad de montaje | 9 |
-| Otras | 24 |
+| Documento de origen que falta o no cuadra en cantidad | 19 |
+| Ninguna: cumple todo y el plan no es el mejor | 13 |
+| Capacidad de montaje | 8 |
+| Otras | 37 |
 
 Estas 240 ya están gastadas: no sirven para aprobar otra versión del motor.
 
+El mismo error de medición está en las tablas anteriores de desarrollo y en la comparación con otros agentes: afecta a 5 de las 60 tareas, en los dos lados. Al repetirlas, SkillForge aprueba 1 de las 5, las mismas que antes, así que sus 44 de 60 no cambian.
+
+### Cambio posterior: comprobar fechas y cantidades sin IA
+
+Antes de acabar una tarea larga, el motor lee en Odoo las ventas, compras y fabricaciones y le dice a la IA qué no encaja ([supply.py](../addons/odoo_ai_skillforge/tools/supply.py)). Nace de estos fallos. **Su efecto en las tareas aprobadas no se ha medido.**
+
+Con 15 tareas que no se usaron para ajustarlo ([prueba](../lab/supply_bench.py), sin IA):
+
+| Plan | Resultado |
+|---|---|
+| El de referencia, correcto | Calla en 15 de 15 |
+| Estropeado a propósito y suspenso | Avisa en 62 de 63 |
+
+El que se le escapa supera el máximo que vende un proveedor, que en estas tareas solo está escrito en una nota. Estropear un documento es más fácil de ver que los fallos reales de una IA.
+
 **Limitaciones.** Para entender los fallos se ha leído el corrector, que es común a las 300 tareas. Ninguna de sus reglas está en el motor, pero las mejoras siguientes nacen de estos fallos. La base es Odoo Enterprise con módulos que Odoo instala solos; la ejecución antigua fue en Community, así que sus cifras no se comparan directamente. Un control previo con tres tareas dio suspenso en blanco y 100 con la solución de referencia.
+
+### Por qué 44 de las 240 tareas casi no se podían resolver
+
+Descubierto después de la confirmación. El corrector usa datos que no están ni en Odoo ni en el texto: cuántos minutos tarda un producto en el centro de trabajo alternativo y qué productos no se pueden hacer en un centro que Odoo ofrece.
+
+| Tareas de confirmación | Aprobadas |
+|---|---:|
+| Con todos los datos a la vista | 166 de 196 (84,7 %) |
+| Con algún dato oculto | 8 de 44 |
+
+**El resultado oficial sigue siendo el 72,5 %.** Este reparto se hizo después de ver los fallos, así que no aprueba nada. Para el próximo examen, [exam.py](../lab/exam.py) crea tareas nuevas con el generador del propio banco y escribe esos datos en las notas de cada centro. El corrector no cambia.
+
+### Ensayo con 58 tareas nuevas, incompleto
+
+Con el motor que ya comprueba fechas y cantidades, y los datos ocultos a la vista: 42 aprobadas de 49 terminadas, el 85,7 % (intervalo del 95 %, de 73,3 a 92,9), con 0,0078 USD por acierto y 220 s de mediana. Otras 8 se cortaron al agotarse la cuota y 1 por un corte de conexión. Es desarrollo, y el motor anterior no se ha medido con ellas, así que no se sabe cuánto se debe al motor y cuánto a los datos. En 5 de los 7 suspensos, el plan cumplía todo y no era el mejor.
+
+### Cambio posterior: el plan más barato se calcula, no se razona
+
+La herramienta [cheapest_plan](../addons/odoo_ai_skillforge/tools/cheapest.py) recibe lo que hace falta, las ofertas, las formas de fabricar y los límites, y devuelve el plan óptimo con un optimizador exacto (CP-SAT, de OR-Tools). Admite mínimos y máximos por proveedor, fechas, piezas compartidas, capacidad, margen mínimo y prioridad al menor número de proveedores.
+
+| Comprobación, sin IA | Resultado |
+|---|---|
+| Problemas pequeños al azar, frente a probar todas las combinaciones | 5.262 de 5.262 |
+| Tareas del banco de los dos tipos que admite, frente a su óptimo ([prueba](../lab/cheapest_bench.py)) | 80 de 80, en 1,3 s como máximo |
+
+- La primera versión daba en 2 de las 40 primeras tareas un plan más barato de lo permitido, porque no admitía un margen mínimo. Se añadió y las otras 40, de otra semilla, salieron bien a la primera.
+- **Mide el cálculo, no a la IA.** No se sabe si la IA lo usará cuando conviene, ni si le dará todos los datos. Falta medirlo.
+- No cubre cambiar un plan ya en marcha con las mínimas alteraciones ni reservar capacidad.
+- Necesita `ortools`, que es opcional. Sin él, la herramienta no aparece.
 
 ## Protocolo, fijado antes de medir
 
@@ -142,35 +185,36 @@ Las mismas tareas de desarrollo ([datos](../docs/agents-inv04.csv)). Los agentes
 
 | Agente | Tareas | Aprueba | SkillForge con DeepSeek, en las mismas | Gana / pierde SkillForge |
 |---|---:|---:|---:|---:|
-| DeepSeek V4.1 Flash, **el mismo modelo** | 59 | 30 | **43** | 16 / 3 (p = 0,004) |
-| Claude Haiku 5.5 | 21 | 7 | **15** | 8 / 0 (p = 0,008) |
-| GLM-5.3 Flash | 19 | 9 | **15** | 6 / 0 (p = 0,03) |
-| GPT-5.6 Luna | 14 | 4 | **12** | 8 / 0 (p = 0,008) |
-| SkillForge con Claude Haiku 5.5 | 13 | 7 | 11 | 5 / 1 (p = 0,22) |
+| DeepSeek V4.1 Flash, **el mismo modelo** | 59 | 31 | **43** | 16 / 4 (p = 0,01) |
+| Claude Haiku 5.5 | 18 | 7 | **14** | 7 / 0 (p = 0,02) |
+| GLM-5.3 Flash | 17 | 9 | **14** | 5 / 0 (p = 0,06) |
+| GPT-5.6 Luna | 13 | 4 | **11** | 7 / 0 (p = 0,02) |
+| SkillForge con Claude Haiku 5.5 | 12 | 7 | 10 | 4 / 1 (p = 0,38) |
 
 **Con el mismo modelo y proveedor** (57 tareas con nota en los dos):
 
 | | Sin SkillForge | Con SkillForge | Mejora, intervalo del 95 % |
 |---|---:|---:|---:|
-| Cuota por acierto, USD | 0,0189 | **0,0082** | 57 % [44, 68] |
-| Mediana por tarea, segundos | 323 | 312 | 5 % [−20, 22] |
+| Cuota por acierto, USD | 0,0182 | **0,0083** | 54 % [40, 66] |
+| Mediana por tarea, segundos | 323 | 312 | 3 % [−19, 20] |
 
-**Con otros modelos el ahorro no está demostrado.** DeepSeek se paga aquí con un 80 % de descuento de un proveedor. A precio de mercado, el acierto de SkillForge cuesta casi lo mismo que el de Haiku (0,041 y 0,038) y menos de la mitad que el de GLM y Luna. Haiku y Luna tardan además la tercera parte.
+**Con otros modelos el ahorro no está demostrado.** DeepSeek se paga aquí con un 80 % de descuento de un proveedor. A precio de mercado, el acierto de SkillForge cuesta algo más que el de Haiku (0,039 y 0,032) y alrededor de la mitad que el de GLM y Luna. Haiku y Luna tardan además la tercera parte.
 
-En las 13 tareas que terminó, SkillForge con Haiku aprueba 7 y Haiku solo, 4. Son pocas para concluir.
+En las 12 tareas que terminó, SkillForge con Haiku aprueba 7 y Haiku solo, 4. Son pocas para concluir.
 
 | Criterio | Resultado |
 |---|---|
-| Resolver el 80 % | **No:** 67,5 % en confirmación |
+| Resolver el 80 % | **No:** 72,5 % en confirmación |
 | No ser peor que el mejor agente, con 2 puntos de margen | Sí frente a los cuatro probados, en desarrollo |
 | Coste por acierto, −50 % | Cuota, sí con el mismo modelo. El coste total con revisión humana no se ha medido |
 | Mediana de tiempo, −40 % | **No:** sin diferencia |
-| Cero regresiones críticas | Sin demostrar: una tarea de las 240 se pierde con más pasos |
-| Calidad parcial no inferior | Sí: 84,7 frente a 64,3 |
+| Cero regresiones críticas | Sin demostrar: con más pasos no se pierde ninguna de las 240, pero no mide daños en Odoo |
+| Calidad parcial no inferior | Sí: 87,5 frente a 68,4 |
 
 **Límites.**
 
-- SkillForge se mejoró con los fallos de estas mismas 60 tareas y los demás agentes no. La ventaja real será menor: en confirmación bajó del 73 al 67,5 %.
+- Las cinco reparaciones se repitieron con DeepSeek, en los dos lados, tras corregir la medición. Con los otros modelos se han quitado, porque no se repitieron.
+- SkillForge se mejoró con los fallos de estas mismas 60 tareas y los demás agentes no. La ventaja real será probablemente menor.
 - Haiku, GLM, Luna y SkillForge con Haiku se cortaron al llegar a su tope de gasto, así que les faltan tareas, sobre todo largas.
 - Cuando un agente deja una fabricación sin fecha, el corrector falla. Se cuenta como suspenso: 2 de DeepSeek, 3 de Haiku y 5 de GLM.
 - DeepSeek perdió una tarea por un corte de conexión y no se cuenta.

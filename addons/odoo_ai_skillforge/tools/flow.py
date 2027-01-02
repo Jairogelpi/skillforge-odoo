@@ -2,7 +2,7 @@
 
 A flow is data, never code. An AI writes it once, a person approves what it does, and from then
 on it runs without AI. Whatever is not listed here does not exist. It only touches Odoo through
-the three functions that it is given, which check the permissions of the person.
+the functions that it is given, which check the permissions of the person.
 """
 
 import hashlib
@@ -41,6 +41,7 @@ which gives the record itself, or "top": NUMBER with "order" to keep the first o
 {"if": CONDITION, "then": [steps], "else": [steps]}
 {"for": "$rows", "as": "row", "do": [steps]}
 {"create": "sale.order", "values": {"partner_id": "$c.id", "order_line": LIST OF RECORDS}, "as": "new"}
+{"copy": "sale.order", "id": "$order.id", "values": {...}, "as": "new"}: a duplicate as Odoo makes it, with its lines; values has only what is different in the copy
 {"update": "sale.order", "id": "$order.id", "values": {...}}
 {"press": "sale.order", "id": "$new.id", "button": "action_confirm"}: a button of its form
 {"archive": "res.partner", "id": "$row.id"}, {"delete": "sale.order.line", "id": "$row.id"}
@@ -215,11 +216,11 @@ class _Checker:
         for step in steps:
             if type(step) is not dict:
                 raise FlowError("A step is an object")
-            kind = next((k for k in ("find", "set", "need", "if", "for", "create", "update", *ACTIONS) if k in step), None)
+            kind = next((k for k in ("find", "set", "need", "if", "for", "create", "copy", "update", *ACTIONS) if k in step), None)
             allowed = {
                 "find": {"find", "where", "fields", "order", "one", "top", "as"}, "set": {"set", "as"},
                 "need": {"need", "else"}, "if": {"if", "then", "else"}, "for": {"for", "as", "do"},
-                "create": {"create", "values", "as"}, "update": {"update", "id", "values"},
+                "create": {"create", "values", "as"}, "copy": {"copy", "id", "values", "as"}, "update": {"update", "id", "values"},
                 **{k: {k, "id", *more} for k, more in WITH.items()}, None: set(),
             }[kind]
             if not kind or not set(step) <= allowed:
@@ -228,7 +229,7 @@ class _Checker:
             if (kind in ("find", "set", "for") or new is not None) and (
                 type(new) is not str or not NAME.fullmatch(new) or new == "it"):
                 raise FlowError(f"{kind} needs a name in «as»")
-            if kind in ("find", "create", "update", *ACTIONS) and type(step[kind]) is not str:
+            if kind in ("find", "create", "copy", "update", *ACTIONS) and type(step[kind]) is not str:
                 raise FlowError("The document is a technical name")
             if kind == "find":
                 where = step.get("where", [])
@@ -260,7 +261,7 @@ class _Checker:
                 self.writes = True
                 if kind != "create":
                     self.expr(step.get("id"), names)
-                if kind in ("create", "update"):
+                if kind in ("create", "update") or "values" in step:
                     self.values(step.get("values"), names)
                 elif kind == "press" and type(step.get("button")) is not str:
                     raise FlowError("«button» is the technical name of the button")
@@ -289,7 +290,7 @@ def check(flow, inputs):
 def _constants(e):
     if type(e) is dict:
         for key, value in e.items():
-            if key not in ("find", "create", "update", *ACTIONS, "button", "fields", "order", "as", "else") or type(value) is list and key == "else":
+            if key not in ("find", "create", "copy", "update", *ACTIONS, "button", "fields", "order", "as", "else") or type(value) is list and key == "else":
                 yield from _constants(value)
     elif type(e) is list:
         for value in e:
@@ -468,6 +469,13 @@ class _Runner:
                 number = self.expr(step["id"], names)
                 if type(number) is not int or number < 1:
                     raise FlowError("It needs the id of one record")
+                if "copy" in step:
+                    values = self.values(step.get("values", {}), names)
+                    record = self.create(step["copy"], values, number)
+                    self.write(["copy", step["copy"], record["id"], {**values, "copy_of_id": number}])
+                    if new:
+                        names[new] = record
+                    continue
                 kind = next((k for k in ACTIONS if k in step), None)
                 if kind:
                     more = {k: step[k] if k == "button" else self.expr(step.get(k), names) for k in sorted(WITH[kind])}
@@ -488,7 +496,7 @@ def run(flow, inputs, find, create, update, act, is_new=lambda model, number: Fa
         raise FlowError("With these data there is nothing to do")
     new = {}
     for kind, m, number, _ in runner.plan:
-        if kind == "create" or is_new(m, number):
+        if kind in ("create", "copy") or is_new(m, number):
             new.setdefault((m, number), f"new {len(new)}")
     numbers = {number: name for (_, number), name in new.items()}
 

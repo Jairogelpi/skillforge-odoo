@@ -26,6 +26,12 @@ TASKS = list(range(2000, 2300, 5))
 if os.environ.get("LAB_TASKS", "").isdigit():
     # A sample of the development ones, always the same.
     TASKS = sorted(random.Random(4).sample(TASKS, int(os.environ["LAB_TASKS"])))
+if "," in os.environ.get("LAB_TASKS", ""):
+    TASKS = [int(task) for task in os.environ["LAB_TASKS"].split(",")]
+if "-" in os.environ.get("LAB_TASKS", ""):
+    # Of another set, from the first to the last.
+    first, last = map(int, os.environ["LAB_TASKS"].split("-"))
+    TASKS = list(range(first, last + 1))
 if os.environ.get("LAB_TASKS") == "confirm":
     TASKS = [task for task in range(2000, 2300) if task % 5]
 

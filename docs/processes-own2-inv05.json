@@ -1,0 +1,884 @@
+{
+ "flow_own2.sin_zona": {
+  "family": "sin_zona",
+  "module": "flow_own2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon la zona de reparto {text} a los contactos de la ciudad {text} que no tengan ",
+   "pattern": "pon la zona de reparto {text} a los contactos de la ciudad {text} que no tengan ninguna",
+   "steps": [
+    {
+     "as": "rows",
+     "find": "res.partner",
+     "where": [
+      [
+       "city",
+       "=",
+       "$2"
+      ],
+      [
+       "x_zona",
+       "=",
+       false
+      ]
+     ]
+    },
+    {
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "res.partner",
+       "values": {
+        "x_zona": "$1"
+       }
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "city": {
+       "type": "char",
+       "relation": null,
+       "label": "City"
+      },
+      "x_zona": {
+       "type": "char",
+       "relation": null,
+       "label": "Zona de reparto"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "73696e5f7a6f6e61666c6f775f6f0000",
+   "version": 1,
+   "digest": "dcd5422dc1c6354dd36334bc75c21c745a923bf42f054dbb99872f1b93ede3b3"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0
+ },
+ "flow_own2.reprogramar": {
+  "family": "reprogramar",
+  "module": "flow_own2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pasa al {date} todas las visitas pendientes de {text}",
+   "pattern": "pasa al {date} todas las visitas pendientes de {text}",
+   "steps": [
+    {
+     "as": "client",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$2"
+      ]
+     ]
+    },
+    {
+     "as": "rows",
+     "find": "x_visita",
+     "where": [
+      [
+       "x_partner_id",
+       "=",
+       "$client.id"
+      ],
+      [
+       "x_estado",
+       "=",
+       "pendiente"
+      ]
+     ]
+    },
+    {
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "x_visita",
+       "values": {
+        "x_fecha": "$1"
+       }
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "x_visita": {
+     "fields": {
+      "x_partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Cliente visitado"
+      },
+      "x_estado": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "pendiente"
+       ],
+       "label": "Situación"
+      },
+      "x_fecha": {
+       "type": "date",
+       "relation": null,
+       "label": "Fecha de visita"
+      }
+     },
+     "buttons": [],
+     "label": "Visita"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "726570726f6772616d6172666c6f0000",
+   "version": 1,
+   "digest": "9b834abd678b93f6c94848fb68076972840297b5931ce9d3d49ccfe37bd87093"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0
+ },
+ "flow_own2.poca_vida": {
+  "family": "poca_vida",
+  "module": "flow_own2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "archiva los productos de la categoría {text} con menos de {x} días de vida útil",
+   "pattern": "archiva los productos de la categoría {text} con menos de {x} días de vida útil",
+   "steps": [
+    {
+     "as": "tag",
+     "one": true,
+     "find": "product.category",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ]
+    },
+    {
+     "as": "rows",
+     "find": "product.template",
+     "where": [
+      [
+       "categ_id",
+       "=",
+       "$tag.id"
+      ],
+      [
+       "x_vida",
+       "<",
+       "$2"
+      ]
+     ]
+    },
+    {
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "archive": "product.template"
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "product.category": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Product Category"
+    },
+    "product.template": {
+     "fields": {
+      "categ_id": {
+       "type": "many2one",
+       "relation": "product.category",
+       "label": "Product Category"
+      },
+      "x_vida": {
+       "type": "integer",
+       "relation": null,
+       "label": "Vida útil en días"
+      }
+     },
+     "buttons": [],
+     "label": "Product"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "706f63615f76696461666c6f775f0000",
+   "version": 1,
+   "digest": "9b40a130a27e8e7593e6e0ed2c908a7b261febe7e739f265c004bedfc09787c0"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0
+ },
+ "flow_own2.cercanos": {
+  "family": "cercanos",
+  "module": "flow_own2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pon envío normal a los presupuestos en borrador de {text} que estén a menos de {",
+   "pattern": "pon envío normal a los presupuestos en borrador de {text} que estén a menos de {x} kilómetros",
+   "steps": [
+    {
+     "as": "client",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ]
+    },
+    {
+     "as": "rows",
+     "find": "sale.order",
+     "where": [
+      [
+       "partner_id",
+       "=",
+       "$client.id"
+      ],
+      [
+       "state",
+       "=",
+       "draft"
+      ],
+      [
+       "x_km",
+       "<",
+       "$2"
+      ]
+     ]
+    },
+    {
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "sale.order",
+       "values": {
+        "x_envio": "normal"
+       }
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "sale.order": {
+     "fields": {
+      "partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Customer"
+      },
+      "state": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "draft"
+       ],
+       "label": "Status"
+      },
+      "x_km": {
+       "type": "integer",
+       "relation": null,
+       "label": "Kilómetros"
+      },
+      "x_envio": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "normal"
+       ],
+       "label": "Prioridad de envío"
+      }
+     },
+     "buttons": [],
+     "label": "Sales Order"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "63657263616e6f73666c6f775f6f0000",
+   "version": 1,
+   "digest": "049d6a698768ccc6633fcc234ca2ec7fc2496255d93d5fbac218dc9025f8fbd4"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0
+ },
+ "flow_own2.limpiar": {
+  "family": "limpiar",
+  "module": "flow_own2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "borra las visitas hechas de {text} anteriores al {date}",
+   "pattern": "borra las visitas hechas de {text} anteriores al {date}",
+   "steps": [
+    {
+     "as": "client",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$1"
+      ]
+     ]
+    },
+    {
+     "as": "rows",
+     "find": "x_visita",
+     "where": [
+      [
+       "x_partner_id",
+       "=",
+       "$client.id"
+      ],
+      [
+       "x_estado",
+       "=",
+       "hecha"
+      ],
+      [
+       "x_fecha",
+       "<",
+       "$2"
+      ]
+     ]
+    },
+    {
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "delete": "x_visita"
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "x_visita": {
+     "fields": {
+      "x_partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Cliente visitado"
+      },
+      "x_estado": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "hecha"
+       ],
+       "label": "Situación"
+      },
+      "x_fecha": {
+       "type": "date",
+       "relation": null,
+       "label": "Fecha de visita"
+      }
+     },
+     "buttons": [],
+     "label": "Visita"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "6c696d70696172666c6f775f6f770000",
+   "version": 1,
+   "digest": "7c3ef4d50c4a503d3a19c03dabe6ec48a489c5c01db40dcab4370ab24a59e291"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0
+ },
+ "flow_own2.ruta": {
+  "family": "ruta",
+  "module": "flow_own2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "crea una visita pendiente {text} de {x} minutos el {date} para cada contacto que",
+   "pattern": "crea una visita pendiente {text} de {x} minutos el {date} para cada contacto que tenga asignado al técnico {text}",
+   "steps": [
+    {
+     "as": "who",
+     "one": true,
+     "find": "res.partner",
+     "where": [
+      [
+       "name",
+       "=",
+       "$4"
+      ]
+     ]
+    },
+    {
+     "as": "rows",
+     "find": "res.partner",
+     "where": [
+      [
+       "x_tecnico_id",
+       "=",
+       "$who.id"
+      ]
+     ]
+    },
+    {
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "create": "x_visita",
+       "values": {
+        "x_estado": "pendiente",
+        "x_fecha": "$3",
+        "x_minutos": "$2",
+        "x_name": "$1",
+        "x_partner_id": "$row.id"
+       }
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "name": {
+       "type": "char",
+       "relation": null,
+       "label": "Name"
+      },
+      "x_tecnico_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Técnico asignado"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    },
+    "x_visita": {
+     "fields": {
+      "x_estado": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "pendiente"
+       ],
+       "label": "Situación"
+      },
+      "x_fecha": {
+       "type": "date",
+       "relation": null,
+       "label": "Fecha de visita"
+      },
+      "x_minutos": {
+       "type": "integer",
+       "relation": null,
+       "label": "Minutos"
+      },
+      "x_name": {
+       "type": "char",
+       "relation": null,
+       "label": "Asunto"
+      },
+      "x_partner_id": {
+       "type": "many2one",
+       "relation": "res.partner",
+       "label": "Cliente visitado"
+      }
+     },
+     "buttons": [],
+     "label": "Visita"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "72757461666c6f775f6f776e32000000",
+   "version": 1,
+   "digest": "01a88975689ac8f8e42a197b199a6c54aede0419c911b4ca71165b32787e16c6"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0
+ },
+ "flow_own2.alargar": {
+  "family": "alargar",
+  "module": "flow_own2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "alarga {x} minutos la visita {text}",
+   "pattern": "alarga {x} minutos la visita {text}",
+   "steps": [
+    {
+     "as": "visit",
+     "one": true,
+     "find": "x_visita",
+     "where": [
+      [
+       "x_name",
+       "=",
+       "$2"
+      ]
+     ],
+     "fields": [
+      "x_minutos"
+     ]
+    },
+    {
+     "id": "$visit.id",
+     "update": "x_visita",
+     "values": {
+      "x_minutos": {
+       "+": [
+        "$visit.x_minutos",
+        "$1"
+       ]
+      }
+     }
+    }
+   ],
+   "needs": {
+    "x_visita": {
+     "fields": {
+      "x_name": {
+       "type": "char",
+       "relation": null,
+       "label": "Asunto"
+      },
+      "x_minutos": {
+       "type": "integer",
+       "relation": null,
+       "label": "Minutos"
+      }
+     },
+     "buttons": [],
+     "label": "Visita"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "616c6172676172666c6f775f6f770000",
+   "version": 1,
+   "digest": "41502aace430b2926da9bf432ee8fb58d8dfbec7fe1555a058c851c0c71cd2d1"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0
+ },
+ "flow_own2.subir_limite": {
+  "family": "subir_limite",
+  "module": "flow_own2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "sube un {x} % el límite de riesgo de los contactos de nivel oro de la ciudad {te",
+   "pattern": "sube un {x} % el límite de riesgo de los contactos de nivel oro de la ciudad {text}, redondeado a {x} decimales",
+   "steps": [
+    {
+     "as": "rows",
+     "find": "res.partner",
+     "where": [
+      [
+       "city",
+       "=",
+       "$2"
+      ],
+      [
+       "x_nivel",
+       "=",
+       "oro"
+      ]
+     ],
+     "fields": [
+      "x_limite"
+     ]
+    },
+    {
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "res.partner",
+       "values": {
+        "x_limite": {
+         "round": [
+          {
+           "*": [
+            "$row.x_limite",
+            {
+             "+": [
+              1,
+              {
+               "/": [
+                "$1",
+                100
+               ]
+              }
+             ]
+            }
+           ]
+          },
+          "$3"
+         ]
+        }
+       }
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "city": {
+       "type": "char",
+       "relation": null,
+       "label": "City"
+      },
+      "x_nivel": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "oro"
+       ],
+       "label": "Nivel de cliente"
+      },
+      "x_limite": {
+       "type": "float",
+       "relation": null,
+       "label": "Límite de riesgo"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "fixed": {
+    "3": 2
+   },
+   "uid": "73756269725f6c696d697465666c0000",
+   "version": 1,
+   "digest": "61acdae7b039cefae765ba607602c10d50853e77446370aa73959a4ed28150c0"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0
+ },
+ "flow_own2.mejor": {
+  "family": "mejor",
+  "module": "flow_own2",
+  "approved": 6,
+  "content": {
+   "format": "skillforge.process/1",
+   "name": "pasa a nivel plata al contacto de la ciudad {text} con mayor límite de riesgo",
+   "pattern": "pasa a nivel plata al contacto de la ciudad {text} con mayor límite de riesgo",
+   "steps": [
+    {
+     "as": "rows",
+     "top": 1,
+     "find": "res.partner",
+     "order": "x_limite desc",
+     "where": [
+      [
+       "city",
+       "=",
+       "$1"
+      ]
+     ],
+     "fields": [
+      "x_limite"
+     ]
+    },
+    {
+     "need": {
+      "count": "$rows"
+     }
+    },
+    {
+     "as": "row",
+     "do": [
+      {
+       "id": "$row.id",
+       "update": "res.partner",
+       "values": {
+        "x_nivel": "plata"
+       }
+      }
+     ],
+     "for": "$rows"
+    }
+   ],
+   "needs": {
+    "res.partner": {
+     "fields": {
+      "city": {
+       "type": "char",
+       "relation": null,
+       "label": "City"
+      },
+      "x_limite": {
+       "type": "float",
+       "relation": null,
+       "label": "Límite de riesgo"
+      },
+      "x_nivel": {
+       "type": "selection",
+       "relation": null,
+       "options": [
+        "plata"
+       ],
+       "label": "Nivel de cliente"
+      }
+     },
+     "buttons": [],
+     "label": "Contact"
+    }
+   },
+   "settings": [],
+   "reviewed": [],
+   "uid": "6d656a6f72666c6f775f6f776e320000",
+   "version": 1,
+   "digest": "286c7c58d553ed4dff2cfb5c49f861663194509f6531533172f712182dec9d7d"
+  },
+  "answers": {},
+  "names": [],
+  "calls": 0,
+  "usd": 0,
+  "llm_s": 0,
+  "out": 0
+ }
+}

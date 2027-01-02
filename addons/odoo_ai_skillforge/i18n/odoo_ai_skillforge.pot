@@ -5068,6 +5068,18 @@ msgstr ""
 #. module: odoo_ai_skillforge
 #. odoo-python
 #: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
+msgid "There is no plan: %s"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
+msgid "Work out the cheapest plan"
+msgstr ""
+
+#. module: odoo_ai_skillforge
+#. odoo-python
+#: code:addons/odoo_ai_skillforge/models/skillforge_tools.py:0
 msgid "The program does not work: %s"
 msgstr ""
 
